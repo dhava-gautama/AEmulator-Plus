@@ -58,8 +58,10 @@ android {
         // 28: гостевые бинарники запускаются из каталога данных приложения (W^X для targetSdk>=29)
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 318
-        versionName = "0.0.0.3.18" // <AEmulator base>.<Plus release>
+        // Personal patch, 2026-11-23: a distinct, ever-increasing code/name so a CI build can replace the previous
+        // personal build (same signing key) and the in-app updater compares against this fork's own tags.
+        versionCode = 316003
+        versionName = "0.0.0.3.16-personal.3" // <AEmulator base>.<Plus release>-personal.<patch release>
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -109,6 +111,9 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     lint { abortOnError = false; checkReleaseBuilds = false }
+    // Personal patch, 2026-11-23: the unit tests exercise real org.json round-trips and one 64 MiB LZMA dictionary;
+    // the default test worker heap is too small and android.jar's org.json stubs throw "not mocked".
+    testOptions { unitTests.all { it.maxHeapSize = "2g" } }
 }
 
 dependencies {
@@ -132,6 +137,7 @@ dependencies {
     implementation("org.anarres.lzo:lzo-commons:1.0.6")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20251224") // real org.json in JVM tests (android.jar only has stubs)
 }
 
 tasks.named("preBuild") { dependsOn(copyLegalNotices) }

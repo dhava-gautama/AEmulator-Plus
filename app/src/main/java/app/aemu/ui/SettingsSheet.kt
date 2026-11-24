@@ -419,6 +419,11 @@ fun SettingsSheet(img: GuestImage, onDismiss: () -> Unit, onSave: (VmSettings, S
                 label = { Text(stringResource(R.string.vs_boot_props)) }, placeholder = { Text("ro.boot.hwc=GL") },
                 supportingText = { Text(stringResource(R.string.vs_boot_props_sub)) }, minLines = 2, maxLines = 8,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            // SoC and GPU the VM reports live with the rest of the device identity
+            DeviceProfileSection(img, s) { s = it }
+            SocPicker(img, s) { s = it }
+            RamTypePicker(s) { s = it }
+
             Spacer(Modifier.height(8.dp))
             SectionTitle(stringResource(R.string.vs_sec_os_image))
             OtaSection(img, resetting) { resetting = it }
