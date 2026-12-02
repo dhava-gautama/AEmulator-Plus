@@ -2986,7 +2986,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             }
             return
         }
-        val def = plan.firstOrNull { it.name == svc } ?: InitPlan.optional(svc, img, paths.root)
+        val def = plan.firstOrNull { it.name == svc } ?: InitPlan.optional(svc, img, paths.root) ?: InitPlan.childZygote(svc, paths.root)
         if (svc in BootMediaServices.SOUND_SERVICES && start && (bootDoneAt != 0L || synchronized(procs) { procs[svc]?.isAlive == true })) return
         if (def == null) { log("ctl.${if (start) "start" else "stop"} $svc: no such service"); return }
         if (svc in BootMediaServices.SOUND_SERVICES) {

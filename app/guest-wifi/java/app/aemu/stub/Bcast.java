@@ -20,9 +20,9 @@ final class Bcast {
     }
 
     /**
-     * Personal patch, 2026-11-25: [sticky] keeps the broadcast for receivers that register later. The framework's own
-     * WifiService leaves a sticky "disabled" WIFI_STATE_CHANGED behind; a sticky enabled one from our stub replaces it,
-     * so Settings opened after the stub restart shows the switch on.
+     * [sticky]: the broadcast is kept for receivers that register later. The framework sends the Wi-Fi state ones that way, and
+     * a screen that opens afterwards gets the last one, so a stale "disabled" left by the framework's own (radio-less) Wi-Fi
+     * stack would show the switch off; a sticky one of ours replaces it. Falls back to a plain broadcast when refused.
      */
     static boolean send(Intent intent, boolean sticky) {
         if (sticky) {
@@ -58,7 +58,8 @@ final class Bcast {
             if (!logged) { logged = true; Refl.log("broadcast sent through " + m.getName() + ": " + intent.getAction()); }
             return true;
         } catch (Throwable t) {
-            if (failures++ < 5) Refl.log("broadcast " + intent.getAction() + (sticky ? " (sticky)" : "") + " failed: " + t);
+            Throwable why = t instanceof java.lang.reflect.InvocationTargetException && t.getCause() != null ? t.getCause() : t;
+            if (failures++ < 5) Refl.log("broadcast " + intent.getAction() + (sticky ? " (sticky)" : "") + " failed: " + why);
             return false;
         }
     }
