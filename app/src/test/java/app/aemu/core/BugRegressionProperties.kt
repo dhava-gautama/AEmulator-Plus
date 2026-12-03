@@ -150,6 +150,29 @@ class BugRegressionProperties {
         }
     }
 
+    @Test fun aconfigdSocketServicesAreStartedByThePlan() {
+        val root = File.createTempFile("aconfig-prop", "").apply { delete(); mkdirs() }
+        try {
+            File(root, "system/bin").mkdirs()
+            File(root, "system/bin/aconfigd-system").writeText("")
+            val rc = File(root, "system/etc/init/aconfigd.rc").apply {
+                parentFile?.mkdirs()
+                writeText("""
+                    service system_aconfigd_socket_service /system/bin/aconfigd-system start-socket
+                        class core
+                        user system
+                        group system
+                        oneshot
+                        disabled
+                        socket aconfigd_system stream 666 system system
+                """.trimIndent())
+            }
+            val parsed = InitPlan.parse(listOf(rc))
+            val planned = InitPlan.plan(parsed, 37, root)
+            assertTrue("aconfigd socket service must be in the plan", planned.any { it.name == "system_aconfigd_socket_service" })
+        } finally { root.deleteRecursively() }
+    }
+
     // ---- child zygote (fixes: ctl.start zygote_next: no such service) ---------------------------------------------
 
     @Test fun childZygoteIsOfferedOnlyForAZygoteServiceWithARealBinary() {

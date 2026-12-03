@@ -87,7 +87,19 @@ object WifiEmu {
 
     /** SSID: any printable text, at most 32 bytes in UTF-8 (the 802.11 limit); never cut in the middle of a character. */
     fun cleanSsid(v: String): String {
-        val sb = StringBuilder()
+        // Personal patch, 2026-12-03: printable-ASCII fast path. It is the common case (the default SSID and most
+        // user names), and one char == one UTF-8 byte, so this avoids code-point decoding and a StringBuilder
+        // allocation. Non-ASCII, controls and overlong names keep the general path below.
+        var ascii = 0
+        while (ascii < v.length) {
+            val c = v[ascii].code
+            if (c !in 0x20..0x7e) break
+            ascii++
+        }
+        if (ascii == v.length) {
+            return if (v.length <= SSID_MAX_BYTES) v else v.substring(0, SSID_MAX_BYTES)
+        }
+        val sb = StringBuilder(minOf(v.length, SSID_MAX_BYTES))
         var bytes = 0
         var i = 0
         while (i < v.length) {
