@@ -175,6 +175,35 @@ class BugRegressionProperties {
 
     // ---- child zygote (fixes: ctl.start zygote_next: no such service) ---------------------------------------------
 
+    @Test fun adbNetChoiceSurvivesSettingsJson() {
+        Prop.exhaustive("adbNet", listOf(false, true)) { v ->
+            val back = VmSettings.fromJson(VmSettings(adbNet = v).toJson())
+            assertEquals(v, back.adbNet)
+        }
+    }
+
+    @Test fun childZygoteUsesTheSocketDeclaredByItsRc() {
+        val root = File.createTempFile("zygote-rc", "").apply { delete(); mkdirs() }
+        try {
+            File(root, "system/bin").mkdirs()
+            File(root, "system/bin/zygote_next").writeText("")
+            File(root, "system/etc/init/zygote_next64.rc").apply {
+                parentFile?.mkdirs()
+                writeText("""
+                    service zygote_next /system/bin/zygote_next --name zygote_next
+                        class core
+                        user root
+                        group root
+                        socket zygote_next seqpacket 660 root system
+                        disabled
+                """.trimIndent())
+            }
+            val svc = InitPlan.childZygote("zygote_next", root)
+            assertNotNull(svc)
+            assertEquals(mapOf("zygote_next" to "660,seqpacket"), svc!!.sockets)
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun childZygoteIsOfferedOnlyForAZygoteServiceWithARealBinary() {
         val root = File.createTempFile("zygote-prop", "").apply { delete(); mkdirs() }
         try {

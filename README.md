@@ -87,7 +87,8 @@ The personal patch currently contains:
     is false and what can actually be measured. The ASCII `cleanSsid` fast path measured **~30×** in that pure helper on
     CI (240.2 → 8.1 ns/op); it is not an app-wide speedup.
 
-See [docs/personal-patch.md](docs/personal-patch.md) for the exact diff, the [upstream triage](docs/upstream-triage.md)
+See [docs/fix-traceability.md](docs/fix-traceability.md) for the fix-to-test map and
+[docs/personal-patch.md](docs/personal-patch.md) for the exact diff, the [upstream triage](docs/upstream-triage.md)
 for which open issues/PRs were considered, and the [upstream-of-upstream audit](docs/upstream-of-upstream.md) for why
 Sunset and uxazu had no remaining safe bug-fix patches beyond the contrast fix.
 

@@ -39,3 +39,5 @@ with the normal unit tests; there is no new dependency.
   out-of-range custom value intentionally changes it; the invariant is the clamp, not identity.
 - "Faster" cannot be proved here. The emulator's speed is dominated by the native CPU/GPU engines, not by the Kotlin
   helpers covered by these tests. The performance work is tracked separately in [performance.md](performance.md).
+
+See [fix-traceability.md](fix-traceability.md) for the fix-to-test map and the deliberate guest-only gaps.
