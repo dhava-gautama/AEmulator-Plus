@@ -25,7 +25,7 @@ This repository is [somerandomusernam2/AEmulator-Plus](https://github.com/somera
 | `1335020` | Boot image off: disable ART's JIT, whose code-cache flush fails in that mode (11,898 errors in the log) | — |
 | `a1505d7` | Android 17 internet: do not register a Wi-Fi NetworkAgent on API 37 (the framework tears it down and closes app sockets); use only the validated Ethernet placeholder, set a non-null WifiInfo network key, and restart Chrome after the switch | — |
 | `56d59bf` | Adopt upstream 0.0.0.3.17/3.18 Wi-Fi overhaul (network key, current network, state listeners, sticky/periodic broadcasts, multi-network/security/band) and child zygote (`zygote_next`) support; update native libaemu64/libaemushim with the seccomp trap for Chromium renderer sandboxes | upstream `d54e7e9`, `c0fdfa1` |
-| `<verify>` | Property/invariant suite (`Prop`, `BugRegressionProperties`), exhaustive finite-domain checks, replayable counterexample seeds; one-command upstream sync script and conflict policy | — |
+| `4e2c2d4`, `8bd5bf1` | Property/invariant suite (`Prop`, `BugRegressionProperties`), exhaustive finite-domain checks, replayable counterexample seeds; one-command upstream sync script and conflict policy | — |
 | personal branding/docs | Version identity, update endpoint and GitHub link point at this fork; README/AGENT docs; CI workflow | — |
 
 Keep later work in separate, small commits and keep this table current.
