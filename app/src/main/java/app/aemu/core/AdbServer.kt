@@ -36,12 +36,17 @@ class AdbServer(private val vm: GuestVm) {
 
     val running get() = server != null
 
+    companion object {
+        /** The ADB-over-network ports, in the order they are tried. */
+        val PORTS: List<Int> = (5555..5585 step 2).toList()
+    }
+
     /** Personal patch, 2026-11-24: the mDNS instance name shown by `adb mdns services`. */
     val mdnsName: String get() = "aemu-${vm.img.id}"
 
     fun start(): Boolean {
         if (server != null) return true
-        for (p in 5555..5585 step 2) {
+        for (p in PORTS) {
             val s = runCatching { ServerSocket(p, 4, InetAddress.getByName("0.0.0.0")).apply { reuseAddress = true } }.getOrNull() ?: continue
             server = s; port = p
             advertise(p)
