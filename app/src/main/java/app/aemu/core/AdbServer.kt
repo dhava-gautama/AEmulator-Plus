@@ -36,11 +36,6 @@ class AdbServer(private val vm: GuestVm) {
 
     val running get() = server != null
 
-    companion object {
-        /** The ADB-over-network ports, in the order they are tried. */
-        val PORTS: List<Int> = (5555..5585 step 2).toList()
-    }
-
     /** Personal patch, 2026-11-24: the mDNS instance name shown by `adb mdns services`. */
     val mdnsName: String get() = "aemu-${vm.img.id}"
 
@@ -440,6 +435,9 @@ class AdbServer(private val vm: GuestVm) {
     }
 
     companion object {
+        /** The ADB-over-network ports, in the order they are tried. */
+        val PORTS: List<Int> = (5555..5585 step 2).toList()
+
         private const val CNXN = 0x4e584e43
         private const val OPEN = 0x4e45504f
         private const val OKAY = 0x59414b4f
