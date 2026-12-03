@@ -387,6 +387,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             return
         }
         stopping = false
+        wifiStubRestarted = false
         failure = null
         setAdbd(false)
         setState(State.PREPARING)
@@ -3578,6 +3579,9 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val now = guestShell(sh + "cmd role get-role-holders --user 0 $role 2>&1", 30_000).trim()
             log("dialer role: no holder, $pick made the holder" + (if (out.isNotBlank()) " ($out)" else "") + "; now: ${now.ifEmpty { "none" }}")
         }.onFailure { log("dialer role: ${it.message}") }
+    }
+
+    @Volatile private var wifiStubRestarted = false
 
     private fun restartWifiStubAfterBoot() {
         if (wifiStubRestarted) return
@@ -3601,8 +3605,9 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             try { Thread.sleep(1_500) } catch (_: InterruptedException) { return@Thread }
             if (stopping || state != State.RUNNING) return@Thread
             runCatching {
-                val out = guestShell("am force-stop com.android.settings; am force-stop com.android.systemui", 30_000)
-                log("wifi: restarted Settings/SystemUI so they rebind to our wifi service" +
+                val out = guestShell("am force-stop com.android.settings; am force-stop com.android.systemui; " +
+                    "am force-stop com.android.chrome", 30_000)
+                log("wifi: restarted Settings/SystemUI/Chrome so they rebind network/wifi" +
                     if (out.isNotBlank()) " (${out.trim().take(120)})" else "")
             }.onFailure { log("wifi: could not restart Settings/SystemUI: ${it.message}") }
         }, "wifi-stub-after-boot").apply { isDaemon = true }.start()

@@ -106,10 +106,11 @@ class VirtualInputTest {
     }
 
     @Test fun settingsSurviveJson() {
-        val s = VmSettings(mouseKeyboard = true, keypad = true)
+        val s = VmSettings(mouse = true, keyboard = true, keypad = true)
         val back = VmSettings.fromJson(s.toJson())
-        assertTrue(back.mouseKeyboard && back.keypad)
-        assertFalse(VmSettings.fromJson(org.json.JSONObject()).mouseKeyboard)
+        assertTrue(back.mouse && back.keyboard && back.keypad)
+        val none = VmSettings.fromJson(org.json.JSONObject())
+        assertFalse(none.mouse || none.keyboard)
     }
 
     @Test fun spenSettingSurvivesJsonAndIsOffByDefault() {

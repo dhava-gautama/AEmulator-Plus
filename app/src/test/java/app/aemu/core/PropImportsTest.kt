@@ -1,9 +1,9 @@
 package app.aemu.core
 
 import java.io.File
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 class PropImportsTest {
     private fun tree(): File = kotlin.io.path.createTempDirectory("propimp").toFile().also { r ->

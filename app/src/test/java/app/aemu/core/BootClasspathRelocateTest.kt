@@ -1,8 +1,8 @@
 package app.aemu.core
 
 import java.io.File
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import org.junit.Test
+import org.junit.Assert.assertEquals
 
 class BootClasspathRelocateTest {
     private fun tree(vararg files: String): File {

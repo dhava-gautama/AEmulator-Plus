@@ -1,8 +1,8 @@
 package app.aemu.core
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 class StorageSpoofTest {
     /** StorageManager.roundStorageSize of Android: the next 1, 2, 4 ... 512 x 10^n bytes at or above the size. */
@@ -14,8 +14,8 @@ class StorageSpoofTest {
 
     @Test fun everyPresetIsNamedByItsOwnSize() {
         for (gb in StorageSpoof.PRESETS_GB) {
-            assertEquals(StorageSpoof.rawBytes(gb), round(StorageSpoof.bytes(gb)), "$gb GB")
-            assertEquals(StorageSpoof.rawBytes(gb), round(StorageSpoof.rawBytes(gb)), "$gb GB raw")
+            assertEquals("$gb GB", StorageSpoof.rawBytes(gb), round(StorageSpoof.bytes(gb)))
+            assertEquals("$gb GB raw", StorageSpoof.rawBytes(gb), round(StorageSpoof.rawBytes(gb)))
             assertTrue(StorageSpoof.bytes(gb) < StorageSpoof.rawBytes(gb))
         }
     }

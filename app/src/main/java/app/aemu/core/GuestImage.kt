@@ -225,13 +225,6 @@ data class VmSettings(
      */
     val disableDex2oat: Boolean = false,
     /**
-     * Added for the personal patch (2026-11-23): remember the VM menu's "ADB over network" switch per VM and start
-     * [AdbServer] automatically when the machine boots, so `adb connect` keeps working after a VM/app restart.
-     * The listening port stays dynamic (first free port in 5555..5585) on purpose: a fixed port on 0.0.0.0 would make
-     * the guest's root shell easier to find on a shared network. See docs/personal-patch.md.
-     */
-    val adb: Boolean = false,
-    /**
      * Added for the personal patch (2026-11-24): the device identity profile (see [DeviceProfiles]), or blank for the
      * firmware's own identity. Applies at the next full VM boot.
      */
@@ -275,7 +268,6 @@ data class VmSettings(
         .put("skipPermissionWait", skipPermissionWait)
         .put("useArtBootImage", useArtBootImage)
         .put("disableDex2oat", disableDex2oat)
-        .put("adb", adb)
         .put("deviceProfile", deviceProfile).put("deviceProfileCustom", deviceProfileCustom)
 
     companion object {
@@ -508,7 +500,6 @@ data class VmSettings(
                 skipPermissionWait = o.optBoolean("skipPermissionWait", d.skipPermissionWait),
                 useArtBootImage = o.optBoolean("useArtBootImage", d.useArtBootImage),
                 disableDex2oat = o.optBoolean("disableDex2oat", d.disableDex2oat),
-                adb = o.optBoolean("adb", d.adb),
                 deviceProfile = DeviceProfiles.byId(o.optString("deviceProfile", ""))?.id
                     ?: o.optString("deviceProfile", "").takeIf { it == DeviceProfile.CUSTOM || it.isBlank() }.orEmpty(),
                 deviceProfileCustom = o.optString("deviceProfileCustom", "").take(DeviceProfile.MAX_JSON),
