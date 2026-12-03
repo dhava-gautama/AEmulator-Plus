@@ -41,7 +41,7 @@ class AdbServer(private val vm: GuestVm) {
 
     fun start(): Boolean {
         if (server != null) return true
-        for (p in 5555..5585 step 2) {
+        for (p in PORTS) {
             val s = runCatching { ServerSocket(p, 4, InetAddress.getByName("0.0.0.0")).apply { reuseAddress = true } }.getOrNull() ?: continue
             server = s; port = p
             advertise(p)
@@ -450,6 +450,9 @@ class AdbServer(private val vm: GuestVm) {
     }
 
     companion object {
+        /** The ADB-over-network ports, in the order they are tried. */
+        val PORTS: List<Int> = (5555..5585 step 2).toList()
+
         private const val CNXN = 0x4e584e43
         private const val OPEN = 0x4e45504f
         private const val OKAY = 0x59414b4f

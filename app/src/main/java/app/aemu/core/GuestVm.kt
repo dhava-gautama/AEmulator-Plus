@@ -1704,7 +1704,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // framework's WifiService takes the wifi binder, fails to create wlan0 and leaves Settings' toggle off; the
             // Ethernet network then still gives the guest internet. It is a second NetworkAgent, but both carry the host's
             // network and ConnectivityService picks one as default. Below 17 the Wi-Fi network is the only one.
-            val ethernetFallback = !wifiOn || img.api >= 37
+            val ethernetFallback = NetworkPolicy.ethernetFallback(wifiOn, img.api)
             if (svc.name == "zygote" && !legacyFw && ethernetFallback && (if (engine == Engine.N64) kernel.registeredNetwork else img.api in 21..25) && engine != Engine.GB && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
                 synchronized(procs) { procs.remove("aemu-net") }?.let { runCatching { it.destroyForcibly() } }
                 startStub(GuestService("aemu-net", listOf(appProcess,

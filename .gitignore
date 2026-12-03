@@ -15,3 +15,9 @@ keystore/
 keystore.properties
 *.jks
 *.keystore
+
+# Gradle/Kotlin tooling state
+.kotlin/
+
+# Local bug-report logs (aemu-*-host/logcat), not part of the source tree
+/logs/
