@@ -18,8 +18,8 @@ class WifiEmuTest {
         assertTrue(WifiEmu.passwordValid(""))
         assertFalse(WifiEmu.passwordValid("short"))
         assertTrue(WifiEmu.passwordValid("12345678"))
-        assertFalse(WifiEmu.secured(VmSettings(wifiPassword = "short")))
-        assertTrue(WifiEmu.secured(VmSettings(wifiPassword = "12345678")))
+        assertFalse(WifiEmu.secured(VmSettings(wifiSecurity = WifiSecurity.WPA2, wifiPassword = "short")))
+        assertTrue(WifiEmu.secured(VmSettings(wifiSecurity = WifiSecurity.WPA2, wifiPassword = "12345678")))
     }
     @Test fun bssidIsStableAndLocallyAdministered() {
         assertEquals(WifiEmu.bssid("home"), WifiEmu.bssid("home"))
@@ -43,8 +43,8 @@ class WifiEmuTest {
         assertFalse(WifiEmu.supported(Engine.KK, 19, false, true))
     }
     @Test fun androidEightToSeventeenRunOnTheSixtyFourBitEngine() {
-        for (api in 26..37) assertTrue("api $api", WifiEmu.supported(Engine.N64, api, false, false))
-        assertFalse(WifiEmu.supported(Engine.N64, 25, false, false))   // 5.0 - 7.1 keep to the 32-bit engine
+        for (api in 14..37) assertTrue("api $api", WifiEmu.supported(Engine.N64, api, false, false))
+        assertFalse(WifiEmu.supported(Engine.N64, 13, false, false))
         assertFalse(WifiEmu.supported(Engine.N64, 38, false, false))
         assertFalse(WifiEmu.supported(Engine.N64, 30, true, false))    // recovery
         assertFalse(WifiEmu.supported(Engine.N64, 30, false, true))    // native UI / low power boot
