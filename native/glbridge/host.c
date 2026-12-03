@@ -75,6 +75,7 @@ struct conn {
     uint8_t *px; size_t px_cap;
     uint8_t *out; size_t out_cap;       /* a frame converted to the guest buffer's layout (swap_fmt) */
     unsigned long frames, unknown;
+    unsigned last_op;                   /* the op before the one being run (named in a GL error's log line) */
     /* the connection of the guest's composer: the context that puts finished frames on the phone's screen */
     EGLContext pctx;
     EGLSurface psurf;
@@ -358,6 +359,24 @@ static const char *tring_name(unsigned op, char *buf, size_t n) {
     if (op < N_HNAMES) return hNames[op];
     snprintf(buf, n, "OP_%u", op - 0x4000);
     return buf;
+}
+/* glGetError of the guest. The phone's driver is not the guest's: a call the stream carried the way the guest's own driver
+ * would not (a query, a state the translation touched) can leave a harmless error behind, and hwui (Android 10+) is
+ * LOG_ALWAYS_FATAL on ANY GL error after a frame (SkiaOpenGLPipeline.cpp, GL_CHECKPOINT(ERROR) - "GL errors!", SIGABRT in
+ * RenderThread, the app dies when the screen wakes). So the errors are drained and logged with the op that came before, and
+ * only the ones that mean the context is unusable (out of memory, context lost) are handed on. */
+static GLenum h_glGetError(void) {
+    GLenum e = glGetError();
+    if (!e) return 0;
+    int n = 1;
+    while (n < 32 && glGetError()) n++;
+    static unsigned logged;
+    if (logged++ < 60) {
+        char nb[24];
+        LOG("GL error 0x%x (%d queued) of pid %d after %s: not passed on to the guest", e, n, C ? C->pid : 0,
+            tring_name(C ? C->last_op : 0, nb, sizeof nb));
+    }
+    return (e == 0x0505 /* GL_OUT_OF_MEMORY */ || e == 0x0507 /* GL_CONTEXT_LOST */) ? e : 0;
 }
 /* a shader that samples an external texture samples a 2D one */
 static void no_external(char *s) {
@@ -661,9 +680,8 @@ static void ms_drop(struct surf *s) {
     if (s->msfbo) { glDeleteFramebuffers(1, &s->msfbo); glDeleteRenderbuffers(1, &s->mscol); glDeleteRenderbuffers(1, &s->msds); }
     s->msfbo = s->mscol = s->msds = 0;
 }
-/* When the renderer was last started (monotonic ms), and how long after that new windows are cleared to black. */
+/* When the renderer was last started (monotonic ms). */
 static long long g_start_ms;
-#define CLEAR_NEW_SURFACES_MS 10000
 static long long now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000; }
 static void surf_alloc(struct surf *s, int w, int h) {
     GLint rbo = 0;
@@ -702,9 +720,10 @@ static void surf_alloc(struct surf *s, int w, int h) {
         }
     }
     s->w = w; s->h = h;
-    /* For the first CLEAR_NEW_SURFACES_MS after the renderer starts, a new window starts black (transparent for a window with alpha): a renderbuffer's first contents are undefined, on some GPUs white,
-     * and a compositor with no layers yet (SurfaceFlinger's first frames, before the boot animation draws) swaps it out untouched. */
-    if (now_ms() - g_start_ms < CLEAR_NEW_SURFACES_MS) {
+    /* Every new or re-sized window starts black (transparent for a window with alpha), not only in the first seconds after the renderer starts: a renderbuffer's
+     * contents after glRenderbufferStorage are undefined (white on some GPUs, the leftovers of earlier frames and of other windows on Adreno), and a program that
+     * redraws only part of its window, or presents before drawing, would show them - wrong images, stray elements, flicker when the surface is re-made. */
+    {
         GLfloat cc[4]; GLfloat cd = 1; GLint cs = 0, sc = 0; GLboolean cm[4], dm = 1; GLint sm = 0xff;
         glGetFloatv(GL_COLOR_CLEAR_VALUE, cc); glGetFloatv(GL_DEPTH_CLEAR_VALUE, &cd);
         glGetIntegerv(GL_STENCIL_CLEAR_VALUE, &cs); glGetIntegerv(GL_STENCIL_WRITEMASK, &sm);
@@ -1521,6 +1540,7 @@ static void *serve(void *arg) {
                 for (uint32_t k = 0; k < len && k < 4096; k++) te->nz += c.in[c.in_a + 8 + k] != 0;
             }
             dispatch(op, c.in + c.in_a + 8, len);
+            c.last_op = op;
             if (te && c.ctx && is_draw_op(op)) { te->draw = 1; tring_state(te); }
             if (trace_on && c.ctx) {
                 GLenum e = glGetError();

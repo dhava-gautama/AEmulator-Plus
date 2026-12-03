@@ -1,3 +1,4 @@
+/* Modified for AEmulator Plus, 2026-11-25: Xperia Play input method (slider switch and gamepad keys); input writer started once. */
 package app.aemu.core
 
 import android.os.Process
@@ -18,7 +19,7 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
 
     private class Client(val out: OutputStream, val pid: Int) {
         private val queue = java.util.concurrent.LinkedBlockingQueue<ByteArray>(512)
-        private var worker: Thread? = null
+        @Volatile private var worker: Thread? = null
         @Volatile var dead = false
         @Volatile var dropped = 0
 
@@ -28,10 +29,14 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
          */
         fun post(a: ByteArray) {
             if (dead) return
-            if (worker == null) worker = Thread({
-                try { while (true) { val b = queue.take(); out.write(b); out.flush() } }
-                catch (e: Exception) { dead = true }
-            }, "input-client-$pid").apply { isDaemon = true; start() }
+            // post() is called from the touch thread, the input pump and a device server's connect handler at once: start the
+            // writer exactly once, or two writers interleave their frames and the guest reads a torn input_event
+            if (worker == null) synchronized(this) {
+                if (worker == null) worker = Thread({
+                    try { while (true) { val b = queue.take(); out.write(b); out.flush() } }
+                    catch (e: Exception) { dead = true }
+                }, "input-client-$pid").apply { isDaemon = true; start() }
+            }
             if (!queue.offer(a)) dropped++
         }
 
@@ -92,8 +97,14 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     private val server = UnixServer(paths.inputSock, "input") { c ->
         runCatching { c.sendBufferSize = 64 * 1024 }
         val pid = runCatching { c.peerCredentials.pid }.getOrDefault(-1)
-        if (!multiPerPid) clients.removeAll { old ->
-            (old.pid == pid && pid > 0).also { if (it) old.close() }
+        // A process may legitimately hold several event0 descriptors (system_server: EventHub's own plus a short-lived probe).
+        // Closing the older one on every new connect of the same pid killed EventHub's real connection and left input dead
+        // while the guest still believed the device open. Only dead clients are dropped; a daemon that leaks descriptors in a
+        // retry loop (lidswitchd) is capped by evicting that pid's oldest connections beyond MAX_PER_PID.
+        clients.removeAll { it.dead }
+        if (pid > 0) {
+            val same = clients.filter { it.pid == pid }
+            if (same.size >= MAX_PER_PID) same.take(same.size - MAX_PER_PID + 1).forEach { old -> old.close(); clients.remove(old) }
         }
         val me = Client(c.outputStream, pid)
         clients.add(me)
@@ -120,11 +131,16 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     }
 
     /**
-     * Input method "mouse and keyboard": a touchpad and a keyboard evdev node of their own (emulated in the guest shim,
-     * like the trackball) take over from the touch screen. While on, event0 is removed, touches go to the pad and every
-     * key (navigation bar, volume, power, the floating keyboard) goes to the keyboard device.
+     * Input method "mouse": a touchpad evdev node of its own (emulated in the guest shim, like the trackball) takes over from
+     * the touch screen. While on, event0 is removed, touches go to the pad, and since the touch device was the key device every
+     * key (navigation bar, volume, power) goes to the keyboard node, which is registered for that even without [keyboardEnabled].
      */
-    @Volatile var mouseKeyboardEnabled = false
+    @Volatile var mouseEnabled = false
+    /**
+     * Input method "keyboard": a keyboard evdev node of its own. It touches neither the touch screen nor the mouse: only what is
+     * typed (the floating keyboard, the keys a skin draws, see [typeKey]) goes to it, every other key keeps its device.
+     */
+    @Volatile var keyboardEnabled = false
     /** Android API level of the guest; picks how the emulated touchpad is declared (see [touchpadDeviceType]). */
     @Volatile var api = 0
     private val padClients = CopyOnWriteArrayList<Client>()
@@ -133,12 +149,13 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     val keyboardConnected: Int get() = keyboardClients.size
     private val pad = TouchpadProtocol()
 
-    private fun deviceServer(file: String, name: String, list: CopyOnWriteArrayList<Client>) =
+    private fun deviceServer(file: String, name: String, list: CopyOnWriteArrayList<Client>, onConnect: (Client) -> Unit = {}) =
         UnixServer(java.io.File(paths.root, file), name) { c ->
             runCatching { c.sendBufferSize = 64 * 1024 }
             val me = Client(c.outputStream, runCatching { c.peerCredentials.pid }.getOrDefault(-1))
             list.add(me)
             log("$name: guest connected (pid ${me.pid})")
+            onConnect(me)
             try {
                 val buf = ByteArray(32)
                 while (c.inputStream.read(buf) >= 0) { /* keep the evdev stream alive */ }
@@ -175,19 +192,23 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         val inputDir = java.io.File(paths.root, "dev/input").apply { mkdirs() }
         val pads = java.io.File(inputDir, "aemu-touchpad"); val kb = java.io.File(inputDir, "aemu-keyboard")
         val event0 = java.io.File(inputDir, "event0")
-        if (!mouseKeyboardEnabled) {
-            // nodes left from an earlier boot would be opened by the guest with nobody serving them
-            pads.delete(); kb.delete()
-            return
+        // nodes left from an earlier boot would be opened by the guest with nobody serving them
+        if (!mouseEnabled) pads.delete()
+        if (!mouseEnabled && !keyboardEnabled) { kb.delete(); return }
+        // the keyboard node is also what carries the keys once the touch device is gone
+        kb.createNewFile()
+        writeIdc("AEmulator_Keyboard", "device.internal = 0\n")   // external: the guest hides its own on-screen keyboard
+        keyboardServer.start(log)
+        if (mouseEnabled) {
+            pads.createNewFile()
+            // external device: the pointer stays outside the screen rotation
+            writeIdc("AEmulator_Touchpad", "device.internal = 0\ntouch.deviceType = ${touchpadDeviceType(api)}\ntouch.orientationAware = 0\n")
+            // the touch device is removed: nothing may find /dev/input/event0
+            if (event0.exists() && !event0.delete()) log("input: cannot remove event0, the touch screen stays visible to the guest")
+            padServer.start(log)
         }
-        pads.createNewFile(); kb.createNewFile()
-        // external devices: the guest hides its own on-screen keyboard and keeps the pointer outside the screen rotation
-        writeIdc("AEmulator_Touchpad", "device.internal = 0\ntouch.deviceType = ${touchpadDeviceType(api)}\ntouch.orientationAware = 0\n")
-        writeIdc("AEmulator_Keyboard", "device.internal = 0\n")
-        // the touch device is removed: nothing may find /dev/input/event0
-        if (event0.exists() && !event0.delete()) log("input: cannot remove event0, the touch screen stays visible to the guest")
-        padServer.start(log); keyboardServer.start(log)
-        log("input: mouse and keyboard mode (touchpad + keyboard, no touch screen)")
+        log("input: " + (if (mouseEnabled) "mouse (touchpad, no touch screen)" else "") +
+            (if (mouseEnabled && keyboardEnabled) " + " else "") + (if (keyboardEnabled) "keyboard (touch screen kept)" else ""))
     }
 
     private fun serveSpen() {
@@ -219,6 +240,45 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         now.firstOrNull()?.let { penX = it.x; penY = it.y }
         val bytes = spen.frame(now, button, System.nanoTime())
         if (bytes.isNotEmpty()) postTo(penClients, bytes)
+    }
+
+    // ---- Xperia Play slider -----------------------------------------------------------------------------------------------
+
+    /**
+     * Input method "Xperia Play" (an R800 machine): the slider is a switch device of its own ("AEmulator Slider", emulated in
+     * the guest shim like the S-Pen's digitizer; see [SliderProtocol]). [xperiaPlayEnabled] is the opt-in: the node exists from
+     * boot, because the guest only looks for input devices then. [sliderOpen] is the state of the slider the navigation-bar
+     * button sets; a VM always boots with it shut. The gamepad's keys need no device of their own: they go through [key].
+     */
+    @Volatile var xperiaPlayEnabled = false
+    @Volatile var sliderOpen = false
+        private set
+    private val sliderClients = CopyOnWriteArrayList<Client>()
+    val sliderConnected: Int get() = sliderClients.size
+    private val slider = SliderProtocol()
+    private val sliderServer = deviceServer("dev/aemu_slider", "slider", sliderClients) { c ->
+        // a guest that starts its input stack late (or restarts system_server) learns where the slider is at once
+        if (xperiaPlayEnabled && sliderOpen) c.post(widen(slider.frame(true, System.nanoTime())))
+    }
+
+    private fun serveSlider() {
+        val node = java.io.File(paths.root, "dev/input/aemu-slider")
+        sliderOpen = false
+        if (!xperiaPlayEnabled) { node.delete(); return }   // a node left from an earlier boot would be opened with nobody serving it
+        node.parentFile?.mkdirs(); node.createNewFile()
+        sliderServer.start(log)
+        log("input: Xperia Play slider (${SliderProtocol.NODE_NAME}) registered")
+    }
+
+    /** Slide the keypad out ([open]) or back in. Returns false when there is no slider to move (not registered at this boot). */
+    @Synchronized
+    fun setSlider(open: Boolean): Boolean {
+        if (!xperiaPlayEnabled) return false
+        if (open == sliderOpen) return true
+        sliderOpen = open
+        postTo(sliderClients, slider.frame(open, System.nanoTime()))
+        log("input: Xperia Play slider ${if (open) "open" else "shut"} (${sliderClients.size} reader(s))")
+        return true
     }
 
     // ---- S-Pen hover and the pen's side button ("action button") -------------------------------------------------------
@@ -357,6 +417,7 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         writeTouchIdc()
         serveMouseKeyboard()
         serveSpen()
+        serveSlider()
         val ok = server.start(log)
         if (trackballEnabled) {
             // An emulator-owned node: no vendor library or original image is patched.
@@ -575,13 +636,21 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
      */
     @Volatile private var keyAlias: Map<Int, Int> = emptyMap()
 
-    fun key(code: Int, down: Boolean) {
+    fun key(code: Int, down: Boolean) = sendKey(code, down, viaKeyboard = mouseEnabled)
+
+    /**
+     * A key that is typed: the floating keyboard's, or a key a skin draws as part of its keyboard. With the keyboard input method
+     * it goes to the keyboard device (so the guest sees a hardware keyboard), otherwise it is an ordinary [key].
+     */
+    fun typeKey(code: Int, down: Boolean) = sendKey(code, down, viaKeyboard = mouseEnabled || keyboardEnabled)
+
+    private fun sendKey(code: Int, down: Boolean, viaKeyboard: Boolean) {
         val b = ByteBuffer.allocate(2 * EV).order(ByteOrder.LITTLE_ENDIAN)
         put(b, EV_KEY, keyAlias[code] ?: code, if (down) 1 else 0)
         put(b, EV_SYN, SYN_REPORT, 0)
         synchronized(this) {
-            // mouse and keyboard mode: there is no touch device any more, the keyboard carries every key
-            if (mouseKeyboardEnabled && keyboardClients.isNotEmpty()) {
+            // mouse mode: there is no touch device any more, the keyboard carries every key
+            if (viaKeyboard && keyboardClients.isNotEmpty()) {
                 val a = ByteArray(b.position()); b.flip(); b.get(a); b.clear()
                 record(a); postTo(keyboardClients, a)
             } else flush(b)
@@ -764,11 +833,14 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     }
     @Synchronized fun recentEvents(): List<String> = recent.toList()
 
-    fun inputModeInfo(): String = "mouseKeyboard=$mouseKeyboardEnabled touchpad=${padClients.size} keyboard=${keyboardClients.size} spen=$spenEnabled mode=$spenMode clients=${penClients.size}"
+    fun inputModeInfo(): String = "mouse=$mouseEnabled keyboardInput=$keyboardEnabled touchpad=${padClients.size} keyboard=${keyboardClients.size} spen=$spenEnabled mode=$spenMode clients=${penClients.size} xperiaPlay=$xperiaPlayEnabled slider=${if (sliderOpen) "open" else "shut"} sliderClients=${sliderClients.size}"
 
     fun clientInfo(): String = clients.joinToString { "pid ${it.pid}${if (it.dropped > 0) " (dropped ${it.dropped} frames: guest does not read this descriptor)" else ""}" }
 
     companion object {
+        /** Most simultaneous event0 connections kept per guest process before the oldest is closed. */
+        private const val MAX_PER_PID = 8
+
         /** How long a host stylus that left the screen may stay in the guest's range, so that a touch right after hands over smoothly. */
         const val PEN_LEAVE_GRACE_MS = 80L
 

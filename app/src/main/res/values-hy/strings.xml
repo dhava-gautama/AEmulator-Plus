@@ -275,8 +275,6 @@
     <string name="vs_dual_sim_sub">Երկրորդ կեղծ SIM։ Աշխատում է միայն երկու SIM աջակցող որոնվածքի վրա (շատ Samsung և MediaTek որոնվածքներ)։ Կիրառվում է հաջորդ բեռնման ժամանակ։</string>
     <string name="vs_wifi_signal">Ազդանշանի ուժգնություն</string>
     <string name="vs_wifi_signal_sub">Wi-Fi պատկերակի ցույց տված բաժանումները</string>
-    <string name="vs_wifi_neighbors">Մոտակա ցանցեր</string>
-    <string name="vs_wifi_neighbors_sub">Wi-Fi ցանցերի ցանկում ցույց է տալիս մի քանի այլ ցանց։ (փակ են, չեն կարող միացվել)</string>
     <string name="camera_permission_denied">Տեսախցիկի թույլտվությունը մերժվել է։ ROM-ը կբեռնվի առանց հոսթի տեսախցիկին մուտքի. տվեք թույլտվություն Android-ի հավելվածի կարգավորումներում և VM-ը լրիվ վերագործարկեք՝ կրկին փորձելու համար։</string>
     <string name="vs_skip_setup">Բաց թողնել սկզբնական կարգավորումը</string>
     <string name="vs_skip_setup_sub">Կարգավորումը նշում է որպես ավարտված և հաջորդ լրիվ բեռնման ժամանակ անջատում է ճանաչված կարգավորման հավելվածները։ Անջատելը չի չեղարկում ավարտված կարգավորումը։ OEM աջակցությունը կարող է տարբերվել։</string>
@@ -586,4 +584,6 @@
     <string name="nav_hide">Թաքցնել Android-ի կոճակների շերտը</string>
     <string name="vs_gl_trace">Գրանցել GL կանչերը (սխալների հաշվետվությունների համար)</string>
     <string name="vs_gl_trace_sub">Հիշողության մեջ պահում է GPU-կամրջի վերջին 16 000 կանչերը՝ GL սխալով և յուրաքանչյուր նկարչության վիճակով, և ավելացնում է դրանք գրանցամատյանների արտահանմանը որպես gl-trace.txt։ Մի փոքր դանդաղեցնում է նկարելը, ուստի սովորաբար թողեք անջատված։ Բացեք սխալ նկարվող էկրանը, ապա արտահանեք գրանցամատյանները։ Ուժի մեջ է մտնում հաջորդ գործարկման ժամանակ։</string>
+    <string name="vs_folder_share">Պանակի ընդհանուր օգտագործում</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

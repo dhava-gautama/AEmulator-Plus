@@ -265,8 +265,6 @@
     <string name="vs_dual_sim_sub">Екінші жалған SIM. Оны тек екі SIM-ге арналған микробағдарлама пайдаланады (көптеген Samsung және MediaTek). Келесі жүктелуде қолданылады.</string>
     <string name="vs_wifi_signal">Сигнал деңгейі</string>
     <string name="vs_wifi_signal_sub">Wi-Fi белгішесі көрсететін белгілер саны</string>
-    <string name="vs_wifi_neighbors">Жақын маңдағы желілер</string>
-    <string name="vs_wifi_neighbors_sub">Wi-Fi тізімінде бірнеше басқа желі де көрсетіледі (құлыпталған, оларға қосылу мүмкін емес)</string>
     <string name="camera_permission_denied">Камераға рұқсат берілмеді. ROM хост камерасына қолжетімділіксіз жүктеледі; Android қолданба параметрлерінде рұқсат беріп, қайталау үшін VM-ді толық қайта іске қосыңыз.</string>
     <string name="vs_skip_setup">Баптау шеберін өткізіп жіберу</string>
     <string name="vs_skip_setup_sub">Келесі толық жүктелуде баптауды аяқталған деп белгілеп, танылған баптау қолданбаларын өшіреді. Өшіру аяқталған баптауды қалпына келтірмейді. OEM қолдауы әртүрлі болуы мүмкін.</string>
@@ -587,4 +585,6 @@
     <string name="nav_hide">Android түймелер жолағын жасыру</string>
     <string name="vs_gl_trace">GL шақыруларын жазу (қате есептері үшін)</string>
     <string name="vs_gl_trace_sub">Жадында GPU-көпірінің соңғы 16 000 шақыруын GL қатесімен және әр сурет салу күйімен ұстайды және оларды журнал экспортына gl-trace.txt ретінде қосады. Сурет салуды сәл баяулатады, сондықтан әдетте өшірулі қалдырыңыз. Дұрыс салынбаған экранды ашып, содан кейін журналдарды экспорттаңыз. Келесі іске қосуда күшіне енеді.</string>
+    <string name="vs_folder_share">Қалтаны бөлісу</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

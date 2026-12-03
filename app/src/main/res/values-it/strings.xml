@@ -355,8 +355,6 @@
     <string name="vs_dual_sim_sub">Una seconda SIM finta. La usano solo i firmware progettati per due SIM (molti Samsung e MediaTek). Si applica al prossimo avvio.</string>
     <string name="vs_wifi_signal">Intensità del segnale</string>
     <string name="vs_wifi_signal_sub">Tacche mostrate dall’icona Wi-Fi</string>
-    <string name="vs_wifi_neighbors">Reti nelle vicinanze</string>
-    <string name="vs_wifi_neighbors_sub">L’elenco Wi-Fi mostra anche alcune altre reti (protette, non è possibile collegarsi)</string>
     <string name="vs_gyro_lock">Blocca l’orientamento del giroscopio</string>
     <string name="vs_gyro_lock_sub">0° / 180° fissa i sensori di movimento dell’host su un orientamento fisso: la gravità resta costante e il giroscopio legge zero, quindi l’ospite non ruota mai automaticamente. «Nessun giroscopio» nasconde completamente il giroscopio all’ospite (usalo se il giroscopio dà problemi); accelerometro e magnetometro restano reali. Ha effetto dopo un riavvio completo della VM.</string>
     <string name="vs_gyro_disabled">Disattivato</string>
@@ -578,4 +576,6 @@
     <string name="nav_hide">Nascondi la barra dei tasti di Android</string>
     <string name="vs_gl_trace">Registra le chiamate GL (per le segnalazioni di bug)</string>
     <string name="vs_gl_trace_sub">Tiene in memoria le ultime 16 000 chiamate al ponte GPU con l’errore GL e lo stato di ogni disegno e le aggiunge all’esportazione dei log come gl-trace.txt. Rallenta un po’ il disegno, quindi di solito lascialo disattivato. Apri la schermata disegnata male, poi esporta i log. Ha effetto al prossimo avvio.</string>
+    <string name="vs_folder_share">Condivisione cartella</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

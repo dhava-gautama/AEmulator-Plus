@@ -38,6 +38,10 @@ class GuestRunner(
      * see LegacyFirmware.runtimeVm). The runtime reads ANDROIDVM before it asks the property service.
      */
     private val jamVm: Boolean by lazy { LegacyFirmware.usesJamVm(paths.root) }
+    // Added for AEmulator Plus (2026-11-26): HTC's Gingerbread libui reads its buffer count from the gralloc's fb0 device (see GrallocProbe.libuiTakesFbCount)
+    private val fbCountFromGralloc: Boolean by lazy {
+        arch == GuestArch.ARM && GrallocProbe.fbCountWanted(runCatching { File(paths.root, "system/lib/libui.so").readBytes() }.getOrNull(), img.api)
+    }
 
     val engine: Engine get() = img.engine
     /** instruction set of the guest's programs: picks the translator, the preload set and whether DHD_NO_SMC may be sent */
@@ -152,6 +156,8 @@ class GuestRunner(
         e["AEMU64_FB"] = "${img.settings.width}x${img.settings.height}"
         if (net.netDbg > 0) e["AEMU64_NETDBG"] = net.netDbg.toString()
         if (net.netDns > 0) e["AEMU64_NETDNS"] = net.netDns.toString()
+        // Added for AEmulator Plus (2026-11-28): the emulated VPN (tund, tunemu.h); only with the hub up and the HTTP debugger off
+        paths.tunEnv(net.netDbg > 0 || net.netDns > 0)?.let { e.putAll(it) }
         // Modified for AEmulator Plus (2026-10-28): uname -r. The native engine never set QEMU_UNAME (only env() did), so the
         // guest saw the phone's own kernel even with the firmware's version imported from boot.img. A 32-bit-only Android 14
         // firmware's netd refuses a 32-bit userspace on Linux >= 6.2 ("libnetd_updatable_init: Failed: 32 bit userspace with
@@ -269,6 +275,8 @@ class GuestRunner(
         e["AEMU_RAM_KB"] = (guestRamMb(img.api, s.ramMb) * 1024L).toString()
         // Added for AEmulator Plus (2026-11-19): size of the disk the guest reports; libaemushim takes the free space from the phone
         if (s.storageGb > 0) e["AEMU_STORAGE_BYTES"] = StorageSpoof.bytes(s.storageGb).toString()
+        // Added for AEmulator Plus (2026-11-26): the fb0 buffer count libui expects from the gralloc (libaemushim's hw_get_module sets it when the gralloc left it 0)
+        if (fbCountFromGralloc) e["AEMU_FB_BUFFERS"] = GrallocProbe.FB_BUFFERS.toString()
         // Added for AEmulator Plus (2026-11-19): libaemushim answers /proc/cpuinfo from the cpuinfo of the chip the VM reports,
         // which TreeFixer.cpuinfoAlias put in the tree (only for a chosen chip: the host's own keeps the real file)
         if (File(paths.root, "data/.cpuinf").isFile) e["AEMU_CPUINFO"] = "/data/.cpuinf"

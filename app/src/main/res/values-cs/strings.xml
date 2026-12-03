@@ -264,8 +264,6 @@
     <string name="vs_dual_sim_sub">Druhá falešná SIM karta. Používá ji jen firmware určený pro dvě SIM (mnoho zařízení Samsung a MediaTek). Použije se při příštím spuštění.</string>
     <string name="vs_wifi_signal">Síla signálu</string>
     <string name="vs_wifi_signal_sub">Počet čárek, které ukazuje ikona Wi-Fi</string>
-    <string name="vs_wifi_neighbors">Sítě v okolí</string>
-    <string name="vs_wifi_neighbors_sub">Seznam Wi-Fi zobrazuje i několik dalších sítí (zamčené, nelze se k nim připojit)</string>
     <string name="camera_permission_denied">Oprávnění k fotoaparátu zamítnuto. ROM se spustí bez přístupu ke kameře hostitele; udělte oprávnění v nastavení aplikací Androidu a pro nový pokus VM úplně restartujte.</string>
     <string name="vs_skip_setup">Přeskočit průvodce nastavením</string>
     <string name="vs_skip_setup_sub">Při příštím úplném spuštění označit nastavení za dokončené a zakázat rozpoznané aplikace průvodce. Vypnutí dokončené nastavení neobnoví. Podpora u výrobců se může lišit.</string>
@@ -586,4 +584,6 @@
     <string name="nav_hide">Skrytí lišty tlačítek Androidu</string>
     <string name="vs_gl_trace">Zaznamenávat volání GL (pro hlášení chyb)</string>
     <string name="vs_gl_trace_sub">Uchovává v paměti posledních 16 000 volání mostu GPU včetně chyby GL a stavu každého vykreslení a přidává je do exportu logu jako gl-trace.txt. Mírně zpomaluje vykreslování, proto ho běžně nechte vypnuté. Otevřete obrazovku, která se kreslí špatně, a poté exportujte logy. Projeví se při příštím spuštění.</string>
+    <string name="vs_folder_share">Sdílení složky</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

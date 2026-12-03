@@ -147,12 +147,13 @@ HOOK = '''glPixelStorei glBindVertexArray glDrawArraysIndirect glDrawElementsInd
 glGetVertexAttribiv glGetVertexAttribIiv glGetVertexAttribIuiv
 glDeleteBuffers glDeleteVertexArrays glVertexAttribDivisor glGetBooleanv glGetFloatv glGetIntegerv glGetInteger64v
 glBufferData glBufferSubData glCopyBufferSubData glBindBufferBase glBindBufferRange glBeginTransformFeedback glDispatchCompute
-glDispatchComputeIndirect glMemoryBarrier glMemoryBarrierByRegion'''.split()
+glDispatchComputeIndirect glMemoryBarrier glMemoryBarrierByRegion
+glActiveTexture glBindTexture glDeleteTextures'''.split()
 # sent by a hand-written e_<name> of guest.c (state the guest keeps and sends only when it changed) through the
 # generated encoder, named e0_<name>
 LAZY = '''glBindBuffer glEnableVertexAttribArray glDisableVertexAttribArray'''.split()
 # the host calls its own function of the same signature (host.c)
-HOSTFN = {n: 'h_' + n for n in 'glBindFramebuffer glGetIntegerv glDeleteFramebuffers glReadBuffer glDrawBuffers glInvalidateFramebuffer glInvalidateSubFramebuffer glActiveTexture glBindTexture glTexParameteri glTexParameterf glTexParameteriv glTexParameterfv glGetTexParameteriv glGetTexParameterfv glGenerateMipmap glDeleteTextures glFramebufferTexture2D glLinkProgram glUseProgram glCopyTexImage2D glCopyTexSubImage2D glCopyTexSubImage3D glBlitFramebuffer'.split()}
+HOSTFN = {n: 'h_' + n for n in 'glBindFramebuffer glGetIntegerv glGetError glDeleteFramebuffers glReadBuffer glDrawBuffers glInvalidateFramebuffer glInvalidateSubFramebuffer glActiveTexture glBindTexture glTexParameteri glTexParameterf glTexParameteriv glTexParameterfv glGetTexParameteriv glGetTexParameterfv glGenerateMipmap glDeleteTextures glFramebufferTexture2D glLinkProgram glUseProgram glCopyTexImage2D glCopyTexSubImage2D glCopyTexSubImage3D glBlitFramebuffer'.split()}
 # entries of extensions that are core functions under another name, and hand-written extension entries
 ALIAS = {
     'glBindVertexArrayOES': 'glBindVertexArray', 'glDeleteVertexArraysOES': 'glDeleteVertexArrays',

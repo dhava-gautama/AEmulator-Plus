@@ -264,8 +264,6 @@
     <string name="vs_dual_sim_sub">כרטיס SIM מדומה שני. רק קושחה שנבנתה לשני כרטיסי SIM משתמשת בו (רבות של Samsung ושל MediaTek). מוחל באתחול הבא.</string>
     <string name="vs_wifi_signal">עוצמת האות</string>
     <string name="vs_wifi_signal_sub">הפסים שסמל ה-Wi-Fi מציג</string>
-    <string name="vs_wifi_neighbors">רשתות סמוכות</string>
-    <string name="vs_wifi_neighbors_sub">רשימת ה-Wi-Fi מציגה גם כמה רשתות אחרות (נעולות, אי אפשר להתחבר אליהן)</string>
     <string name="camera_permission_denied">הרשאת המצלמה נדחתה. ה-ROM יאותחל בלי גישה למצלמת המארח; הענק הרשאה בהגדרות האפליקציה ב-Android והפעל מחדש את המכונה הווירטואלית במלואה כדי לנסות שוב.</string>
     <string name="vs_skip_setup">דלג על אשף ההגדרה</string>
     <string name="vs_skip_setup_sub">סמן את ההגדרה כהושלמה והשבת אפליקציות הגדרה מוכרות באתחול המלא הבא. כיבוי לא מבטל הגדרה שהושלמה. התמיכה ב-OEM עשויה להשתנות.</string>
@@ -588,4 +586,6 @@
     <string name="nav_hide">הסתרת סרגל הכפתורים של אנדרואיד</string>
     <string name="vs_gl_trace">תיעוד קריאות GL (לדוחות שגיאה)</string>
     <string name="vs_gl_trace_sub">שומר בזיכרון את 16,000 הקריאות האחרונות לגשר ה-GPU עם שגיאת ה-GL ומצב כל ציור, ומוסיף אותן לייצוא היומנים כקובץ gl-trace.txt. מאט מעט את הציור, לכן בדרך כלל השאר אותו כבוי. פתח את המסך שמצויר לא נכון ואז ייצא את היומנים. נכנס לתוקף בהפעלה הבאה.</string>
+    <string name="vs_folder_share">שיתוף תיקייה</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

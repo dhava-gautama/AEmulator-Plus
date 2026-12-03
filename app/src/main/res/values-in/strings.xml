@@ -355,8 +355,6 @@
     <string name="vs_dual_sim_sub">SIM palsu kedua. Hanya firmware yang dibuat untuk dua SIM yang menggunakannya (banyak Samsung dan MediaTek). Berlaku pada boot berikutnya.</string>
     <string name="vs_wifi_signal">Kekuatan sinyal</string>
     <string name="vs_wifi_signal_sub">Jumlah batang yang ditampilkan ikon Wi-Fi</string>
-    <string name="vs_wifi_neighbors">Jaringan terdekat</string>
-    <string name="vs_wifi_neighbors_sub">Daftar Wi-Fi juga menampilkan beberapa jaringan lain (terkunci, tidak dapat disambungkan)</string>
     <string name="vs_gyro_lock">Kunci orientasi giroskop</string>
     <string name="vs_gyro_lock_sub">0° / 180° mengunci sensor gerak host pada orientasi tetap: gravitasi tetap dan giroskop membaca nol, sehingga tamu tidak pernah berputar otomatis. “Tanpa giroskop” menyembunyikan giroskop dari tamu sepenuhnya (gunakan jika giroskop bermasalah); akselerometer dan magnetometer tetap asli. Berlaku setelah VM dimulai ulang sepenuhnya.</string>
     <string name="vs_gyro_disabled">Nonaktif</string>
@@ -578,4 +576,6 @@
     <string name="nav_hide">Sembunyikan bilah tombol Android</string>
     <string name="vs_gl_trace">Catat panggilan GL (untuk laporan bug)</string>
     <string name="vs_gl_trace_sub">Menyimpan 16.000 panggilan jembatan GPU terakhir di memori beserta galat GL dan status setiap gambar, lalu menambahkannya ke ekspor log sebagai gl-trace.txt. Sedikit memperlambat penggambaran, jadi biasanya biarkan mati. Buka layar yang salah gambar lalu ekspor log. Berlaku pada boot berikutnya.</string>
+    <string name="vs_folder_share">Berbagi folder</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>

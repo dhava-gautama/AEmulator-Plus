@@ -355,8 +355,6 @@
     <string name="vs_dual_sim_sub">شريحة SIM ثانية وهمية. لا يستخدمها إلا البرنامج الثابت المصمَّم لشريحتين (كثير من أجهزة Samsung وMediaTek). يُطبَّق عند الإقلاع التالي.</string>
     <string name="vs_wifi_signal">قوة الإشارة</string>
     <string name="vs_wifi_signal_sub">الأشرطة التي تعرضها أيقونة Wi-Fi</string>
-    <string name="vs_wifi_neighbors">الشبكات القريبة</string>
-    <string name="vs_wifi_neighbors_sub">تعرض قائمة Wi-Fi أيضًا بعض الشبكات الأخرى (مقفلة، ولا يمكن الانضمام إليها)</string>
     <string name="vs_gyro_lock">قفل اتجاه الجيروسكوب</string>
     <string name="vs_gyro_lock_sub">0° / 180° يثبّت مستشعرات حركة المضيف على اتجاه ثابت: تبقى الجاذبية ثابتة ويقرأ الجيروسكوب صفرًا، فلا يدور الضيف تلقائيًا أبدًا. «بلا جيروسكوب» يخفي الجيروسكوب عن الضيف تمامًا (استخدمه إذا كان الجيروسكوب يتصرف بشكل خاطئ)؛ ويبقى مقياس التسارع والمغناطيسية حقيقيين. يسري بعد إعادة تشغيل الجهاز الافتراضي بالكامل.</string>
     <string name="vs_gyro_disabled">معطّل</string>
@@ -578,4 +576,6 @@
     <string name="nav_hide">إخفاء شريط أزرار أندرويد</string>
     <string name="vs_gl_trace">تسجيل نداءات GL (لتقارير الأخطاء)</string>
     <string name="vs_gl_trace_sub">يحتفظ في الذاكرة بآخر 16,000 نداء لجسر GPU مع خطأ GL وحالة كل رسم، ويضيفها إلى تصدير السجلات باسم gl-trace.txt. يبطئ الرسم قليلاً، لذا اتركه مغلقاً عادة. افتح الشاشة التي تُرسم بشكل خاطئ ثم صدّر السجلات. يسري عند التشغيل التالي.</string>
+    <string name="vs_folder_share">مشاركة المجلد</string>
+    <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
 </resources>
