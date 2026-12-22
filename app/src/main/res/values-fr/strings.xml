@@ -326,7 +326,7 @@
     <string name="vs_strace">Tracer les appels système des services</string>
     <string name="vs_strace_sub">Noms de services séparés par des virgules, p. ex. mediaserver,zygote. Ralentit ces services et écrit la trace dans leurs journaux. S’applique au prochain démarrage.</string>
     <string name="vs_wifi">Réseau Wi-Fi</string>
-    <string name="vs_wifi_sub">Présente à la VM l’accès Internet de l’hôte comme un réseau Wi-Fi connecté plutôt que comme Ethernet. Android 2.3, 4.0–17 (8–17: expérimental). S’applique au prochain démarrage.</string>
+    <string name="vs_wifi_sub">Présente à la VM l’accès Internet de l’hôte comme un réseau Wi-Fi connecté plutôt que comme Ethernet. Android 1.0–17 (8–17: expérimental). S’applique au prochain démarrage.</string>
     <string name="vs_wifi_ssid">Nom du réseau (SSID)</string>
     <string name="vs_wifi_ssid_sub">32 octets maximum</string>
     <string name="vs_wifi_ssid_error">Le nom du réseau ne peut pas être vide</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">Arrêter l’enregistrement</string>
     <string name="as_led">Voyant de notification</string>
     <string name="as_led_sub">Afficher la LED du téléphone invité au-dessus de l’écran</string>
-    <string name="vs_native32">32 bits matériel</string>
-    <string name="vs_native32_sub">Exécution directe sur le processeur (AArch32 EL0) sans traducteur ; bien plus rapide.</string>
-    <string name="vs_native32_unsupported">Le processeur de l’appareil ne prend pas en charge AArch32 EL0 ; la traduction QEMU est utilisée.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Ajouter une machine virtuelle</string>
     <string name="vmos_tab_roms">ROM installées</string>
     <string name="vmos_preset_title">Profil de performance</string>
-    <string name="vmos_preset_perf">Performance</string>
     <string name="vmos_preset_balanced">Équilibré</string>
     <string name="vmos_preset_lite">Léger / peu de RAM</string>
     <string name="lib_title">Bibliothèque de ROM</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">Puce (SoC) annoncée à l’invité</string>
     <string name="vs_soc_sub">Écrite dans /proc/cpuinfo et /sys/devices/soc0, ainsi que dans les propriétés ro.board.platform (toutes les versions d’Android) et ro.soc.model / ro.soc.manufacturer (Android 12+). Le nombre de cœurs et les fréquences du processeur en dépendent. Prend effet après un redémarrage complet de la machine virtuelle.</string>
     <string name="vs_soc_default">Par défaut (%1$s)</string>
-    <string name="vs_soc_host">Cet appareil (ce téléphone)</string>
+    <string name="vs_soc_host">Par défaut</string>
     <string name="vs_soc_custom">Personnalisée</string>
     <string name="vs_soc_preset">Jeu prêt à l’emploi</string>
     <string name="vs_soc_preset_title">Choisir une puce</string>
@@ -578,4 +574,451 @@
     <string name="vs_gl_trace_sub">Garde en mémoire les 16 000 derniers appels du pont GPU, avec l’erreur GL et l’état de chaque dessin, et les ajoute à l’export des journaux sous gl-trace.txt. Ralentit légèrement le dessin, laissez-le donc généralement désactivé. Ouvrez l’écran mal dessiné, puis exportez les journaux. Prend effet au prochain démarrage.</string>
     <string name="vs_folder_share">Partage de dossier</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Propriétés de démarrage supplémentaires</string>
+    <string name="vs_boot_props_sub">Un key=value par ligne, transmis au système au démarrage comme le fait le bootloader d\'un téléphone (MIUI en tire le nom, la région, les fonds d\'écran et les apps préinstallées). Copiez-les depuis le vrai téléphone avec getprop, p. ex. ro.boot.hwc, ro.boot.hwversion et ro.boot.product.hardware.sku. Appliqué au prochain démarrage.</string>
+    <string name="vs_wifi_network_n">Réseau %1$d</string>
+    <string name="vs_wifi_extra_dup">Ce nom est déjà utilisé par un autre réseau</string>
+    <string name="vs_wifi_extra_remove">Supprimer</string>
+    <string name="vs_wifi_count">Nombre de réseaux</string>
+    <string name="vs_wifi_count_sub">+ ajoute un réseau à la fin, − retire le dernier</string>
+    <string name="vs_wifi_security">Sécurité</string>
+    <string name="vs_wifi_sec_none">Aucune (ouverte)</string>
+    <string name="vs_wifi_secure_sub">8 à 63 caractères</string>
+    <string name="vs_wifi_password_need">Utilisez 8 à 63 caractères</string>
+    <string name="vs_wifi_auto">Connexion automatique</string>
+    <string name="vs_wifi_auto_sub">Rejoint le premier réseau au démarrage. Désactivé : la VM démarre sans Wi-Fi (sans internet) jusqu\'à ce que vous en rejoigniez un dans ses propres paramètres. Les modifications des réseaux s\'appliquent pendant que la VM tourne.</string>
+    <string name="vs_wifi_speed">Limite de débit</string>
+    <string name="vs_wifi_speed_hint">p. ex. 50</string>
+    <string name="vs_wifi_speed_none">Aucune limite</string>
+    <string name="vs_wifi_speed_set">Débit de la liaison %1$s</string>
+    <string name="vs_wifi_speed_error">Saisissez un nombre (jusqu\'à 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">C\'est une mise à jour A/B (payload.bin). Pour reconstruire l\'ancienne image %1$s, l\'app a besoin du firmware complet dont cette VM a été importée (son zip OTA ou payload.bin). Il est seulement lu et demande de l\'espace libre pendant la mise à jour.</string>
+    <string name="vs_ota_pick_base">Choisir le firmware de base…</string>
+    <string name="vs_ota_base_chosen">Firmware de base choisi (touchez pour changer)</string>
+    <string name="vs_wifi_band">Bande de fréquences</string>
+    <string name="vs_wifi_standard">Norme Wi-Fi</string>
+    <string name="ota_auto_title">Mise à jour du système</string>
+    <string name="ota_auto_preparing">Vérification du paquet de mise à jour…</string>
+    <string name="ota_auto_working">Installation de la mise à jour… %1$s</string>
+    <string name="ota_auto_failed_title">La mise à jour n\'a pas pu être installée</string>
+    <string name="ota_auto_failed">%1$s\n\nLe système est resté tel quel.</string>
+    <string name="ota_auto_boot">Démarrer le système</string>
+    <string name="ota_auto_recovery">Ouvrir le recovery</string>
+    <string name="th_brand_other">Autres marques</string>
+    <string name="sk_dpi">Densité (dpi)</string>
+    <string name="sk_dpi_sub">Vide = automatique : le vrai téléphone dont ce skin porte le nom, sinon une estimation d\'après la taille.</string>
+    <string name="sk_dpi_auto">Vide = automatique (%1$d dpi pour cette taille).</string>
+    <string name="sk_cutout">Découpe de caméra</string>
+    <string name="sk_cutout_none">Aucune</string>
+    <string name="sk_cutout_notch">Encoche (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Trou centré (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Trou à gauche (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Encoche en goutte</string>
+    <string name="sk_overlay_pick">Image de superposition…</string>
+    <string name="sk_overlay_remove">Supprimer la superposition</string>
+    <string name="sk_overlay_note">Un PNG avec des zones transparentes, étiré sur l\'écran du système de ce skin et dessiné après la découpe. Juste un dessin : le système voit toujours tout l\'écran.</string>
+    <string name="nav_dock">Ancrer la barre de boutons flottante</string>
+    <string name="vs_sec_emulation">Émulation</string>
+    <string name="vs_sec_memory">Mémoire</string>
+    <string name="vs_sec_os_behavior">Comportement du système</string>
+    <string name="vs_sec_hardware">Matériel</string>
+    <string name="vs_sec_os_image">Image système</string>
+    <string name="vs_sec_input">Saisie</string>
+    <string name="vs_sec_debug">Débogage</string>
+    <string name="vs_vpn">Applications VPN</string>
+    <string name="vs_vpn_sub">Permet à une app VPN dans le système de créer son tunnel. Tant que le tunnel est actif, TCP, UDP et DNS (IPv4 et IPv6) passent par lui. Désactivé tant que le débogueur HTTP est actif. Appliqué au prochain démarrage complet.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Automatique</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+
+
+
+
+
+    <string name="vs_vulkan">Moteur de rendu Vulkan</string>
+    <string name="vs_vulkan_sub">Donne aux invités Android 7.0+ 64 bits un pilote Vulkan 1.0 qui s\'exécute sur le GPU du téléphone. Expérimental. Prend effet au prochain démarrage.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Jusqu\'à 32 unités UTF-16, ou 96 octets UTF-8 pour certains noms Unicode</string>
+    <string name="m_sms_sender_hint">Saisissez un numéro de téléphone ou un nom d\'expéditeur. Les noms dépassant les limites du modem vont directement dans la boîte de réception de l\'invité.</string>
+    <string name="m_sms_inbox_saved">SMS ajouté à la boîte de réception de l\'invité</string>
+    <string name="vs_sd">Carte SD</string>
+    <string name="vs_sd_off">Désactivée (dossier partagé uniquement)</string>
+    <string name="vs_sd_dir">Dossier de l\'hôte</string>
+    <string name="vs_sd_img">Image disque (.img)</string>
+    <string name="vs_sd_sub">Une carte mémoire de la taille choisie, stockée dans un dossier du téléphone (par défaut AEmuPlus-SD dans le stockage du téléphone). L\'espace libre ne dépasse jamais celui réellement disponible sur le téléphone, et utilisé = taille − libre : avec un téléphone plein à 254 Go sur 256, une carte de 16 Go affiche 14 Go utilisés sur 16. Prend effet après un redémarrage complet de la VM.</string>
+    <string name="vs_sd_dir_label">Dossier sur le téléphone</string>
+    <string name="vs_sd_size">Taille de la carte</string>
+    <string name="vs_sd_custom">Personnalisée</string>
+    <string name="vs_sd_custom_hint">Taille personnalisée (Go)</string>
+    <string name="vs_sd_brand">Marque de la carte</string>
+    <string name="vs_sd_brand_sub">Le fabricant déclaré par la carte (ID fabricant, ID OEM et nom de produit dans /sys).</string>
+    <string name="vs_sd_kind">Type de carte</string>
+    <string name="vs_sd_kind_auto">Selon la taille</string>
+    <string name="vs_sd_kind_sub">SD, SDHC ou SDXC. Selon la taille : SD jusqu\'à 2 Go, SDHC jusqu\'à 32 Go, SDXC au-delà.</string>
+    <string name="vs_camera_custom">Caractéristiques caméra personnalisées</string>
+    <string name="vs_camera_custom_sub">Désactivé : tout ce que proposent les caméras du téléphone est transmis. Activé : réglez chaque caméra ci-dessous. Une valeur inférieure à celle du téléphone est déclarée et fournit moins ; une valeur supérieure est déclarée telle quelle et fournit le maximum du téléphone. Vide = valeur du téléphone.</string>
+    <string name="vs_camera_none">Aucune caméra hôte trouvée (ou autorisation caméra pas encore accordée)</string>
+    <string name="vs_camera_rear">Arrière</string>
+    <string name="vs_camera_front">Avant</string>
+    <string name="vs_camera_summary">Photos jusqu\'à %1$s Mpx (%2$s), aperçu %3$s, vidéo %4$s, %5$d i/s, zoom jusqu\'à %6$.1f×</string>
+    <string name="vs_camera_photo">Taille des photos (jusqu\'à)</string>
+    <string name="vs_camera_preview">Taille de l\'aperçu</string>
+    <string name="vs_camera_video">Taille vidéo</string>
+    <string name="vs_camera_fps">Fréquence d\'images (jusqu\'à)</string>
+    <string name="vs_camera_zoom">Zoom (jusqu\'à)</string>
+    <string name="vs_camera_host_auto">Hôte (auto)</string>
+    <string name="vs_camera_same_preview">Comme l\'aperçu</string>
+    <string name="vs_camera_host_value">Hôte : %1$s</string>
+    <string name="vs_camera_modules">Modules caméra</string>
+    <string name="vs_camera_lens">Caméra %1$d · %2$s (objectif hôte %3$s)</string>
+    <string name="vs_camera_gives">(le téléphone fournit %1$s)</string>
+    <string name="vs_camera_custom_value">Personnalisé</string>
+    <string name="vs_camera_host_details">Caméra du téléphone</string>
+    <string name="vs_camera_d_res">Résolution %1$s Mpx · résolution max. %2$s Mpx</string>
+    <string name="vs_camera_d_aperture">Ouverture f/%1$s</string>
+    <string name="vs_camera_d_focal">Focale %1$s mm (équivalent 35 mm %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Capteur %1$s × %2$s mm, diagonale %3$s mm, pixel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Angle de champ %1$s° (D), %2$s° (H) · facteur de recadrage %3$s×</string>
+    <string name="vs_camera_d_focus">Modes de mise au point : %1$s</string>
+    <string name="vs_camera_d_zoom">Zoom jusqu\'à %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Filtre couleur %1$s · orientation %2$d° · flash %3$s</string>
+    <string name="vs_camera_d_video">Vidéo jusqu\'à %1$s</string>
+    <string name="vs_camera_d_level">Niveau Camera2 : %1$s</string>
+    <string name="vs_camera_d_formats">Transmis à l\'invité : %1$s</string>
+    <string name="vs_camera_d_formats_host">Uniquement sur le téléphone (pas encore transmis) : %1$s</string>
+    <string name="vs_camera_yes">oui</string>
+    <string name="vs_camera_no">non</string>
+    <string name="vs_camera_aperture">Ouverture (nombre f)</string>
+    <string name="vs_camera_focal">Focale (mm)</string>
+    <string name="vs_camera_sensor_w">Largeur du capteur (mm)</string>
+    <string name="vs_camera_iso_min">ISO, minimum</string>
+    <string name="vs_camera_iso_max">ISO, maximum</string>
+    <string name="vs_camera_cfa">Filtre couleur</string>
+    <string name="vs_camera_orientation">Orientation du capteur</string>
+    <string name="vs_camera_flash">Flash</string>
+    <string name="vs_camera_level">Niveau matériel Camera2 déclaré</string>
+    <string name="vs_camera_level_auto">Ce que cette caméra respecte (limited)</string>
+    <string name="vs_camera_focus_modes">Modes de mise au point</string>
+    <string name="vs_fingerprint">Capteur d\'empreintes</string>
+    <string name="vs_fingerprint_sub">Émule un capteur d\'empreintes dans l\'invité pour les applis BiometricPrompt et FingerprintManager.</string>
+    <string name="m_fingerprint">Capteur d\'empreintes</string>
+    <string name="m_fingerprint_hint">Simulez un contact avec le capteur d\'empreintes pour l\'authentification biométrique dans les applis de l\'invité.</string>
+    <string name="m_fingerprint_id">ID du doigt</string>
+    <string name="m_fingerprint_match">Toucher (correspondance)</string>
+    <string name="m_fingerprint_reject">Toucher (refus)</string>
+    <string name="m_fingerprint_enroll">Enregistrer un doigt</string>
+    <string name="m_fingerprint_remove">Effacer les empreintes</string>
+    <string name="m_fingerprint_match_sent">Contact correspondant envoyé pour le doigt %1$d</string>
+    <string name="m_fingerprint_reject_sent">Contact non reconnu envoyé</string>
+    <string name="m_fingerprint_enrolled">Doigt %1$d enregistré</string>
+    <string name="m_fingerprint_removed">Doigt %1$d effacé</string>
+    <string name="vs_scale_1x">Mise à l\'échelle 1× des pixels</string>
+    <string name="vs_scale_1x_sub">Affiche la VM à sa taille de pixel configurée (1:1 pixels physiques) sans l\'étirer, en la réduisant seulement si la fenêtre est plus petite. Ignoré tant qu\'un skin d\'appareil est actif.</string>
+    <string name="m_fold_screen">Plier l\'écran</string>
+    <string name="m_fold_title">Position de l\'écran pliable</string>
+    <string name="m_fold_unfolded">Déplié (à plat)</string>
+    <string name="m_fold_half">Entrouvert (Flex)</string>
+    <string name="m_fold_closed">Plié (fermé)</string>
+    <string name="m_fold_simulated">Position pliable : %1$s</string>
+    <string name="sk_hide_led">Masquer la LED</string>
+    <string name="sk_show_led">Afficher la LED</string>
+    <string name="vs_sec_all">Tout</string>
+    <string name="vs_expand">Déplier le menu</string>
+    <string name="vs_contract">Replier le menu</string>
+    <string name="vs_resize">Faites glisser pour redimensionner la fenêtre</string>
+    <string name="vs_columns">Colonnes</string>
+    <string name="vs_col_auto">Auto</string>
+    <string name="vs_col_n">%1$d col.</string>
+    <string name="m_gps">Gestionnaire GPS</string>
+    <string name="vs_gps">GPS émulé</string>
+    <string name="vs_gps_sub">Donne à l\'invité un récepteur GPS et ajoute un gestionnaire GPS au menu ⋮ : saisissez des coordonnées, choisissez un point sur une carte ou faites bouger la position pendant que la VM tourne. Les applis obtiennent une vraie position GPS avec satellites et NMEA, pas une position fictive. Si elles ne signalent aucun GPS, activez la localisation dans l\'invité. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Codecs matériels de l’hôte</string>
+    <string name="vs_hwcodec_sub">Expérimental. Les décodeurs et encodeurs vidéo de l’invité (H.264, H.265, VP8, VP9, MPEG-4, H.263) utilisent les codecs matériels de ce téléphone au lieu de codecs logiciels lents. Fonctionne là où l’invité dispose d’un service de codecs OMX (Android 8–14) ; les autres invités gardent les codecs logiciels. Si la vidéo ne se lit plus, désactivez l’option. S’applique au prochain démarrage complet.</string>
+    <string name="gps_guest_linked">Récepteur GPS de l\'invité connecté.</string>
+    <string name="gps_guest_waiting">En attente du récepteur GPS de l\'invité (il se connecte une fois l\'invité démarré).</string>
+    <string name="gps_now">L\'invité est à %1$s</string>
+    <string name="gps_lat">Latitude</string>
+    <string name="gps_lon">Longitude</string>
+    <string name="gps_alt">Altitude (m)</string>
+    <string name="gps_acc">Précision (m)</string>
+    <string name="gps_apply">Définir la position</string>
+    <string name="gps_map">Choisir sur la carte</string>
+    <string name="gps_paste">Coller</string>
+    <string name="gps_paste_bad">Le presse-papiers ne contient pas de coordonnées. Utilisez « lat, lon », degrés-minutes-secondes ou un lien de carte.</string>
+    <string name="gps_places">Lieux</string>
+    <string name="gps_signal">Signal GPS</string>
+    <string name="gps_signal_sub">Désactivé : l\'invité ne reçoit aucune position, comme dans un tunnel ou une cave.</string>
+    <string name="gps_move">Déplacer</string>
+    <string name="gps_heading">Cap (°, 0 = nord)</string>
+    <string name="gps_start">Démarrer</string>
+    <string name="gps_stop">Arrêter</string>
+    <string name="gps_moving">En mouvement : cap %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Marche</string>
+    <string name="gps_pace_run">Course</string>
+    <string name="gps_pace_bike">Vélo</string>
+    <string name="gps_pace_city">Ville</string>
+    <string name="gps_pace_highway">Autoroute</string>
+    <string name="gps_pace_train">Train</string>
+    <string name="gps_err_range">La latitude doit être entre −90 et 90, la longitude entre −180 et 180, la précision entre 0 et 5000 m, l\'altitude un nombre ou vide.</string>
+    <string name="gps_err_heading">Le cap est un nombre de 0 à 360.</string>
+    <string name="gps_log">Activité</string>
+    <string name="gps_log_empty">Rien pour l\'instant.</string>
+    <string name="gps_copy">Copier</string>
+    <string name="gps_clear">Effacer</string>
+    <string name="gps_log_typed">position saisie</string>
+    <string name="gps_log_map">choisie sur la carte</string>
+    <string name="gps_map_title">Choisir un lieu</string>
+    <string name="gps_map_hint">Touchez la carte pour poser un repère. Bleu : position de l\'invité.</string>
+    <string name="gps_map_picked">Repère à %1$s</string>
+    <string name="gps_map_use">Utiliser ce lieu</string>
+    <string name="gps_map_online">Plan des rues</string>
+    <string name="gps_map_attr_online">© Contributeurs d\'OpenStreetMap. Les tuiles sont mises en cache sur le téléphone ; les contours fonctionnent hors ligne.</string>
+    <string name="gps_map_attr_offline">Contours hors ligne : Natural Earth (domaine public). Activez le plan des rues pour plus de détails.</string>
+    <string name="m_nfc">Gestionnaire NFC</string>
+    <string name="vs_nfc">NFC émulé</string>
+    <string name="vs_nfc_sub">Donne à l\'invité un adaptateur NFC et ajoute un gestionnaire NFC au menu ⋮ : fournissez-lui des tags virtuels ou le lecteur du téléphone. Android 4.4–13. S\'applique au prochain démarrage complet.</string>
+    <string name="nfc_mode_emulated">Émulé</string>
+    <string name="nfc_mode_host">NFC du téléphone</string>
+    <string name="nfc_mode_emulated_hint">Composez un tag virtuel, présentez-le à l\'invité et observez ce qu\'il en fait.</string>
+    <string name="nfc_mode_host_hint">Placez un vrai tag au dos du téléphone ; l\'invité lit, écrit et communique avec ce tag.</string>
+    <string name="nfc_guest_linked">Service NFC de l\'invité connecté.</string>
+    <string name="nfc_guest_waiting">En attente du service NFC de l\'invité (il démarre avec le système).</string>
+    <string name="nfc_guest_adapter">NFC activé dans l\'invité</string>
+    <string name="nfc_host_none">Ce téléphone n\'a pas de lecteur NFC.</string>
+    <string name="nfc_host_off">Le NFC est désactivé sur le téléphone.</string>
+    <string name="nfc_host_on">NFC du téléphone activé : les tags sont lus tant que cette fenêtre est ouverte.</string>
+    <string name="nfc_open_settings">Ouvrir les paramètres NFC</string>
+    <string name="nfc_allow_writes">Autoriser l\'invité à écrire sur les tags du téléphone</string>
+    <string name="nfc_allow_writes_sub">Désactivé par défaut : une appli de l\'invité pourrait écraser une vraie carte. Rendre un tag en lecture seule n\'est jamais autorisé.</string>
+    <string name="nfc_tag_type">Tag</string>
+    <string name="nfc_kind_ntag">NTAG215 (Type 2)</string>
+    <string name="nfc_kind_type4">Type 4</string>
+    <string name="nfc_kind_isodep">Carte ISO-DEP</string>
+    <string name="nfc_kind_blank">Vierge</string>
+    <string name="nfc_c_text">Texte</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Type MIME</string>
+    <string name="nfc_c_payload">Contenu</string>
+    <string name="nfc_c_hex">NDEF brut (hex)</string>
+    <string name="nfc_aar">Enregistrement d\'appli Android (package)</string>
+    <string name="nfc_aar_hint">Facultatif : Android ouvre cette appli quand le tag est lu</string>
+    <string name="nfc_script">Script APDU</string>
+    <string name="nfc_script_hint">préfixe de commande = réponse, hex, une par ligne ; * répond à tout le reste</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Laisser vide pour un UID aléatoire</string>
+    <string name="nfc_err_hex">L\'hex n\'est pas un message NDEF valide.</string>
+    <string name="nfc_err_uid">L\'UID doit faire %1$d octets en hex.</string>
+    <string name="nfc_tap">Toucher</string>
+    <string name="nfc_hold">Maintenir</string>
+    <string name="nfc_remove">Retirer le tag</string>
+    <string name="nfc_beam_out">Beam : demander à l\'invité d\'envoyer</string>
+    <string name="nfc_beam_in">Beam : envoyer à l\'invité</string>
+    <string name="nfc_in_range">À portée : %1$s, UID %2$s</string>
+    <string name="nfc_log">Activité</string>
+    <string name="nfc_log_empty">Rien pour l\'instant. Ce que l\'invité produit (ce qu\'il écrit, envoie ou demande au tag) apparaît ici.</string>
+    <string name="nfc_copy">Copier</string>
+    <string name="nfc_clear">Effacer</string>
+    <string name="submit_ip_locked_text">Ce site limite ses téléchargements à une seule adresse IP. Le lien fonctionne peut-être pour vous, mais personne d’autre ne peut télécharger le fichier ; nous ne pouvons donc pas traiter cette proposition.\n\nVeuillez mettre la ROM en ligne à un endroit offrant un lien direct public. Nous recommandons archive.org.</string>
+    <string name="submit_ip_locked_title">Ce lien ne peut pas être utilisé</string>
+    <string name="vi_gamepad">Manette</string>
+    <string name="vi_gamepad_left_stick">Stick gauche</string>
+    <string name="vi_gamepad_right_stick">Stick droit</string>
+    <string name="vi_gamepad_sub">Enregistre dans l’invité une manette externe (AEmulator Gamepad), comme si une manette était branchée au téléphone, et ajoute à la barre de navigation un bouton qui ouvre une manette flottante : croix directionnelle, A, B, X, Y, L1, R1, gâchettes analogiques L2 et R2, L3, R3, Select, Mode, Start et deux sticks analogiques. Une manette physique connectée à ce téléphone la pilote également. C’est un périphérique à part entière : le tactile et les touches continuent de fonctionner et elle peut être combinée aux autres méthodes de saisie. Nécessite Android 3.1 ou plus récent et un redémarrage complet de la VM.</string>
+    <string name="vi_gamepad_title">Manette</string>
+    <string name="vi_gamepad_toggle">Manette</string>
+    <string name="vkd_automatic">Revenir en automatique</string>
+    <string name="vkd_cancel">Annuler</string>
+    <string name="vkd_extensions">Extensions</string>
+    <string name="vkd_extensions_hint">Une extension que le GPU du téléphone ne prend pas en charge est ignorée même si elle est cochée.</string>
+    <string name="vkd_hwui_gl">⚠ Avec ces réglages, HWUI fonctionnera via GL.</string>
+    <string name="vkd_instance">Extension d’instance</string>
+    <string name="vkd_required">Requise par hwui sous Vulkan</string>
+    <string name="vkd_save">Enregistrer</string>
+    <string name="vkd_save_failed">Impossible d’enregistrer les réglages du pilote.</string>
+    <string name="vkd_sub">Version et extensions vues par l’invité. Enregistrées pour ce système, utilisées dès le prochain démarrage.</string>
+    <string name="vkd_title">Éditeur du pilote Vulkan</string>
+    <string name="vkd_version">Version annoncée : %1$s</string>
+    <string name="vkd_version_hint">Les versions grisées ne sont pas disponibles pour cette version d’Android (la 1.4 n’est pas implémentée par le pont). Sur un téléphone sans pilote Vulkan 1.3, les versions 1.2 et 1.3 sont affichées comme 1.1. Déplacer le curseur réinitialise la liste ci-dessous.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Désactivé</string>
+    <string name="vs_selinux_disabled_sub">Le noyau de l’invité n’a aucun SELinux : ni politique ni étiquettes. Pour les firmwares qui démarrent mieux sans. Prend effet après un redémarrage complet de la VM.</string>
+    <string name="vs_selinux_enforcing">Strict</string>
+    <string name="vs_selinux_enforcing_sub">La politique est réellement appliquée, comme sur un téléphone du commerce. C’est plus strict que les conditions dans lesquelles l’émulation a été testée : certaines applications ou certains services peuvent donc être refusés. Prend effet après un redémarrage complet de la VM.</string>
+    <string name="vs_selinux_permissive">Permissif</string>
+    <string name="vs_selinux_permissive_sub">La politique SELinux du firmware est chargée et consultée, mais rien n’est jamais refusé ; les violations sont seulement journalisées. Prend effet après un redémarrage complet de la VM.</string>
+    <string name="storage_ignore_title">Voulez-vous vraiment ignorer ?</string>
+    <string name="storage_ignore_text">Cela pourrait provoquer des problèmes inattendus</string>
+    <string name="import_retry">Réessayer</string>
+    <string name="import_retry_missing">Impossible de réessayer : %1$s n’est plus là. Relancez l’importation depuis le fichier ou le catalogue.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Fait passer les connexions TCP de l’invité par un proxy : SOCKS5, HTTP (CONNECT) ou HTTPS (CONNECT sur TLS ; le certificat du proxy est vérifié). Les noms sont résolus par le proxy, pas par ce téléphone. UDP, ICMP et IPv6 ne sont pas transportés (UDP et IPv6 sortent directement). Les proxys HTTP et HTTPS utilisent l’authentification Basic. Compatible avec le débogueur HTTP et les applications VPN : tant qu’un tunnel VPN est actif, le trafic de l’invité passe par le tunnel. S’applique au prochain démarrage complet.</string>
+    <string name="vs_socks_host">Adresse du proxy</string>
+    <string name="vs_socks_need_host">Saisissez le nom d’hôte ou l’adresse IP du proxy.</string>
+    <string name="vs_socks_port">Port du proxy</string>
+    <string name="vs_socks_need_port">Saisissez un port entre 1 et 65535.</string>
+    <string name="vs_socks_user">Nom d’utilisateur (facultatif)</string>
+    <string name="vs_socks_pass">Mot de passe</string>
+    <string name="vs_a32jit">JIT A32 pour les programmes 32 bits (expérimental)</string>
+    <string name="vs_a32jit_sub">Exécute le code ARM 32 bits avec un nouveau JIT au lieu du traducteur de QEMU. Désactivez-le si des applications plantent ou se comportent mal. Prend effet au prochain démarrage.</string>
+    <string name="vs_vr_headset">Casque VR</string>
+    <string name="vs_vr_headset_sub">Émuler un casque VR connecté à la VM. Configure l’état des commutateurs sysfs du dock et du casque VR ainsi que les propriétés système.</string>
+    <string name="m_vr_headset">Gestion du casque VR</string>
+    <string name="vr_connected">Casque VR connecté</string>
+    <string name="vr_connected_sub">Connecter ou déconnecter le casque VR émulé</string>
+    <string name="vr_type_title">Modèle de casque VR</string>
+    <string name="vr_status_connected">Connecté en tant que %1$s</string>
+    <string name="vr_status_disconnected">Casque VR déconnecté</string>
+    <string name="vs_samsung_dex">Émuler Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Ajoute une option Samsung DeX au menu ⋮ de la VM pour activer la connexion DeX et choisir entre DeX Station, DeX Pad, DeX sans fil ou un moniteur.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX connecté</string>
+    <string name="dex_connected_sub">Connecter ou déconnecter le Samsung DeX émulé</string>
+    <string name="dex_type_title">Type de connexion</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">DeX sans fil</string>
+    <string name="dex_type_monitor">Connexion à un moniteur</string>
+    <string name="dex_status_connected">Connecté via %1$s</string>
+    <string name="dex_status_disconnected">DeX déconnecté</string>
+    <string name="vs_desktop_mode">Émuler le mode bureau d’Android</string>
+    <string name="vs_desktop_mode_sub">Ajoute au menu ⋮ de la VM un interrupteur pour le mode bureau d’Android. Disponible à partir d’Android 16 QPR3 (SDK 36.1).</string>
+    <string name="m_desktop_mode_on">Activer le mode bureau</string>
+    <string name="m_desktop_mode_off">Désactiver le mode bureau</string>
+    <string name="m_desktop_mode_enabled_toast">Mode bureau Android activé</string>
+    <string name="m_desktop_mode_disabled_toast">Mode bureau Android désactivé</string>
+    <string name="nfc_send_to_vm">Envoyer à une VM en cours</string>
+    <string name="target_vm">VM cible</string>
+    <string name="this_vm_current">Cette VM (actuelle)</string>
+    <string name="vm_slot_target_label">Emplacement %1$d : %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS envoyé à la VM cible</string>
+    <string name="m_call_sent_to_vm">Appel envoyé à la VM cible</string>
+    <string name="vs_sim_autoroute_intervm">Acheminer automatiquement appels et SMS entre VM</string>
+    <string name="vs_sim_autoroute_intervm_sub">Lors d’un appel ou SMS vers un numéro défini sur une autre VM en cours, acheminer automatiquement l’action vers cette VM</string>
+    <string name="import_view_log">Voir le journal</string>
+    <string name="import_log_title">Journal d’importation</string>
+    <string name="import_log_copy">Copier</string>
+    <string name="import_log_share">Partager</string>
+    <string name="import_log_close">Fermer</string>
+    <string name="import_log_copied">Journal copié</string>
+    <string name="cap_section">Captures et enregistrements d’écran</string>
+    <string name="cap_section_sub">Emplacement des fichiers issus de l’écran d’une machine. Choisi séparément pour les captures et les enregistrements.</string>
+    <string name="cap_screenshots_title">Dossier des captures d’écran</string>
+    <string name="cap_videos_title">Dossier des enregistrements d’écran</string>
+    <string name="cap_machine">machine</string>
+    <string name="cap_mode_phone">Téléphone (par défaut)</string>
+    <string name="cap_mode_guest">Dossier propre à la machine</string>
+    <string name="cap_mode_custom">Dossier personnalisé</string>
+    <string name="cap_custom_label">Chemin du dossier</string>
+    <string name="cap_custom_empty">Dossier personnalisé (non défini)</string>
+    <string name="cap_custom_hint">Un chemin dans le stockage du téléphone, par ex. /sdcard/DCIM/Emulator. Ou touchez Parcourir et maintenez un dossier pour le choisir.</string>
+    <string name="cap_browse">Parcourir…</string>
+    <string name="cap_fallback_note">S’il est impossible d’écrire dans le dossier choisi, le dossier par défaut du téléphone est utilisé.</string>
 </resources>

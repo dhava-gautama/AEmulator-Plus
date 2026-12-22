@@ -26,11 +26,62 @@ object ElfPatch {
         symbolsMatching(d, includeSymtab) { it in names }
 
     /** Like [symbolsIn], for every function whose name satisfies [wanted] (a pattern instead of a fixed list). */
-    fun symbolsMatching(d: ByteArray, includeSymtab: Boolean = false, wanted: (String) -> Boolean): Map<String, Long>? =
-        elfSymbols(d, 40, includeSymtab, wanted) // EM_ARM only: every caller of this writes ARM code
+    fun symbolsMatching(d: ByteArray, includeSymtab: Boolean = false, wanted: (String) -> Boolean): Map<String, Long>? {
+        if (d.size >= 52 && d[0] == 0x7f.toByte() && d[1] == 'E'.code.toByte()) {
+            if (d[4] == 2.toByte()) {
+                val machine = (d[18].toInt() and 0xff) or ((d[19].toInt() and 0xff) shl 8)
+                return elf64Symbols(d, machine, includeSymtab, wanted)
+            }
+        }
+        return elfSymbols(d, EM_ARM, includeSymtab, wanted)
+    }
 
     private const val EM_386 = 3
     private const val EM_ARM = 40
+    private const val EM_AARCH64 = 183
+
+    private fun elf64Symbols(d: ByteArray, machine: Int, includeSymtab: Boolean, wanted: (String) -> Boolean): Map<String, Long>? {
+        if (d.size < 64 || d[0] != 0x7f.toByte() || d[1] != 'E'.code.toByte() || d[4] != 2.toByte()) return null
+        val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
+        if ((b.getShort(18).toInt() and 0xffff) != machine) return null
+        val shoff = b.getLong(40); val shentsize = b.getShort(58).toInt() and 0xffff; val shnum = b.getShort(60).toInt() and 0xffff
+        val phoff = b.getLong(32); val phentsize = b.getShort(54).toInt() and 0xffff; val phnum = b.getShort(56).toInt() and 0xffff
+        if (shoff <= 0 || shentsize < 64 || shoff + shnum.toLong() * shentsize > d.size) return null
+        class Load(val off: Long, val va: Long, val size: Long)
+        val loads = ArrayList<Load>()
+        for (i in 0 until phnum) {
+            val ph = (phoff + i.toLong() * phentsize).toInt()
+            if (b.getInt(ph) == 1) loads.add(Load(b.getLong(ph + 8), b.getLong(ph + 16), b.getLong(ph + 32)))
+        }
+        val out = HashMap<String, Long>()
+        for (i in 0 until shnum) {
+            val sh = (shoff + i.toLong() * shentsize).toInt()
+            val shType = b.getInt(sh + 4)
+            if (shType != 11 && !(includeSymtab && shType == 2)) continue
+            val symOff = b.getLong(sh + 24); val symSize = b.getLong(sh + 32); val link = b.getInt(sh + 40)
+            if (link <= 0 || link >= shnum || symOff < 0 || symOff + symSize > d.size) continue
+            val strSh = (shoff + link.toLong() * shentsize).toInt()
+            val strOff = b.getLong(strSh + 24); val strSize = b.getLong(strSh + 32)
+            if (strOff < 0 || strOff + strSize > d.size) continue
+            var o = symOff
+            while (o + 24 <= symOff + symSize) {
+                val nameOff = b.getInt(o.toInt()); val stInfo = d[(o + 4).toInt()].toInt() and 0xff
+                val stVal = b.getLong((o + 8).toInt())
+                if ((stInfo and 0xf) == 2 && stVal != 0L) { // STT_FUNC
+                    var e = (strOff + nameOff).toInt(); val s0 = e
+                    while (e < d.size && d[e] != 0.toByte()) e++
+                    val name = String(d, s0, e - s0, Charsets.US_ASCII)
+                    if (wanted(name)) {
+                        loads.firstOrNull { stVal >= it.va && stVal + 8 <= it.va + it.size }?.let {
+                            out[name] = it.off + (stVal - it.va)
+                        }
+                    }
+                }
+                o += 24
+            }
+        }
+        return out
+    }
 
     /**
      * [symbolsMatching] for the ELF32 machine [machine] (EM_ARM or EM_386). Only an ARM symbol carries the Thumb bit (bit 40 of
@@ -704,24 +755,374 @@ object ElfPatch {
 
     private fun returnValueMatching(f: File, value: Int, includeSymtab: Boolean, wanted: (String) -> Boolean): Int {
         require(value in 0..255)
-        val syms = runCatching { f.readBytes() }.getOrNull()?.let { symbolsMatching(it, includeSymtab, wanted) } ?: return 0
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return 0
+        if (d.size < 52) return 0
+        val is64 = d[4] == 2.toByte()
+        val machine = (d[18].toInt() and 0xff) or ((d[19].toInt() and 0xff) shl 8)
+        val syms = symbolsMatching(d, includeSymtab, wanted) ?: return 0
         var n = 0
         RandomAccessFile(f, "rw").use { raf ->
             for ((_, v) in syms) {
-                val thumb = (v shr 40) and 1L == 1L
+                val thumb = !is64 && ((v shr 40) and 1L == 1L)
                 val off = v and 0xffffffffffL
-                val thumbCode = THUMB_RET0 or value                       // movs r0, #value ; bx lr
-                val want = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).apply {
-                    if (thumb) putInt(thumbCode).putInt(thumbCode) else putInt(ARM_RET0 or value).putInt(ARM_BX_LR)
-                }.array()
-                val have = ByteArray(if (thumb) 4 else 8)
+                val want = when {
+                    is64 && machine == EM_AARCH64 -> {
+                        ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+                            .putInt(0xd2800000.toInt() or (value shl 5)) // mov x0, #value
+                            .putInt(0xd65f03c0.toInt())                 // ret
+                            .array()
+                    }
+                    thumb -> {
+                        val thumbCode = THUMB_RET0 or value             // movs r0, #value ; bx lr
+                        ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(thumbCode).array()
+                    }
+                    else -> {
+                        ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+                            .putInt(ARM_RET0 or value)
+                            .putInt(ARM_BX_LR)
+                            .array()
+                    }
+                }
+                val have = ByteArray(want.size)
                 raf.seek(off); raf.readFully(have)
-                if (have.contentEquals(want.copyOf(have.size))) continue
-                raf.seek(off); raf.write(want, 0, have.size)
+                if (have.contentEquals(want)) continue
+                raf.seek(off); raf.write(want)
                 n++
             }
         }
         return n
+    }
+
+    private const val PT_LOAD = 1
+    private const val PT_ARM_EXIDX = 0x70000001
+    /** Strings of the statically linked DRVB client (libdrvb.a): its crash routine logs its own name before it kills the process. */
+    private val DRVB_CLIENT_MARKS = listOf("drvb_crash_heap", "drvb_crack_heap")
+    /** The crash routine is a small function; anything bigger around a trap is some other code and is left alone. */
+    private const val DRVB_TRAP_FN_MAX = 0x100
+
+    private fun containsAscii(d: ByteArray, s: String): Boolean {
+        val n = s.length
+        outer@ for (i in 0..d.size - n) {
+            for (k in 0 until n) if (d[i + k] != s[k].code.toByte()) continue@outer
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Added for AEmulator Plus, 2026-12-19. MediaTek's DRVB client is also linked statically (libdrvb.a) into stripped libraries
+     * (libnativecheck-jni.so of Android 5/6 firmware: no .symtab, crash routine not exported), where [returnZeroMatching] by name
+     * cannot reach it. Its crash routine ends in a deliberate trap: Thumb `str rN, [rN]` (rN is 0) then `udf #imm8`.
+     *
+     * A trap of that shape also appears in unrelated code (`__builtin_trap`, unreachable paths, often in the cold tail of a big function),
+     * so a function is only stubbed when ALL of these hold; otherwise nothing is written:
+     *  - the file carries the client's own strings ([DRVB_CLIENT_MARKS]), not just the word "drvb";
+     *  - the unwind table (PT_ARM_EXIDX) names the function around the trap, and the function is at most [DRVB_TRAP_FN_MAX] bytes;
+     *  - the trap is the last instruction of that function (only alignment padding follows it): the crash routine ends there.
+     *
+     * With [apply] false nothing is written and the number of functions that would change is returned, so the caller can back the
+     * file up first. A function that already is `movs r0, #0 ; bx lr` is not counted. Returns 0 for anything but an ARM ELF32 file.
+     */
+    fun stubDrvbTraps(f: File, apply: Boolean = true): Int {
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return 0
+        if (d.size < 52 || d[0] != 0x7f.toByte() || d[1] != 'E'.code.toByte() || d[4] != 1.toByte()) return 0
+        val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
+        if (b.getShort(18).toInt() != EM_ARM) return 0
+        if (DRVB_CLIENT_MARKS.none { containsAscii(d, it) }) return 0
+        val phoff = b.getInt(28); val phentsize = b.getShort(42).toInt() and 0xffff; val phnum = b.getShort(44).toInt() and 0xffff
+        if (phoff <= 0 || phentsize < 32 || phoff.toLong() + phnum.toLong() * phentsize > d.size) return 0
+        class Seg(val off: Int, val va: Long, val size: Int, val flags: Int)
+        val loads = ArrayList<Seg>()
+        var exidx: Seg? = null
+        for (i in 0 until phnum) {
+            val ph = phoff + i * phentsize
+            val type = b.getInt(ph)
+            val seg = Seg(b.getInt(ph + 4), b.getInt(ph + 8).toLong() and 0xffffffffL, b.getInt(ph + 16), b.getInt(ph + 24))
+            if (seg.off < 0 || seg.size < 0 || seg.off.toLong() + seg.size > d.size) continue
+            if (type == PT_LOAD) loads.add(seg) else if (type == PT_ARM_EXIDX) exidx = seg
+        }
+        val ex = exidx ?: return 0
+        // function starts from the unwind index: word 0 of every 8-byte entry is a prel31 offset from the entry itself
+        val starts = ArrayList<Long>()
+        for (o in 0 until ex.size / 8) {
+            val rel = (b.getInt(ex.off + o * 8) shl 1) shr 1
+            starts.add((ex.va + o * 8L + rel) and 0xffffffffL and 1L.inv())
+        }
+        starts.sort()
+        if (starts.isEmpty()) return 0
+        fun vaToOff(va: Long): Int? = loads.firstOrNull { va >= it.va && va + 4 <= it.va + it.size }?.let { (it.off + (va - it.va)).toInt() }
+        val targets = java.util.TreeSet<Long>()
+        for (seg in loads) {
+            if ((seg.flags and 1) == 0) continue // PF_X
+            var p = seg.off
+            val end = seg.off + seg.size - 4
+            while (p <= end) {
+                val h = b.getShort(p).toInt() and 0xffff
+                val n = b.getShort(p + 2).toInt() and 0xffff
+                // str rN, [rN, #0]  (0110 0 00000 nnn ttt, n == t) then udf #imm8 (1101 1110 imm8)
+                if ((h and 0xffc0) == 0x6000 && ((h shr 3) and 7) == (h and 7) && (n and 0xff00) == 0xde00) {
+                    val va = seg.va + (p - seg.off)
+                    val i = starts.binarySearch(va).let { if (it >= 0) it else -it - 2 }
+                    if (i >= 0 && i + 1 < starts.size) {
+                        val fn = starts[i]; val next = starts[i + 1]
+                        val trapEnd = va + 4
+                        // small function; the trap is its last instruction (what follows it up to the next function is padding only)
+                        val off = vaToOff(trapEnd)
+                        val onlyPadding = off != null && trapEnd <= next && next - trapEnd <= 4 &&
+                            (0 until (next - trapEnd).toInt()).all { d[off + it] == 0.toByte() }
+                        if (va < next && next - fn in 4..DRVB_TRAP_FN_MAX.toLong() && onlyPadding) targets.add(fn)
+                    }
+                }
+                p += 2
+            }
+        }
+        var changed = 0
+        val stub = byteArrayOf(0x00, 0x20, 0x70, 0x47) // movs r0, #0 ; bx lr
+        val raf = if (apply) RandomAccessFile(f, "rw") else null
+        try {
+            for (va in targets) {
+                val off = vaToOff(va) ?: continue
+                if (d.copyOfRange(off, off + 4).contentEquals(stub)) continue
+                raf?.seek(off.toLong()); raf?.write(stub)
+                changed++
+            }
+        } finally { raf?.close() }
+        return changed
+    }
+
+    /**
+     * Added for AEmulator Plus, 2026-12-20. Every 32-bit libmtk_drvb.so of a guest tree. Android 4-6 firmware keeps it in system/lib,
+     * Android 7 in system/vendor/lib (reached as vendor/lib through the /vendor symlink); looking in one place only left the other
+     * unpatched, and every MediaTek client then crashed itself on purpose. A symlinked file is not returned, and a library reached by two
+     * paths is returned once (the first path, so a copy under system/ wins over the /vendor alias). lib64 is searched too (2026-12-20): the
+     * answer routine written by [drvbAlwaysAnswer] has an A64 form for it.
+     */
+    fun findDrvbLibs(root: File): List<File> {
+        val seen = HashSet<String>()
+        val out = ArrayList<File>()
+        // Modified for AEmulator Plus (2026-12-20): the 64-bit directories too. A 64-bit zygote / system_server (Meizu M6T, Android 7.0 MT6750)
+        // loads system/vendor/lib64/libmtk_drvb.so through libaed; left unpatched, its check failed and system_server jumped to 0xddeeaadd (SIGBUS).
+        for (dir in listOf("system/lib", "system/vendor/lib", "vendor/lib", "system/lib64", "system/vendor/lib64", "vendor/lib64")) {
+            val f = File(root, "$dir/libmtk_drvb.so")
+            if (!f.isFile || java.nio.file.Files.isSymbolicLink(f.toPath())) continue
+            val key = runCatching { f.canonicalPath }.getOrDefault(f.absolutePath)
+            if (seen.add(key)) out.add(f)
+        }
+        return out
+    }
+
+    /**
+     * MediaTek libmtk_drvb.so: sec_drv_base_check(cmd, answer) signs the caller's 6-word [answer], and the caller verifies it.
+     * Its entry is replaced by the success path alone: mtk_drvb_respond_prepare(0, answer) unless already prepared, then
+     * mtk_drvb_respond(answer). No check, no daemon, no /dev/devmap. Returns true when written, false when already there,
+     * null when the library does not have the three functions as ARM code.
+     */
+    fun drvbAlwaysAnswer(f: File): Boolean? {
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return null
+        // Added for AEmulator Plus (2026-12-20): an AArch64 library gets the same routine in A64 code (see [drvbAlwaysAnswerAarch64]).
+        // Without it a 64-bit system_server (Meizu M6T, Android 7.0, MT6750) got an unsigned answer, the client linked into
+        // lib64/libnativecheck-jni.so rejected it and stored through a null pointer on purpose (SIGSEGV addr 0, then zygote exit 137).
+        if (d.size >= 64 && d[0] == 0x7f.toByte() && d[1] == 'E'.code.toByte() && d[4] == 2.toByte() &&
+            ((d[18].toInt() and 0xff) or ((d[19].toInt() and 0xff) shl 8)) == EM_AARCH64) return drvbAlwaysAnswerAarch64(f, d)
+        // 32-bit ARM otherwise: the routine below is ARM/Thumb code, and a 64-bit ELF has no Thumb bit to tell the two apart
+        if (d.size < 52 || d[0] != 0x7f.toByte() || d[1] != 'E'.code.toByte() || d[4] != 1.toByte()) return null
+        if ((d[18].toInt() and 0xff) or ((d[19].toInt() and 0xff) shl 8) != EM_ARM) return null
+        val names = setOf("sec_drv_base_check", "mtk_drvb_respond_prepare", "mtk_drvb_respond")
+        val syms = symbolsIn(d, names) ?: return null
+        if (syms.size != names.size) return null
+        // all three in the same instruction set (bit 40 of a symbol is its Thumb bit); a mix is not something this knows how to write
+        val thumb = syms.values.map { (it shr 40) != 0L }
+        if (thumb.all { it }) return drvbAlwaysAnswerThumb(f, d, syms)
+        if (thumb.any { it }) return null
+        val at = syms.getValue("sec_drv_base_check").toInt()
+        fun branch(op: Int, index: Int, to: String) =
+            op or (((syms.getValue(to).toInt() - (at + index * 4 + 8)) shr 2) and 0x00ffffff)
+        val code = intArrayOf(
+            0xe92d4010.toInt(), // push {r4, lr}
+            0xe1a04001.toInt(), // mov r4, r1
+            0xe5912014.toInt(), // ldr r2, [r1, #20]
+            0xe3003043.toInt(), // movw r3, #0x0043
+            0xe3453423.toInt(), // movt r3, #0x5423
+            0xe1120003.toInt(), // tst r2, r3
+            0x03a00000,         // moveq r0, #0
+            branch(0x0b000000, 7, "mtk_drvb_respond_prepare"), // bleq
+            0xe1a00004.toInt(), // mov r0, r4
+            0xe8bd4010.toInt(), // pop {r4, lr}
+            branch(0xea000000.toInt(), 10, "mtk_drvb_respond"), // b
+        )
+        if (at + code.size * 4 > d.size) return null
+        val want = ByteBuffer.allocate(code.size * 4).order(ByteOrder.LITTLE_ENDIAN).apply { code.forEach { putInt(it) } }.array()
+        if (d.copyOfRange(at, at + want.size).contentEquals(want)) return false
+        RandomAccessFile(f, "rw").use { raf -> raf.seek(at.toLong()); raf.write(want) }
+        return true
+    }
+
+    /** File offset and size of every named STT_FUNC of an ELF64 AArch64 file (.dynsym, and .symtab when [includeSymtab]); null when unreadable. */
+    private fun elf64FuncExtents(d: ByteArray, includeSymtab: Boolean, wanted: (String) -> Boolean): Map<String, Pair<Int, Int>>? {
+        if (d.size < 64 || d[0] != 0x7f.toByte() || d[1] != 'E'.code.toByte() || d[4] != 2.toByte()) return null
+        val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
+        if ((b.getShort(18).toInt() and 0xffff) != EM_AARCH64) return null
+        val shoff = b.getLong(40); val shentsize = b.getShort(58).toInt() and 0xffff; val shnum = b.getShort(60).toInt() and 0xffff
+        if (shoff <= 0 || shentsize < 64 || shoff + shnum.toLong() * shentsize > d.size) return null
+        val loads = elf64Loads(d, b)
+        val out = HashMap<String, Pair<Int, Int>>()
+        for (i in 0 until shnum) {
+            val sh = (shoff + i.toLong() * shentsize).toInt()
+            val shType = b.getInt(sh + 4)
+            if (shType != 11 && !(includeSymtab && shType == 2)) continue
+            val symOff = b.getLong(sh + 24); val symSize = b.getLong(sh + 32); val link = b.getInt(sh + 40)
+            if (link <= 0 || link >= shnum || symOff < 0 || symOff + symSize > d.size) continue
+            val strSh = (shoff + link.toLong() * shentsize).toInt()
+            val strOff = b.getLong(strSh + 24); val strSize = b.getLong(strSh + 32)
+            if (strOff < 0 || strOff + strSize > d.size) continue
+            var o = symOff
+            while (o + 24 <= symOff + symSize) {
+                val nameOff = b.getInt(o.toInt()).toLong() and 0xffffffffL
+                val stInfo = d[(o + 4).toInt()].toInt() and 0xff
+                val shndx = b.getShort((o + 6).toInt()).toInt() and 0xffff
+                val stVal = b.getLong((o + 8).toInt()); val stSize = b.getLong((o + 16).toInt())
+                if ((stInfo and 0xf) == 2 && shndx != 0 && stVal != 0L && nameOff < strSize) {
+                    var e = (strOff + nameOff).toInt(); val s0 = e
+                    val strEnd = (strOff + strSize).toInt()
+                    while (e < strEnd && d[e] != 0.toByte()) e++
+                    val name = String(d, s0, e - s0, Charsets.US_ASCII)
+                    if (wanted(name)) loads.firstOrNull { stVal >= it.va && stVal + 4 <= it.va + it.size }?.let { ld ->
+                        out[name] = (ld.off + (stVal - ld.va)).toInt() to stSize.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+                    }
+                }
+                o += 24
+            }
+        }
+        return out
+    }
+
+    /**
+     * Added for AEmulator Plus, 2026-12-20. [drvbAlwaysAnswer] for an AArch64 libmtk_drvb.so (64-bit MediaTek firmware: Meizu M6T, Android 7.0).
+     * The same entry as the ARM and Thumb ones, in A64 code (x1 is the caller's answer, the other arguments are as the 32-bit routine has them):
+     *
+     *   stp x29, x30, [sp, #-32]! ; str x19, [sp, #16] ; mov x29, sp ; mov x19, x1
+     *   ldr w2, [x1, #20] ; mov w3, #0x43 ; movk w3, #0x5423, lsl #16 ; tst w2, w3
+     *   b.ne skip ; mov w0, #0 ; bl mtk_drvb_respond_prepare
+     *   skip: mov x0, x19 ; ldr x19, [sp, #16] ; ldp x29, x30, [sp], #32 ; b mtk_drvb_respond
+     *
+     * 60 bytes at the entry of sec_drv_base_check. Written only when the function is at least that long and the other two functions are
+     * not inside the bytes it replaces. Assumes the answer is an array of 32-bit words in the 64-bit build too (as in the 32-bit one).
+     */
+    private fun drvbAlwaysAnswerAarch64(f: File, d: ByteArray): Boolean? {
+        val names = setOf("sec_drv_base_check", "mtk_drvb_respond_prepare", "mtk_drvb_respond")
+        val fn = elf64FuncExtents(d, includeSymtab = true) { it in names } ?: return null
+        if (fn.size != names.size) return null
+        val at = fn.getValue("sec_drv_base_check").first; val atSize = fn.getValue("sec_drv_base_check").second
+        val prep = fn.getValue("mtk_drvb_respond_prepare").first; val resp = fn.getValue("mtk_drvb_respond").first
+        val len = 60
+        if (at < 0 || at % 4 != 0 || at + len > d.size || atSize < len) return null
+        if (prep in at until at + len || resp in at until at + len) return null
+        fun branch(op: Int, from: Int, to: Int): Int? {
+            val words = (to - from) / 4
+            if ((to - from) % 4 != 0 || words < -(1 shl 25) || words >= (1 shl 25)) return null
+            return op or (words and 0x03ffffff)
+        }
+        val bl = branch(0x94000000.toInt(), at + 10 * 4, prep) ?: return null
+        val tail = branch(0x14000000, at + 14 * 4, resp) ?: return null
+        val code = intArrayOf(
+            0xa9be7bfd.toInt(), // stp x29, x30, [sp, #-32]!
+            0xf9000bf3.toInt(), // str x19, [sp, #16]
+            0x910003fd.toInt(), // mov x29, sp
+            0xaa0103f3.toInt(), // mov x19, x1
+            0xb9401422.toInt(), // ldr w2, [x1, #20]
+            0x52800863,         // mov w3, #0x43
+            0x72aa8463,         // movk w3, #0x5423, lsl #16
+            0x6a03005f,         // tst w2, w3
+            0x54000061,         // b.ne skip (3 instructions on)
+            0x52800000,         // mov w0, #0
+            bl,                 // bl mtk_drvb_respond_prepare
+            0xaa1303e0.toInt(), // skip: mov x0, x19
+            0xf9400bf3.toInt(), // ldr x19, [sp, #16]
+            0xa8c27bfd.toInt(), // ldp x29, x30, [sp], #32
+            tail,               // b mtk_drvb_respond
+        )
+        val want = ByteBuffer.allocate(len).order(ByteOrder.LITTLE_ENDIAN).apply { code.forEach { putInt(it) } }.array()
+        if (d.copyOfRange(at, at + len).contentEquals(want)) return false
+        RandomAccessFile(f, "rw").use { raf -> raf.seek(at.toLong()); raf.write(want) }
+        return true
+    }
+
+    /**
+     * DIAGNOSTIC, added for AEmulator Plus 2026-12-20 together with the AArch64 answer routine; REMOVE once the 64-bit zygote crash is
+     * confirmed fixed. Describes an AArch64 library for the log: its functions with "drvb", "check" or "JNI" in the name (offset, size)
+     * and the instruction words around [faultVa] (the first fault system_server took: libnativecheck-jni.so +0x12f4, null store), so the
+     * next report says what the trap really is without the firmware at hand.
+     */
+    fun diagAarch64(f: File, faultVa: Long): List<String> {
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return listOf("${f.name}: unreadable")
+        val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
+        if (d.size < 64 || d[0] != 0x7f.toByte() || d[4] != 2.toByte() || (b.getShort(18).toInt() and 0xffff) != EM_AARCH64)
+            return listOf("${f.name}: not an AArch64 ELF (${d.size} bytes)")
+        val out = ArrayList<String>()
+        val fns = elf64FuncExtents(d, includeSymtab = true) { n ->
+            n.contains("drvb", true) || n.contains("check", true) || n.contains("JNI") || n.contains("crash", true)
+        }.orEmpty()
+        out.add("${f.name}: ${d.size} bytes, ${fns.size} matching function(s)")
+        fns.entries.sortedBy { it.value.first }.take(40).forEach { out.add("  fn ${it.key} @0x${Integer.toHexString(it.value.first)} size ${it.value.second}") }
+        val ld = elf64Loads(d, b).firstOrNull { faultVa >= it.va && faultVa < it.va + it.size }
+        if (ld == null) { out.add("  fault va 0x${java.lang.Long.toHexString(faultVa)}: in no segment"); return out }
+        val at = (ld.off + (faultVa - ld.va)).toInt() and 3.inv()
+        val from = maxOf(at - 0x30, ld.off.toInt() and 3.inv()); val to = minOf(at + 0x20, (ld.off + ld.size).toInt() - 4, d.size - 4)
+        out.add("  code around va 0x${java.lang.Long.toHexString(faultVa)} (file offset 0x${Integer.toHexString(at)}):")
+        var o = from
+        while (o <= to) {
+            out.add("    ${if (o == at) ">" else " "} +0x${Integer.toHexString(o - ld.off.toInt() + ld.va.toInt())}: ${"%08x".format(b.getInt(o))}")
+            o += 4
+        }
+        return out
+    }
+
+    /** Thumb-2 `bl`/`b.w` (T1/T4 encoding, [op] = 0xD000 for bl, 0x9000 for b.w) from the code at [from] to [to]; both are file offsets of one segment. */
+    internal fun thumbBranch(from: Int, to: Int, op: Int = 0xD000): ByteArray {
+        val off = to - (from + 4)
+        require(off % 2 == 0 && off >= -(1 shl 24) && off < (1 shl 24)) { "branch out of range" }
+        val sgn = (off shr 24) and 1; val i1 = (off shr 23) and 1; val i2 = (off shr 22) and 1
+        val j1 = (i1 xor sgn).inv() and 1; val j2 = (i2 xor sgn).inv() and 1
+        val hw1 = 0xF000 or (sgn shl 10) or ((off shr 12) and 0x3ff)
+        val hw2 = op or (j1 shl 13) or (j2 shl 11) or ((off shr 1) and 0x7ff)
+        return ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(hw1.toShort()).putShort(hw2.toShort()).array()
+    }
+
+    /**
+     * Added for AEmulator Plus, 2026-12-19. The same entry as [drvbAlwaysAnswer] for a Thumb-2 libmtk_drvb.so (Android 5/6 firmware: the three
+     * functions are Thumb code). Before this the library fell through to stubbing sec_drv_base_check as `movs r0, #0 ; bx lr`, which leaves the
+     * caller's answer unsigned: libdrvb.a's drvb_fc_respond() then rejects it, drvb_f0() reports failure and MediaTek's own code gives up
+     * (libmtksqlite3_android.so: "Could not register dialer search functions", SettingsProvider cannot open settings.db, system_server dies).
+     *
+     *   push {r4, lr} ; mov r4, r1 ; ldr r2, [r1, #20] ; movw r3, #0x0043 ; movt r3, #0x5423 ; tst r2, r3
+     *   bne skip ; movs r0, #0 ; bl mtk_drvb_respond_prepare ; skip: mov r0, r4 ; bl mtk_drvb_respond ; pop {r4, pc}
+     *
+     * 32 bytes at the entry of sec_drv_base_check (132 bytes in the library this was written for, 0x1b30 of the MT6580 / Android 6 build).
+     */
+    private fun drvbAlwaysAnswerThumb(f: File, d: ByteArray, syms: Map<String, Long>): Boolean? {
+        fun off(n: String) = (syms.getValue(n) and 0xffffffffffL).toInt()
+        val at = off("sec_drv_base_check"); val prep = off("mtk_drvb_respond_prepare"); val resp = off("mtk_drvb_respond")
+        val len = 32
+        if (at < 0 || at + len > d.size) return null
+        // never write over the two functions it calls
+        if (prep in at until at + len || resp in at until at + len) return null
+        val want = ByteBuffer.allocate(len).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putShort(0xb510.toShort())               // push {r4, lr}
+            putShort(0x460c.toShort())               // mov r4, r1
+            putShort(0x694a.toShort())               // ldr r2, [r1, #20]
+            putShort(0xf240.toShort()); putShort(0x0343.toShort()) // movw r3, #0x0043
+            putShort(0xf2c5.toShort()); putShort(0x4323.toShort()) // movt r3, #0x5423
+            putShort(0x421a.toShort())               // tst r2, r3
+            putShort(0xd102.toShort())               // bne skip
+            putShort(0x2000.toShort())               // movs r0, #0
+            put(thumbBranch(at + position(), prep))  // bl mtk_drvb_respond_prepare
+            putShort(0x4620.toShort())               // skip: mov r0, r4
+            put(thumbBranch(at + position(), resp))  // bl mtk_drvb_respond
+            putShort(0xbd10.toShort())               // pop {r4, pc}
+        }.array()
+        if (d.copyOfRange(at, at + len).contentEquals(want)) return false
+        RandomAccessFile(f, "rw").use { raf -> raf.seek(at.toLong()); raf.write(want) }
+        return true
     }
 
     /** IPCThreadState::attemptIncStrongHandle(int32_t): the only place libbinder sends BC_ATTEMPT_ACQUIRE */
@@ -1195,5 +1596,263 @@ object ElfPatch {
             raf.seek(bitPos); raf.write(cur)
         }
         return 1
+    }
+
+    private const val AARCH64_NOP = 0xd503201f.toInt()
+    private const val AARCH64_MOV_W0_0 = 0x52800000
+    private val HWC_MEMBER_RE = Regex("HWComposer\\d")
+    private const val HWC_EVENT_CONTROL_OFF = 0x88
+    private const val HWC_EVENT_CONTROL_WINDOW_BACK = 8
+    private const val HWC_EVENT_CONTROL_WINDOW_FWD = 4
+    private const val HWC_EVENT_CONTROL_BL_WINDOW = 4
+
+    private fun isAarch64LdrXImm(w: Int) = (w and 0xffc00000.toInt()) == 0xf9400000.toInt()
+    private fun isAarch64Blr(w: Int) = (w and 0xfffffc1f.toInt()) == 0xd63f0000.toInt()
+    private fun isAarch64Bl(w: Int) = (w and 0xfc000000.toInt()) == 0x94000000.toInt()
+    private fun isAarch64MovX0(w: Int, rm: Int) = w == (0xaa0003e0.toInt() or (rm shl 16))
+    private fun isAarch64Branch(w: Int) = ((w ushr 26) and 7) == 5 && w != AARCH64_NOP
+    private fun aarch64Imm12(w: Int) = (w ushr 10) and 0xfff
+
+    private fun clobbersAarch64Gpr(w: Int, reg: Int): Boolean {
+        if ((w and 0x0a000000) == 0x08000000) { // Load/Store group (ARMv8 C4.1)
+            if ((w and 0x04000000) != 0) return false // V=1: SIMD/FP load/store
+            if ((w and 0x3a000000) == 0x28000000) { // ldp / stp / ldnp / stnp
+                return (w and 0x00400000) != 0 && ((w and 31) == reg || ((w ushr 10) and 31) == reg)
+            }
+            if ((w and 0x3a000000) == 0x38000000) { // ldr / str / ldur / stur / ldrsw...
+                return ((w ushr 22) and 3) != 0 && (w and 31) == reg
+            }
+            return (w and 31) == reg
+        }
+        if ((w and 0x0e000000) == 0x0e000000) return false // SIMD/FP data processing
+        return (w and 31) == reg
+    }
+
+    private class Elf64Load(val off: Long, val va: Long, val size: Long, val flags: Int)
+
+    private fun elf64Loads(d: ByteArray, b: ByteBuffer): List<Elf64Load> {
+        val phoff = b.getLong(32); val phentsize = b.getShort(54).toInt() and 0xffff; val phnum = b.getShort(56).toInt() and 0xffff
+        if (phoff <= 0 || phentsize < 56 || phoff + phnum.toLong() * phentsize > d.size) return emptyList()
+        val loads = ArrayList<Elf64Load>()
+        for (i in 0 until phnum) {
+            val ph = (phoff + i.toLong() * phentsize).toInt()
+            if (b.getInt(ph) == 1) {
+                val flags = b.getInt(ph + 4)
+                val off = b.getLong(ph + 8)
+                val va = b.getLong(ph + 16)
+                val size = b.getLong(ph + 32)
+                if (off >= 0 && size >= 8 && off + size <= d.size) loads.add(Elf64Load(off, va, size, flags))
+            }
+        }
+        return loads
+    }
+
+    /** File-offset ranges `(start, end)` of defined ELF64 functions, split into matching [wanted] vs other symbols. */
+    private fun elf64FuncRangesSplit(
+        d: ByteArray,
+        b: ByteBuffer,
+        loads: List<Elf64Load>,
+        wanted: (String) -> Boolean,
+    ): Pair<List<Pair<Int, Int>>, List<Pair<Int, Int>>> {
+        val shoff = b.getLong(40); val shentsize = b.getShort(58).toInt() and 0xffff; val shnum = b.getShort(60).toInt() and 0xffff
+        if (shoff <= 0 || shentsize < 64 || shoff + shnum.toLong() * shentsize > d.size) return emptyList<Pair<Int, Int>>() to emptyList()
+        val matched = ArrayList<Pair<Int, Int>>()
+        val others = ArrayList<Pair<Int, Int>>()
+        val seenMatched = HashSet<Pair<Int, Int>>()
+        val seenOthers = HashSet<Pair<Int, Int>>()
+        for (i in 0 until shnum) {
+            val sh = (shoff + i.toLong() * shentsize).toInt()
+            val shType = b.getInt(sh + 4)
+            if (shType != 11 && shType != 2) continue
+            val symOff = b.getLong(sh + 24); val symSize = b.getLong(sh + 32); val link = b.getInt(sh + 40)
+            if (link <= 0 || link >= shnum || symOff < 0 || symOff + symSize > d.size) continue
+            val strSh = (shoff + link.toLong() * shentsize).toInt()
+            val strOff = b.getLong(strSh + 24); val strSize = b.getLong(strSh + 32)
+            if (strOff < 0 || strOff + strSize > d.size) continue
+            var o = symOff
+            while (o + 24 <= symOff + symSize) {
+                val nameOff = b.getInt(o.toInt()).toLong() and 0xffffffffL
+                val stInfo = d[(o + 4).toInt()].toInt() and 0xff
+                val shndx = b.getShort((o + 6).toInt()).toInt() and 0xffff
+                val stVal = b.getLong((o + 8).toInt())
+                val stSize = b.getLong((o + 16).toInt())
+                if ((stInfo and 0xf) == 2 && shndx != 0 && stVal != 0L && stSize >= 8L && nameOff < strSize) {
+                    var e = (strOff + nameOff).toInt(); val s0 = e
+                    val strEnd = (strOff + strSize).toInt()
+                    while (e < strEnd && d[e] != 0.toByte()) e++
+                    val name = String(d, s0, e - s0, Charsets.US_ASCII)
+                    loads.firstOrNull { stVal >= it.va && stVal + 8 <= it.va + it.size }?.let { ld ->
+                        val start = (ld.off + (stVal - ld.va)).toInt()
+                        val end = minOf(start.toLong() + stSize, ld.off + ld.size, d.size.toLong()).toInt()
+                        if (start >= 0 && start % 4 == 0 && end - start >= 8) {
+                            val r = start to end
+                            if (wanted(name)) {
+                                if (seenMatched.add(r)) matched.add(r)
+                            } else {
+                                if (seenOthers.add(r)) others.add(r)
+                            }
+                        }
+                    }
+                }
+                o += 24
+            }
+        }
+        return matched to others
+    }
+
+    /** Removes [exclude] half-open intervals from [base] intervals, keeping 4-byte-aligned pieces of at least 8 bytes. */
+    private fun subtractCodeRanges(base: List<Pair<Int, Int>>, exclude: List<Pair<Int, Int>>): List<Pair<Int, Int>> {
+        if (exclude.isEmpty()) return base
+        val merged = ArrayList<Pair<Int, Int>>()
+        for (r in exclude.sortedWith(compareBy<Pair<Int, Int>>({ it.first }, { it.second }))) {
+            val s = r.first and 3.inv()
+            val e = (r.second + 3) and 3.inv()
+            if (e <= s) continue
+            if (merged.isEmpty() || s > merged.last().second) merged.add(s to e)
+            else if (e > merged.last().second) merged[merged.lastIndex] = merged.last().first to e
+        }
+        val out = ArrayList<Pair<Int, Int>>()
+        for ((bs, be) in base) {
+            var cur = bs
+            for ((es, ee) in merged) {
+                if (ee <= cur) continue
+                if (es >= be) break
+                if (es > cur && es - cur >= 8) out.add(cur to es)
+                cur = maxOf(cur, ee)
+                if (cur >= be) break
+            }
+            if (cur < be && be - cur >= 8) out.add(cur to be)
+        }
+        return out
+    }
+
+    /**
+     * Added for AEmulator Plus, 2026-12-09. Samsung's 64-bit Nougat SurfaceFlinger (SM-G930U, msm8996, API 24)
+     * forwards dynamic display-resolution changes (e.g. WQHD 1440x2560 -> FHD 1080x1920 at WindowManager startup)
+     * through a custom event (event=10, enabled=(h << 15) | (w << 1) | 1) in HWComposer::eventControl(). Unlike the
+     * stock EVENT_VSYNC path, that branch locks mEventControlLock and dereferences this->mHwc->eventControl without
+     * checking mHwc != NULL:
+     *
+     *     bl   pthread_mutex_lock@plt   ; &this->mEventControlLock
+     *     ldr  x0, [x19, #0x18]         ; x0 = this->mHwc (NULL when hwcomposer.* is parked)
+     *     mov  w1, w21 ; mov w2, w23 ; mov w3, w20
+     *     ldr  x8, [x0, #0x88]          ; <- SIGSEGV at addr 0x88 (offsetof(hwc_composer_device_1_t, eventControl))
+     *     blr  x8
+     *
+     * When no 64-bit hwcomposer module is present in the tree, mHwc is always NULL; replacing `ldr xT, [xR, #0x88]`
+     * with `nop` and the matching `blr xT` with `mov w0, #0` (NO_ERROR) skips the call while letting the epilogue
+     * unlock mEventControlLock and return cleanly.
+     *
+     * In Android 6.0+/7.0 `libsurfaceflinger.so` is built with `-fvisibility=hidden` and stripped of `.symtab`, so
+     * `HWComposer::eventControl` is absent from `.dynsym`. Executable `PT_LOAD` (`PF_X`) segments are therefore
+     * scanned as well (minus any exported/named non-HWComposer symbols), requiring the 4-argument C HAL call shape
+     * (`bl` + `x0 = mHwc` + `w1, w2, w3` written before `blr`) in unnamed regions so `ANativeWindow::perform` (also
+     * at `+0x88` on LP64) in other classes is untouched.
+     * Returns the `(ldrFileOffset, blrFileOffset)` pairs to patch; empty when not applicable or already patched.
+     */
+    fun skipNullHwcEventControl64Offsets(d: ByteArray): List<Pair<Int, Int>> {
+        if (d.size < 64 || d[0] != 0x7f.toByte() || d[1] != 'E'.code.toByte() || d[2] != 'L'.code.toByte() ||
+            d[3] != 'F'.code.toByte() || d[4] != 2.toByte() || d[5] != 1.toByte()) return emptyList()
+        val b = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN)
+        if ((b.getShort(18).toInt() and 0xffff) != EM_AARCH64) return emptyList()
+        val loads = elf64Loads(d, b)
+        val execRanges = loads.filter { (it.flags and 1) != 0 }.mapNotNull { ld ->
+            val start = ((ld.off + 3) and 3L.inv()).toInt()
+            val end = (minOf(ld.off + ld.size, d.size.toLong()) and 3L.inv()).toInt()
+            if (end - start >= 8) start to end else null
+        }
+        if (execRanges.isEmpty()) return emptyList()
+        val (hwcRanges, otherSymRanges) = elf64FuncRangesSplit(d, b, loads) { HWC_MEMBER_RE.containsMatchIn(it) }
+        val unnamedExecRanges = subtractCodeRanges(execRanges, hwcRanges + otherSymRanges)
+        val out = ArrayList<Pair<Int, Int>>()
+        val seen = HashSet<Int>()
+
+        fun scanRange(start: Int, end: Int, strict: Boolean) {
+            val count = (end - start) / 4
+            fun w(i: Int) = b.getInt(start + i * 4)
+            for (i in 1 until count - 1) {
+                val loadFn = w(i)
+                if (!isAarch64LdrXImm(loadFn) || aarch64Imm12(loadFn) != HWC_EVENT_CONTROL_OFF / 8) continue
+                val fnReg = loadFn and 31
+                val hwcReg = (loadFn ushr 5) and 31
+                if (fnReg !in 4..30 || hwcReg == 31) continue
+                var ldrIdx = -1
+                var j = i - 1
+                val jMin = maxOf(0, i - HWC_EVENT_CONTROL_WINDOW_BACK)
+                while (j >= jMin) {
+                    val p = w(j)
+                    if (isAarch64LdrXImm(p) && (p and 31) == hwcReg && ((p ushr 5) and 31) != 31) {
+                        val off = aarch64Imm12(p) * 8
+                        if (off == 0x18 || off == 0x10) ldrIdx = j
+                        break
+                    }
+                    if (isAarch64Branch(p) || clobbersAarch64Gpr(p, hwcReg)) break
+                    j--
+                }
+                if (ldrIdx < 0) continue
+                val kMax = minOf(count - 1, i + HWC_EVENT_CONTROL_WINDOW_FWD)
+                var blrIdx = -1
+                for (k in i + 1..kMax) {
+                    val q = w(k)
+                    if (isAarch64Blr(q) && ((q ushr 5) and 31) == fnReg) { blrIdx = k; break }
+                    if (isAarch64Branch(q) || clobbersAarch64Gpr(q, fnReg)) break
+                }
+                if (blrIdx < 0) continue
+                var x0IsHwc = (hwcReg == 0)
+                for (k in ldrIdx + 1 until blrIdx) {
+                    val ins = w(k)
+                    if (isAarch64MovX0(ins, hwcReg)) x0IsHwc = true
+                    else if (clobbersAarch64Gpr(ins, 0)) x0IsHwc = false
+                }
+                if (!x0IsHwc) continue
+                if (strict) {
+                    var blIdx = -1
+                    var m = ldrIdx - 1
+                    val mMin = maxOf(0, i - HWC_EVENT_CONTROL_WINDOW_BACK - HWC_EVENT_CONTROL_BL_WINDOW)
+                    while (m >= mMin) {
+                        val ins = w(m)
+                        if (isAarch64Bl(ins)) { blIdx = m; break }
+                        if (isAarch64Branch(ins)) break
+                        m--
+                    }
+                    if (blIdx < 0) continue
+                    var wroteMask = 0
+                    for (k in blIdx + 1 until blrIdx) {
+                        val ins = w(k)
+                        if (clobbersAarch64Gpr(ins, 1)) wroteMask = wroteMask or 1
+                        if (clobbersAarch64Gpr(ins, 2)) wroteMask = wroteMask or 2
+                        if (clobbersAarch64Gpr(ins, 3)) wroteMask = wroteMask or 4
+                    }
+                    if (wroteMask != 7) continue
+                }
+                val ldrOff = start + i * 4
+                val blrOff = start + blrIdx * 4
+                if (seen.add(ldrOff)) out.add(ldrOff to blrOff)
+            }
+        }
+
+        for ((start, end) in hwcRanges) scanRange(start, end, strict = false)
+        for ((start, end) in unnamedExecRanges) scanRange(start, end, strict = true)
+        out.sortBy { it.first }
+        return out
+    }
+
+    /** 64-bit libsurfaceflinger: skip unguarded `mHwc->eventControl()` calls when no hwcomposer HAL exists. Returns sites patched. */
+    fun skipNullHwcEventControl64(f: File, dryRun: Boolean = false): Int {
+        if (f.length() < 64 || f.length() > 64L shl 20) return 0
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return 0
+        val hits = skipNullHwcEventControl64Offsets(d)
+        if (hits.isEmpty()) return 0
+        if (dryRun) return hits.size
+        if (!f.canWrite()) f.setWritable(true, true)
+        val nop = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(AARCH64_NOP).array()
+        val mov0 = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(AARCH64_MOV_W0_0).array()
+        RandomAccessFile(f, "rw").use { raf ->
+            for ((ldrOff, blrOff) in hits) {
+                raf.seek(ldrOff.toLong()); raf.write(nop)
+                raf.seek(blrOff.toLong()); raf.write(mov0)
+            }
+        }
+        return hits.size
     }
 }

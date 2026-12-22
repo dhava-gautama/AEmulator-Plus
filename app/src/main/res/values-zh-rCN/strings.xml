@@ -326,7 +326,7 @@
     <string name="vs_strace">跟踪服务的系统调用</string>
     <string name="vs_strace_sub">服务名称以逗号分隔,例如 mediaserver,zygote。会拖慢这些服务,并将跟踪写入它们的日志。下次启动时生效。</string>
     <string name="vs_wifi">Wi-Fi 网络</string>
-    <string name="vs_wifi_sub">将主机的互联网以已连接的 Wi-Fi 网络(而非以太网)的形式展示给虚拟机。Android 2.3, 4.0–17（8–17：实验性）。下次启动时生效。</string>
+    <string name="vs_wifi_sub">将主机的互联网以已连接的 Wi-Fi 网络(而非以太网)的形式展示给虚拟机。Android 1.0–17（8–17：实验性）。下次启动时生效。</string>
     <string name="vs_wifi_ssid">网络名称(SSID)</string>
     <string name="vs_wifi_ssid_sub">最多 32 字节</string>
     <string name="vs_wifi_ssid_error">网络名称不能为空</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">停止录制</string>
     <string name="as_led">通知指示灯</string>
     <string name="as_led_sub">在屏幕上方显示客体手机的 LED</string>
-    <string name="vs_native32">硬件 32 位执行</string>
-    <string name="vs_native32_sub">不经转译器直接在 CPU（AArch32 EL0）上运行；快得多。</string>
-    <string name="vs_native32_unsupported">设备 CPU 不支持 AArch32 EL0；使用 QEMU 转译。</string>
     <string name="m_terminal">终端</string>
     <string name="vmos_add_title">添加虚拟机</string>
     <string name="vmos_tab_roms">已安装的 ROM</string>
     <string name="vmos_preset_title">性能预设</string>
-    <string name="vmos_preset_perf">性能</string>
     <string name="vmos_preset_balanced">均衡</string>
     <string name="vmos_preset_lite">轻量 / 低内存</string>
     <string name="lib_title">固件库</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">向虚拟机报告的芯片（SoC）</string>
     <string name="vs_soc_sub">写入 /proc/cpuinfo、/sys/devices/soc0，以及属性 ro.board.platform（所有 Android 版本）和 ro.soc.model / ro.soc.manufacturer（Android 12+）。核心数与 CPU 频率也随之变化。完全重启虚拟机后生效。</string>
     <string name="vs_soc_default">默认（%1$s）</string>
-    <string name="vs_soc_host">本机（这台手机）</string>
+    <string name="vs_soc_host">默认</string>
     <string name="vs_soc_custom">自定义</string>
     <string name="vs_soc_preset">预设</string>
     <string name="vs_soc_preset_title">选择芯片</string>
@@ -578,4 +574,451 @@
     <string name="vs_gl_trace_sub">在内存里保留 GPU 桥最近 16,000 次调用，含每次绘制的 GL 错误与状态，并作为 gl-trace.txt 加入日志导出。会略微拖慢渲染，平时请保持关闭。先打开渲染异常的那个界面，再导出日志。下次启动生效。</string>
     <string name="vs_folder_share">文件夹共享</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">额外启动属性</string>
+    <string name="vs_boot_props_sub">每行一个 key=value，开机时像手机的 bootloader 一样传给系统（MIUI 会据此选择机型名、地区、壁纸和预装应用）。用 getprop 从真机复制，例如 ro.boot.hwc、ro.boot.hwversion、ro.boot.product.hardware.sku。下次开机生效。</string>
+    <string name="vs_wifi_network_n">网络 %1$d</string>
+    <string name="vs_wifi_extra_dup">该名称已被其他网络使用</string>
+    <string name="vs_wifi_extra_remove">移除</string>
+    <string name="vs_wifi_count">网络数量</string>
+    <string name="vs_wifi_count_sub">+ 在末尾添加网络，− 移除最后一个</string>
+    <string name="vs_wifi_security">安全性</string>
+    <string name="vs_wifi_sec_none">无（开放）</string>
+    <string name="vs_wifi_secure_sub">8–63 个字符</string>
+    <string name="vs_wifi_password_need">使用 8–63 个字符</string>
+    <string name="vs_wifi_auto">自动连接</string>
+    <string name="vs_wifi_auto_sub">开机时加入第一个网络。关闭：虚拟机启动时没有 Wi-Fi（无网络），直到你在它自己的设置里加入一个网络。网络改动在虚拟机运行期间生效。</string>
+    <string name="vs_wifi_speed">速度限制</string>
+    <string name="vs_wifi_speed_hint">例如 50</string>
+    <string name="vs_wifi_speed_none">不限制</string>
+    <string name="vs_wifi_speed_set">链路速度 %1$s</string>
+    <string name="vs_wifi_speed_error">输入数字（最多 2000 Gbps）</string>
+    <string name="vs_ota_needs_base">这是 A/B 更新（payload.bin）。要重建旧的 %1$s 镜像，应用需要这个虚拟机导入时所用的完整固件（它的 OTA zip 或 payload.bin）。只读取，更新期间需要空闲空间。</string>
+    <string name="vs_ota_pick_base">选择基础固件…</string>
+    <string name="vs_ota_base_chosen">已选择基础固件（点按可更改）</string>
+    <string name="vs_wifi_band">频段</string>
+    <string name="vs_wifi_standard">Wi-Fi 标准</string>
+    <string name="ota_auto_title">系统更新</string>
+    <string name="ota_auto_preparing">正在检查更新包…</string>
+    <string name="ota_auto_working">正在安装更新… %1$s</string>
+    <string name="ota_auto_failed_title">无法安装更新</string>
+    <string name="ota_auto_failed">%1$s\n\n系统保持原样。</string>
+    <string name="ota_auto_boot">启动系统</string>
+    <string name="ota_auto_recovery">打开 recovery</string>
+    <string name="th_brand_other">其他品牌</string>
+    <string name="sk_dpi">密度（dpi）</string>
+    <string name="sk_dpi_sub">留空 = 自动：按这个皮肤命名的真机，否则按尺寸估算。</string>
+    <string name="sk_dpi_auto">留空 = 自动（该尺寸为 %1$d dpi）。</string>
+    <string name="sk_cutout">摄像头开孔</string>
+    <string name="sk_cutout_none">无</string>
+    <string name="sk_cutout_notch">刘海（iPhone X）</string>
+    <string name="sk_cutout_punch_center">居中挖孔（Galaxy S20）</string>
+    <string name="sk_cutout_punch_left">左侧挖孔（Galaxy S10）</string>
+    <string name="sk_cutout_drop">水滴刘海</string>
+    <string name="sk_overlay_pick">叠加图片…</string>
+    <string name="sk_overlay_remove">移除叠加</string>
+    <string name="sk_overlay_note">一张带透明区域的 PNG，铺在这个皮肤的系统屏幕之上，在开孔之后绘制。只是绘制：系统仍然看到整个屏幕。</string>
+    <string name="nav_dock">停靠浮动按钮栏</string>
+    <string name="vs_sec_emulation">模拟</string>
+    <string name="vs_sec_memory">内存</string>
+    <string name="vs_sec_os_behavior">系统行为</string>
+    <string name="vs_sec_hardware">硬件</string>
+    <string name="vs_sec_os_image">系统镜像</string>
+    <string name="vs_sec_input">输入</string>
+    <string name="vs_sec_debug">调试</string>
+    <string name="vs_vpn">VPN 应用</string>
+    <string name="vs_vpn_sub">允许系统内的 VPN 应用建立自己的隧道。隧道开启期间，TCP、UDP 和 DNS（IPv4 与 IPv6）都走隧道。HTTP 调试器开启时关闭。下次完整启动时生效。</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">自动</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d 个 ROM</item>
+        <item quantity="other">%1$d 个 ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d 个 ROM</item>
+        <item quantity="other">%1$d 个 ROM</item>
+    </plurals>
+
+
+
+
+
+
+    <string name="vs_vulkan">Vulkan 渲染器</string>
+    <string name="vs_vulkan_sub">为 Android 7.0+ 64 位客户机提供在手机 GPU 上运行的 Vulkan 1.0 驱动。实验性功能。下次启动时生效。</string>
+    <string name="vs_wifi_emulated_ssid_sub">最多 32 个 UTF-16 单元，某些 Unicode 名称最多 96 个 UTF-8 字节</string>
+    <string name="m_sms_sender_hint">输入电话号码或发件人名称。超出调制解调器限制的名称会直接进入客户机收件箱。</string>
+    <string name="m_sms_inbox_saved">短信已添加到客户机收件箱</string>
+    <string name="vs_sd">SD 卡</string>
+    <string name="vs_sd_off">关闭（仅共享文件夹）</string>
+    <string name="vs_sd_dir">主机文件夹</string>
+    <string name="vs_sd_img">磁盘映像（.img）</string>
+    <string name="vs_sd_sub">一张你选择容量的存储卡，由手机上的文件夹提供支持（默认为手机存储中的 AEmuPlus-SD）。可用空间永远不会超过手机实际拥有的空间，已用 = 容量 − 可用：手机 256 GB 中已用 254 GB 时，16 GB 的卡显示已用 14 GB / 16 GB。完全重启虚拟机后生效。</string>
+    <string name="vs_sd_dir_label">手机上的文件夹</string>
+    <string name="vs_sd_size">卡容量</string>
+    <string name="vs_sd_custom">自定义</string>
+    <string name="vs_sd_custom_hint">自定义容量（GB）</string>
+    <string name="vs_sd_brand">卡品牌</string>
+    <string name="vs_sd_brand_sub">卡报告的制造商（/sys 中的制造商 ID、OEM ID 和产品名称）。</string>
+    <string name="vs_sd_kind">卡类型</string>
+    <string name="vs_sd_kind_auto">按容量</string>
+    <string name="vs_sd_kind_sub">SD、SDHC 或 SDXC。按容量：SD 最大 2 GB，SDHC 最大 32 GB，更大为 SDXC。</string>
+    <string name="vs_camera_custom">自定义相机规格</string>
+    <string name="vs_camera_custom_sub">关闭：直接传递手机相机提供的所有内容。开启：在下方设置每个相机。低于手机的值会被报告并提供较低的能力；高于手机的值会按设置报告并提供手机的最大能力。留空 = 使用手机自身的值。</string>
+    <string name="vs_camera_none">未找到主机相机（或尚未授予相机权限）</string>
+    <string name="vs_camera_rear">后置</string>
+    <string name="vs_camera_front">前置</string>
+    <string name="vs_camera_summary">照片最高 %1$s MP（%2$s），预览 %3$s，视频 %4$s，%5$d fps，变焦最高 %6$.1f×</string>
+    <string name="vs_camera_photo">照片尺寸（最高）</string>
+    <string name="vs_camera_preview">预览尺寸</string>
+    <string name="vs_camera_video">视频尺寸</string>
+    <string name="vs_camera_fps">帧率（最高）</string>
+    <string name="vs_camera_zoom">变焦（最高）</string>
+    <string name="vs_camera_host_auto">主机（自动）</string>
+    <string name="vs_camera_same_preview">与预览相同</string>
+    <string name="vs_camera_host_value">主机：%1$s</string>
+    <string name="vs_camera_modules">相机模块</string>
+    <string name="vs_camera_lens">相机 %1$d · %2$s（主机镜头 %3$s）</string>
+    <string name="vs_camera_gives">（手机提供 %1$s）</string>
+    <string name="vs_camera_custom_value">自定义</string>
+    <string name="vs_camera_host_details">手机相机</string>
+    <string name="vs_camera_d_res">分辨率 %1$s MP · 最大分辨率 %2$s MP</string>
+    <string name="vs_camera_d_aperture">光圈 f/%1$s</string>
+    <string name="vs_camera_d_focal">焦距 %1$s mm（35 mm 等效 %2$s mm）</string>
+    <string name="vs_camera_d_sensor">传感器 %1$s × %2$s mm，对角线 %3$s mm，像素约 %4$s µm</string>
+    <string name="vs_camera_d_view">视角 %1$s°（对角）、%2$s°（水平）· 裁切系数 %3$s×</string>
+    <string name="vs_camera_d_focus">对焦模式：%1$s</string>
+    <string name="vs_camera_d_zoom">变焦最高 %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">滤色器 %1$s · 方向 %2$d° · 闪光灯 %3$s</string>
+    <string name="vs_camera_d_video">视频最高 %1$s</string>
+    <string name="vs_camera_d_level">Camera2 级别：%1$s</string>
+    <string name="vs_camera_d_formats">传递给客户机：%1$s</string>
+    <string name="vs_camera_d_formats_host">仅在手机上（尚未传递）：%1$s</string>
+    <string name="vs_camera_yes">是</string>
+    <string name="vs_camera_no">否</string>
+    <string name="vs_camera_aperture">光圈（f 值）</string>
+    <string name="vs_camera_focal">焦距（mm）</string>
+    <string name="vs_camera_sensor_w">传感器宽度（mm）</string>
+    <string name="vs_camera_iso_min">ISO 最低值</string>
+    <string name="vs_camera_iso_max">ISO 最高值</string>
+    <string name="vs_camera_cfa">滤色器</string>
+    <string name="vs_camera_orientation">传感器方向</string>
+    <string name="vs_camera_flash">闪光灯</string>
+    <string name="vs_camera_level">报告的 Camera2 硬件级别</string>
+    <string name="vs_camera_level_auto">此相机实际支持的级别（limited）</string>
+    <string name="vs_camera_focus_modes">对焦模式</string>
+    <string name="vs_fingerprint">指纹传感器</string>
+    <string name="vs_fingerprint_sub">在客户机中模拟指纹传感器，供使用 BiometricPrompt 和 FingerprintManager 的应用使用。</string>
+    <string name="m_fingerprint">指纹传感器</string>
+    <string name="m_fingerprint_hint">模拟触摸指纹传感器，用于客户机应用中的生物识别认证。</string>
+    <string name="m_fingerprint_id">手指 ID</string>
+    <string name="m_fingerprint_match">触摸（匹配）</string>
+    <string name="m_fingerprint_reject">触摸（拒绝）</string>
+    <string name="m_fingerprint_enroll">录入手指</string>
+    <string name="m_fingerprint_remove">清除指纹</string>
+    <string name="m_fingerprint_match_sent">已为手指 %1$d 发送匹配触摸</string>
+    <string name="m_fingerprint_reject_sent">已发送无法识别的触摸事件</string>
+    <string name="m_fingerprint_enrolled">已录入手指 %1$d</string>
+    <string name="m_fingerprint_removed">已清除手指 %1$d</string>
+    <string name="vs_scale_1x">1× 像素缩放</string>
+    <string name="vs_scale_1x_sub">以配置的像素尺寸（1:1 物理像素）显示虚拟机而不拉伸，仅在窗口较小时缩小。启用设备外观时忽略此设置。</string>
+    <string name="m_fold_screen">折叠屏幕</string>
+    <string name="m_fold_title">折叠屏姿态</string>
+    <string name="m_fold_unfolded">展开（平放）</string>
+    <string name="m_fold_half">半开（Flex）</string>
+    <string name="m_fold_closed">折叠（合上）</string>
+    <string name="m_fold_simulated">折叠姿态：%1$s</string>
+    <string name="sk_hide_led">隐藏 LED</string>
+    <string name="sk_show_led">显示 LED</string>
+    <string name="vs_sec_all">全部</string>
+    <string name="vs_expand">展开菜单</string>
+    <string name="vs_contract">收起菜单</string>
+    <string name="vs_resize">拖动以调整窗口大小</string>
+    <string name="vs_columns">列数</string>
+    <string name="vs_col_auto">自动</string>
+    <string name="vs_col_n">%1$d 列</string>
+    <string name="m_gps">GPS 管理器</string>
+    <string name="vs_gps">模拟 GPS</string>
+    <string name="vs_gps_sub">为客户机提供 GPS 接收器，并在 ⋮ 菜单中添加 GPS 管理器：在虚拟机运行时输入坐标、在地图上选点或让位置移动。应用获得的是带卫星和 NMEA 数据的真实 GPS 定位，而不是模拟位置。如果应用报告没有 GPS，请在客户机中开启位置信息。Android 1.0–17。</string>
+    <string name="vs_hwcodec">主机硬件编解码器</string>
+    <string name="vs_hwcodec_sub">实验性功能。访客系统的视频解码器和编码器（H.264、H.265、VP8、VP9、MPEG-4、H.263）改用本手机的硬件编解码器，而不是缓慢的软件编解码器。适用于带有 OMX 编解码服务的访客系统（Android 8–14），其他访客系统仍使用软件编解码器。如果视频无法播放，请关闭此项。下次完整启动时生效。</string>
+    <string name="gps_guest_linked">客户机 GPS 接收器已连接。</string>
+    <string name="gps_guest_waiting">正在等待客户机的 GPS 接收器（客户机启动完成后会连接）。</string>
+    <string name="gps_now">客户机位于 %1$s</string>
+    <string name="gps_lat">纬度</string>
+    <string name="gps_lon">经度</string>
+    <string name="gps_alt">海拔（米）</string>
+    <string name="gps_acc">精度（米）</string>
+    <string name="gps_apply">设置位置</string>
+    <string name="gps_map">在地图上选择</string>
+    <string name="gps_paste">粘贴</string>
+    <string name="gps_paste_bad">剪贴板中没有坐标。请使用“纬度, 经度”、度分秒格式或地图链接。</string>
+    <string name="gps_places">地点</string>
+    <string name="gps_signal">GPS 信号</string>
+    <string name="gps_signal_sub">关闭：客户机收不到定位，就像在隧道或地下室中。</string>
+    <string name="gps_move">移动</string>
+    <string name="gps_heading">方向（°，0 = 北）</string>
+    <string name="gps_start">开始</string>
+    <string name="gps_stop">停止</string>
+    <string name="gps_moving">移动中：方向 %1$d°，%2$s km/h</string>
+    <string name="gps_pace_walk">步行</string>
+    <string name="gps_pace_run">跑步</string>
+    <string name="gps_pace_bike">骑行</string>
+    <string name="gps_pace_city">市区</string>
+    <string name="gps_pace_highway">高速公路</string>
+    <string name="gps_pace_train">火车</string>
+    <string name="gps_err_range">纬度必须为 −90…90，经度 −180…180，精度 0…5000 米，海拔为数字或留空。</string>
+    <string name="gps_err_heading">方向是 0 到 360 之间的数字。</string>
+    <string name="gps_log">活动</string>
+    <string name="gps_log_empty">暂无内容。</string>
+    <string name="gps_copy">复制</string>
+    <string name="gps_clear">清除</string>
+    <string name="gps_log_typed">已输入位置</string>
+    <string name="gps_log_map">在地图上选择</string>
+    <string name="gps_map_title">选择位置</string>
+    <string name="gps_map_hint">点按地图放置图钉。蓝色：客户机所在位置。</string>
+    <string name="gps_map_picked">图钉位于 %1$s</string>
+    <string name="gps_map_use">使用此位置</string>
+    <string name="gps_map_online">街道地图</string>
+    <string name="gps_map_attr_online">© OpenStreetMap 贡献者。图块缓存在手机上；轮廓可离线使用。</string>
+    <string name="gps_map_attr_offline">离线轮廓：Natural Earth（公共领域）。开启街道地图以查看细节。</string>
+    <string name="m_nfc">NFC 管理器</string>
+    <string name="vs_nfc">模拟 NFC</string>
+    <string name="vs_nfc_sub">为客户机提供 NFC 适配器，并在 ⋮ 菜单中添加 NFC 管理器：向其提供虚拟标签或手机自身的读卡器。Android 4.4–13。下次完全启动时生效。</string>
+    <string name="nfc_mode_emulated">模拟</string>
+    <string name="nfc_mode_host">手机 NFC</string>
+    <string name="nfc_mode_emulated_hint">创建一个虚拟标签，放到客户机前面，观察客户机如何处理它。</string>
+    <string name="nfc_mode_host_hint">将真实标签贴近手机背面；客户机会读取、写入该标签并与之通信。</string>
+    <string name="nfc_guest_linked">客户机 NFC 服务已连接。</string>
+    <string name="nfc_guest_waiting">正在等待客户机 NFC 服务（随系统启动）。</string>
+    <string name="nfc_guest_adapter">客户机中 NFC 已开启</string>
+    <string name="nfc_host_none">此手机没有 NFC 读卡器。</string>
+    <string name="nfc_host_off">手机上的 NFC 已关闭。</string>
+    <string name="nfc_host_on">手机 NFC 已开启：此窗口打开时会读取标签。</string>
+    <string name="nfc_open_settings">打开 NFC 设置</string>
+    <string name="nfc_allow_writes">允许客户机写入手机读取的标签</string>
+    <string name="nfc_allow_writes_sub">默认关闭：客户机应用可能会覆盖真实卡片。永远不允许将标签设为只读。</string>
+    <string name="nfc_tag_type">标签</string>
+    <string name="nfc_kind_ntag">NTAG215（Type 2）</string>
+    <string name="nfc_kind_type4">Type 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP 卡</string>
+    <string name="nfc_kind_blank">空白</string>
+    <string name="nfc_c_text">文本</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME 类型</string>
+    <string name="nfc_c_payload">有效载荷</string>
+    <string name="nfc_c_hex">原始 NDEF（十六进制）</string>
+    <string name="nfc_aar">Android 应用记录（包名）</string>
+    <string name="nfc_aar_hint">可选：读取标签时 Android 会打开此应用</string>
+    <string name="nfc_script">APDU 脚本</string>
+    <string name="nfc_script_hint">命令前缀 = 响应，十六进制，每行一条；* 应答其他所有命令</string>
+    <string name="nfc_uid">UID（十六进制）</string>
+    <string name="nfc_uid_hint">留空则随机生成</string>
+    <string name="nfc_err_hex">该十六进制不是有效的 NDEF 消息。</string>
+    <string name="nfc_err_uid">UID 必须为 %1$d 字节的十六进制。</string>
+    <string name="nfc_tap">轻触</string>
+    <string name="nfc_hold">保持</string>
+    <string name="nfc_remove">移除标签</string>
+    <string name="nfc_beam_out">Beam：请求客户机发送</string>
+    <string name="nfc_beam_in">Beam：发送给客户机</string>
+    <string name="nfc_in_range">在范围内：%1$s，UID %2$s</string>
+    <string name="nfc_log">活动</string>
+    <string name="nfc_log_empty">暂无内容。客户机的输出（写入、发送或向标签请求的内容）将显示在这里。</string>
+    <string name="nfc_copy">复制</string>
+    <string name="nfc_clear">清除</string>
+    <string name="submit_ip_locked_text">此网站将下载链接锁定到单个 IP 地址。链接对你可能有效，但其他人无法下载该文件，因此我们无法处理此提交。\n\n请将 ROM 上传到提供公开直链的地方。推荐使用 archive.org。</string>
+    <string name="submit_ip_locked_title">此链接无法使用</string>
+    <string name="vi_gamepad">游戏手柄</string>
+    <string name="vi_gamepad_left_stick">左摇杆</string>
+    <string name="vi_gamepad_right_stick">右摇杆</string>
+    <string name="vi_gamepad_sub">在客户机中注册一个外接游戏控制器（AEmulator Gamepad），就像手柄插在手机上一样，并在导航栏添加一个按钮，用于打开悬浮手柄：十字键、A、B、X、Y、L1、R1、模拟扳机 L2 和 R2、L3、R3、Select、Mode、Start 以及两个模拟摇杆。连接到本手机的实体手柄也可以操控它。它是一个独立设备，因此触摸和按键照常工作，并可与其他输入方式组合使用。需要 Android 3.1 或更高版本，并完全重启虚拟机。</string>
+    <string name="vi_gamepad_title">游戏手柄</string>
+    <string name="vi_gamepad_toggle">游戏手柄</string>
+    <string name="vkd_automatic">重置为自动</string>
+    <string name="vkd_cancel">取消</string>
+    <string name="vkd_extensions">扩展</string>
+    <string name="vkd_extensions_hint">手机 GPU 无法支持的扩展即使勾选也不会启用。</string>
+    <string name="vkd_hwui_gl">⚠ 使用这些设置时，HWUI 将通过 GL 运行。</string>
+    <string name="vkd_instance">实例扩展</string>
+    <string name="vkd_required">Vulkan 上的 hwui 需要</string>
+    <string name="vkd_save">保存</string>
+    <string name="vkd_save_failed">无法保存驱动设置。</string>
+    <string name="vkd_sub">客户机看到的版本和扩展。为此系统保存，从下次启动起生效。</string>
+    <string name="vkd_title">Vulkan 驱动编辑器</string>
+    <string name="vkd_version">报告的版本：%1$s</string>
+    <string name="vkd_version_hint">灰色版本在此 Android 版本上不可用（桥接层未实现 1.4）。在没有 Vulkan 1.3 驱动的手机上，1.2 和 1.3 会显示为 1.1。移动滑块会重置下面的列表。</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">已停用</string>
+    <string name="vs_selinux_disabled_sub">客户机内核完全没有 SELinux：没有策略，也没有标签。适用于没有它时启动更顺利的固件。完全重启虚拟机后生效。</string>
+    <string name="vs_selinux_enforcing">强制模式</string>
+    <string name="vs_selinux_enforcing_sub">像零售手机一样真正执行策略。比模拟环境测试时的条件更严格，因此某些应用或服务可能会被拒绝。完全重启虚拟机后生效。</string>
+    <string name="vs_selinux_permissive">宽容模式</string>
+    <string name="vs_selinux_permissive_sub">加载并查询固件自带的 SELinux 策略，但从不拒绝任何操作，只记录违规行为。完全重启虚拟机后生效。</string>
+    <string name="storage_ignore_title">确定要忽略吗？</string>
+    <string name="storage_ignore_text">这可能会导致意外问题</string>
+    <string name="import_retry">重试</string>
+    <string name="import_retry_missing">无法重试：%1$s 已不存在。请从文件或目录重新开始导入。</string>
+    <string name="vs_socks">代理</string>
+    <string name="vs_socks_sub">通过代理发送客户机的 TCP 连接：SOCKS5、HTTP（CONNECT）或 HTTPS（基于 TLS 的 CONNECT；会检查代理证书）。域名由代理解析，而非本手机。代理不承载 UDP、ICMP 和 IPv6（UDP 和 IPv6 直接连出）。HTTP 和 HTTPS 代理使用 Basic 登录。可与 HTTP 调试器和 VPN 应用配合使用：VPN 隧道开启时，客户机流量改走隧道。下次完整启动时生效。</string>
+    <string name="vs_socks_host">代理地址</string>
+    <string name="vs_socks_need_host">请输入代理的主机名或 IP 地址。</string>
+    <string name="vs_socks_port">代理端口</string>
+    <string name="vs_socks_need_port">请输入 1 到 65535 之间的端口。</string>
+    <string name="vs_socks_user">用户名（可选）</string>
+    <string name="vs_socks_pass">密码</string>
+    <string name="vs_a32jit">用于 32 位程序的 A32 JIT（实验性）</string>
+    <string name="vs_a32jit_sub">使用新的 JIT 而非 QEMU 的翻译器运行 32 位 ARM 代码。如果应用崩溃或运行异常，请关闭。下次启动时生效。</string>
+    <string name="vs_vr_headset">VR 头显</string>
+    <string name="vs_vr_headset_sub">模拟连接到虚拟机的 VR 头显。配置 VR 底座和头显的 sysfs 开关状态以及系统属性。</string>
+    <string name="m_vr_headset">VR 头显管理</string>
+    <string name="vr_connected">VR 头显已连接</string>
+    <string name="vr_connected_sub">连接或断开模拟的 VR 头显</string>
+    <string name="vr_type_title">VR 头显型号</string>
+    <string name="vr_status_connected">已作为 %1$s 连接</string>
+    <string name="vr_status_disconnected">VR 头显已断开</string>
+    <string name="vs_samsung_dex">模拟 Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">在虚拟机 ⋮ 菜单中添加 Samsung DeX 选项，用于切换 DeX 连接，并可选择 DeX Station、DeX Pad、无线 DeX 或显示器连接。</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX 已连接</string>
+    <string name="dex_connected_sub">连接或断开模拟的 Samsung DeX</string>
+    <string name="dex_type_title">连接类型</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">无线 DeX</string>
+    <string name="dex_type_monitor">显示器连接</string>
+    <string name="dex_status_connected">已通过 %1$s 连接</string>
+    <string name="dex_status_disconnected">DeX 已断开</string>
+    <string name="vs_desktop_mode">模拟 Android 桌面模式</string>
+    <string name="vs_desktop_mode_sub">在虚拟机 ⋮ 菜单中添加桌面模式开关，用于开启或关闭 Android 桌面模式。适用于 Android 16 QPR3（SDK 36.1）或更高版本。</string>
+    <string name="m_desktop_mode_on">启用桌面模式</string>
+    <string name="m_desktop_mode_off">停用桌面模式</string>
+    <string name="m_desktop_mode_enabled_toast">Android 桌面模式已启用</string>
+    <string name="m_desktop_mode_disabled_toast">Android 桌面模式已停用</string>
+    <string name="nfc_send_to_vm">发送到运行中的虚拟机</string>
+    <string name="target_vm">目标虚拟机</string>
+    <string name="this_vm_current">此虚拟机（当前）</string>
+    <string name="vm_slot_target_label">卡槽 %1$d：%2$s</string>
+    <string name="m_sms_sent_to_vm">短信已发送到目标虚拟机</string>
+    <string name="m_call_sent_to_vm">来电已发送到目标虚拟机</string>
+    <string name="vs_sim_autoroute_intervm">在虚拟机之间自动路由通话和短信</string>
+    <string name="vs_sim_autoroute_intervm_sub">向另一台运行中虚拟机设置的号码拨打电话或发短信时，自动将操作路由到该虚拟机</string>
+    <string name="import_view_log">查看日志</string>
+    <string name="import_log_title">导入日志</string>
+    <string name="import_log_copy">复制</string>
+    <string name="import_log_share">分享</string>
+    <string name="import_log_close">关闭</string>
+    <string name="import_log_copied">日志已复制</string>
+    <string name="cap_section">截图和录屏</string>
+    <string name="cap_section_sub">虚拟机屏幕生成的文件的保存位置。截图和录屏分别设置。</string>
+    <string name="cap_screenshots_title">截图文件夹</string>
+    <string name="cap_videos_title">录屏文件夹</string>
+    <string name="cap_machine">虚拟机</string>
+    <string name="cap_mode_phone">手机（默认）</string>
+    <string name="cap_mode_guest">虚拟机专属文件夹</string>
+    <string name="cap_mode_custom">自定义文件夹</string>
+    <string name="cap_custom_label">文件夹路径</string>
+    <string name="cap_custom_empty">自定义文件夹（未设置）</string>
+    <string name="cap_custom_hint">手机存储中的路径，例如 /sdcard/DCIM/Emulator。也可以点按“浏览”，然后长按文件夹进行选择。</string>
+    <string name="cap_browse">浏览…</string>
+    <string name="cap_fallback_note">如果无法写入所选文件夹，将改用手机的默认文件夹。</string>
 </resources>

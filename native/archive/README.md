@@ -6,7 +6,7 @@ They are several times slower than C on a phone. `libaemuarc.so` replaces all of
 | Java (`app.aemu.archive`) | Formats |
 |---|---|
 | `ArcStreams.gzip/zlib/xz/lzma/bzip2/lz4/lz4Legacy/lz4Any/zstd/brotli(InputStream)`, `decodeAll`, `lz4Block`, `byName` | gzip (concatenated members), zlib, raw deflate, xz (concatenated, padding, all filters, CRC32/64/SHA-256), lzma-alone, bzip2 (concatenated), LZ4 frame (concatenated, skippable), LZ4 legacy (`lz4 -l`, see below), Zstandard, Brotli, raw LZ4 block |
-| `SevenZReaders.open(FileChannel)` | 7z: LZMA, LZMA2, PPMd, BZip2, Deflate, Copy, BCJ/ARM/ARM64/ARMT/PPC/SPARC/IA64/RISC-V/Delta filters, **streamed** (a multi-GB solid archive is never held in memory); BCJ2 folders are unpacked in memory up to 512 MiB |
+| `SevenZReaders.open(FileChannel)` | 7z: LZMA, LZMA2, PPMd, BZip2, Deflate, Copy, BCJ/ARM/ARM64/ARMT/PPC/SPARC/IA64/RISC-V/Delta filters, **streamed** (a multi-GB solid archive is never held in memory), BCJ2 folders included (7-Zip's layout: main / call / jump streams in Copy, LZMA, LZMA2 or PPMd, stored range coder stream) |
 
 | `RarReaders.open(FileChannel)` | RAR: 3.x / 4.x (LZ, PPMd var.H, the standard VM filters E8 / E8E9 / Delta / RGB / Audio / Itanium), 5.x / 7.x (LZ, E8 / E8E9 / ARM / Delta filters), stored entries of every version, SFX stubs, solid archives, streamed in one forward pass |
 
@@ -29,6 +29,13 @@ volume sets, custom RAR3 VM programs and entries of unknown size. RAR 5 links an
 are not verified, CRC32 is. The RAR3 filter programs are recognised by length and CRC; the Delta and E8E9 programs are covered by the
 fixtures, the E8, Itanium, RGB and Audio ones are implemented from the format but have no fixture (a wrong result there fails the CRC check
 and the importer then uses junrar).
+
+### Scans (`src/arc_scan.c`, `app.aemu.archive.Scan`)
+Byte scans the importer runs over whole images, not codecs: `arc_nonzero_blocks` (which blocks of a buffer hold anything but zeros, used by the
+system layout recorder over every block that is not file data), `arc_first_nonzero`, and `arc_find_sig` (the next start of a gzip / lzma-alone /
+xz stream or a "070701" cpio in a boot image or kernel). `Scan` calls them when the library has them and runs the same loops in Java otherwise
+(also with a library built before they existed). `tests/test_scan.c` checks them against reference loops under ASan / UBSan; `ScanTest.kt` checks
+the Java side in both modes.
 
 ## Layout
 - `include/aemuarc.h` the C API (push decoders `arc_dec_*`, 7z `arc7z_*`), `src/` the implementation, `src/arc_jni.c` the JNI glue.

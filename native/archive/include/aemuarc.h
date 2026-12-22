@@ -62,6 +62,9 @@ int arc_dec_step(arc_dec *d, const uint8_t *in, size_t in_len, size_t *in_used,
 int arc_decode_all(int codec, const uint8_t *in, size_t in_len, uint64_t size_hint, uint8_t **out, size_t *out_len);
 /* LZ4 block (no frame): the decoded size must be known. Returns the decoded size or a negative status. */
 int64_t arc_lz4_block(const uint8_t *in, size_t in_len, uint8_t *out, size_t out_cap);
+/* LZ4 block, decoded only as far as [out_cap] bytes (EROFS extents take the start of what their blocks hold). Returns the number
+ * of bytes written (<= out_cap, fewer when the block ends first) or a negative status. Nothing is written past out_cap. */
+int64_t arc_lz4_block_partial(const uint8_t *in, size_t in_len, uint8_t *out, size_t out_cap);
 void arc_free(void *p);
 
 /* ---- 7z ------------------------------------------------------------------------------------------------------- */
@@ -112,6 +115,22 @@ int arcrar_info(const arcrar *a, uint32_t i, uint64_t *size, int *is_dir);
 int arcrar_select(arcrar *a, uint32_t i);
 /* >0 bytes, 0 at the end of the entry, <0 an arc_status */
 int64_t arcrar_read(arcrar *a, uint8_t *buf, size_t cap);
+
+/* ---- scans (arc_scan.c) -------------------------------------------------------------------------------------- */
+
+/* Index of the first byte that is not zero in p[0..n), or n when they all are. */
+size_t arc_first_nonzero(const uint8_t *p, size_t n);
+/* flags[i] = 1 when block i (blk bytes at p + i * blk) holds a non-zero byte, else 0, for i < count. Returns how many are 1. */
+size_t arc_nonzero_blocks(const uint8_t *p, size_t blk, size_t count, uint8_t *flags);
+
+#define ARC_SIG_GZIP 1u   /* 1f 8b 08 */
+#define ARC_SIG_LZMA 2u   /* 5d 00 00 and 80 / 40 / 00 / 01: lzma-alone with a usual dictionary byte */
+#define ARC_SIG_XZ   4u   /* fd "7zXZ" */
+#define ARC_SIG_CPIO 8u   /* "070701" */
+/* Smallest i in [from, min(to, len)) where a signature of [mask] starts with all its bytes inside [0, len); -1 if none. */
+int64_t arc_find_sig(const uint8_t *p, size_t len, size_t from, size_t to, unsigned mask);
+/* The ARC_SIG_ bit (within [mask]) of the signature at [at], 0 if there is none. */
+unsigned arc_sig_kind(const uint8_t *p, size_t len, size_t at, unsigned mask);
 
 #pragma GCC visibility pop
 #ifdef __cplusplus

@@ -326,7 +326,7 @@
     <string name="vs_strace">Lacak panggilan sistem layanan</string>
     <string name="vs_strace_sub">Nama layanan dipisahkan koma, mis. mediaserver,zygote. Memperlambat layanan tersebut dan menulis jejak ke lognya. Berlaku pada boot berikutnya.</string>
     <string name="vs_wifi">Jaringan Wi-Fi</string>
-    <string name="vs_wifi_sub">Menampilkan internet host ke VM sebagai jaringan Wi-Fi yang terhubung, bukan Ethernet. Android 2.3, 4.0–17 (8–17: eksperimental). Berlaku pada boot berikutnya.</string>
+    <string name="vs_wifi_sub">Menampilkan internet host ke VM sebagai jaringan Wi-Fi yang terhubung, bukan Ethernet. Android 1.0–17 (8–17: eksperimental). Berlaku pada boot berikutnya.</string>
     <string name="vs_wifi_ssid">Nama jaringan (SSID)</string>
     <string name="vs_wifi_ssid_sub">Hingga 32 byte</string>
     <string name="vs_wifi_ssid_error">Nama jaringan tidak boleh kosong</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">Hentikan perekaman</string>
     <string name="as_led">Lampu notifikasi</string>
     <string name="as_led_sub">Tampilkan LED ponsel tamu di atas layar</string>
-    <string name="vs_native32">32-bit perangkat keras</string>
-    <string name="vs_native32_sub">Eksekusi langsung di CPU (AArch32 EL0) tanpa penerjemah; jauh lebih cepat.</string>
-    <string name="vs_native32_unsupported">CPU perangkat tidak mendukung AArch32 EL0; terjemahan QEMU dipakai.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Tambah mesin virtual</string>
     <string name="vmos_tab_roms">ROM terpasang</string>
     <string name="vmos_preset_title">Profil performa</string>
-    <string name="vmos_preset_perf">Performa</string>
     <string name="vmos_preset_balanced">Seimbang</string>
     <string name="vmos_preset_lite">Ringan / RAM kecil</string>
     <string name="lib_title">Pustaka firmware</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">Chip (SoC) yang dilaporkan ke tamu</string>
     <string name="vs_soc_sub">Ditulis ke /proc/cpuinfo dan /sys/devices/soc0, serta properti ro.board.platform (semua versi Android) dan ro.soc.model / ro.soc.manufacturer (Android 12+). Jumlah inti dan frekuensi CPU mengikutinya. Berlaku setelah mulai ulang penuh mesin virtual.</string>
     <string name="vs_soc_default">Bawaan (%1$s)</string>
-    <string name="vs_soc_host">Perangkat ini (ponsel ini)</string>
+    <string name="vs_soc_host">Bawaan</string>
     <string name="vs_soc_custom">Khusus</string>
     <string name="vs_soc_preset">Set siap pakai</string>
     <string name="vs_soc_preset_title">Pilih chip</string>
@@ -578,4 +574,548 @@
     <string name="vs_gl_trace_sub">Menyimpan 16.000 panggilan jembatan GPU terakhir di memori beserta galat GL dan status setiap gambar, lalu menambahkannya ke ekspor log sebagai gl-trace.txt. Sedikit memperlambat penggambaran, jadi biasanya biarkan mati. Buka layar yang salah gambar lalu ekspor log. Berlaku pada boot berikutnya.</string>
     <string name="vs_folder_share">Berbagi folder</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Properti boot tambahan</string>
+    <string name="vs_boot_props_sub">Satu key=value per baris, diteruskan ke guest saat boot seperti bootloader ponsel (MIUI memilih nama, wilayah, wallpaper dan aplikasi terpasang darinya). Salin dari ponsel nyata dengan getprop, mis. ro.boot.hwc, ro.boot.hwversion, ro.boot.product.hardware.sku. Berlaku saat boot berikutnya.</string>
+    <string name="vs_wifi_network_n">Jaringan %1$d</string>
+    <string name="vs_wifi_extra_dup">Nama ini sudah dipakai jaringan lain</string>
+    <string name="vs_wifi_extra_remove">Hapus</string>
+    <string name="vs_wifi_count">Jumlah jaringan</string>
+    <string name="vs_wifi_count_sub">+ menambah jaringan di akhir, − menghapus yang terakhir</string>
+    <string name="vs_wifi_security">Keamanan</string>
+    <string name="vs_wifi_sec_none">Tidak ada (terbuka)</string>
+    <string name="vs_wifi_secure_sub">8–63 karakter</string>
+    <string name="vs_wifi_password_need">Gunakan 8–63 karakter</string>
+    <string name="vs_wifi_auto">Hubungkan otomatis</string>
+    <string name="vs_wifi_auto_sub">Bergabung ke jaringan pertama saat boot. Nonaktif: VM mulai tanpa Wi-Fi (tanpa internet) sampai Anda bergabung ke salah satu di Setelan-nya. Perubahan jaringan berlaku saat VM berjalan.</string>
+    <string name="vs_wifi_speed">Batas kecepatan</string>
+    <string name="vs_wifi_speed_hint">mis. 50</string>
+    <string name="vs_wifi_speed_none">Tanpa batas</string>
+    <string name="vs_wifi_speed_set">Kecepatan tautan %1$s</string>
+    <string name="vs_wifi_speed_error">Masukkan angka (hingga 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Ini pembaruan A/B (payload.bin). Untuk membangun ulang image %1$s lama, aplikasi perlu firmware lengkap asal VM ini diimpor (zip OTA atau payload.bin-nya). Hanya dibaca dan perlu ruang kosong selama pembaruan.</string>
+    <string name="vs_ota_pick_base">Pilih firmware dasar…</string>
+    <string name="vs_ota_base_chosen">Firmware dasar dipilih (ketuk untuk mengubah)</string>
+    <string name="vs_wifi_band">Pita frekuensi</string>
+    <string name="vs_wifi_standard">Standar Wi-Fi</string>
+    <string name="ota_auto_title">Pembaruan sistem</string>
+    <string name="ota_auto_preparing">Memeriksa paket pembaruan…</string>
+    <string name="ota_auto_working">Memasang pembaruan… %1$s</string>
+    <string name="ota_auto_failed_title">Pembaruan tidak dapat dipasang</string>
+    <string name="ota_auto_failed">%1$s\n\nSistem dibiarkan seperti semula.</string>
+    <string name="ota_auto_boot">Mulai sistem</string>
+    <string name="ota_auto_recovery">Buka recovery</string>
+    <string name="th_brand_other">Merek lain</string>
+    <string name="sk_dpi">Kepadatan (dpi)</string>
+    <string name="sk_dpi_sub">Kosong = otomatis: ponsel asli yang jadi nama skin ini, jika tidak, perkiraan dari ukuran.</string>
+    <string name="sk_dpi_auto">Kosong = otomatis (%1$d dpi untuk ukuran ini).</string>
+    <string name="sk_cutout">Potongan kamera</string>
+    <string name="sk_cutout_none">Tidak ada</string>
+    <string name="sk_cutout_notch">Notch (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Lubang tengah (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Lubang kiri (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Notch tetes</string>
+    <string name="sk_overlay_pick">Gambar overlay…</string>
+    <string name="sk_overlay_remove">Hapus overlay</string>
+    <string name="sk_overlay_note">PNG dengan area transparan, direntangkan di atas layar sistem skin ini dan digambar setelah potongan. Hanya gambar: sistem tetap melihat seluruh layar.</string>
+    <string name="nav_dock">Dok bilah tombol melayang</string>
+    <string name="vs_sec_emulation">Emulasi</string>
+    <string name="vs_sec_memory">Memori</string>
+    <string name="vs_sec_os_behavior">Perilaku OS</string>
+    <string name="vs_sec_hardware">Perangkat keras</string>
+    <string name="vs_sec_os_image">Image OS</string>
+    <string name="vs_sec_input">Input</string>
+    <string name="vs_sec_debug">Debug</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Otomatis</string>
+    <string name="vs_vpn">Aplikasi VPN</string>
+    <string name="vs_vpn_sub">Membiarkan aplikasi VPN di dalam sistem membuat terowongannya sendiri. Selama terowongan aktif, TCP, UDP, dan DNS (IPv4 dan IPv6) lewat terowongan itu. Nonaktif selama debugger HTTP aktif. Berlaku saat start penuh berikutnya.</string>
+
+    <string name="setting_btn_export">Ekspor…</string>
+
+    <string name="setting_btn_import">Impor…</string>
+
+    <string name="setting_btn_browse">Jelajahi…</string>
+
+    <string name="setting_btn_reset">Setel ulang…</string>
+
+    <string name="vm_export_sub">Simpan VM ini sebagai file ‎.aessvm‎ yang bisa Anda cadangkan atau pindahkan ke perangkat lain. Anda yang memilih apakah menyertakan sistem, setelan VM, dan data pengguna.</string>
+
+    <string name="vm_import_settings_sub">Muat setelan VM dari file ‎.aessvm‎ ke VM ini. Firmware dan data VM ini tidak berubah.</string>
+
+    <string name="vmf_browse_sub">Telusuri file di dalam VM ini. Salin ke perangkat Anda, tambahkan file dari perangkat, serta buat, ganti nama atau hapus file dan folder.</string>
+
+    <string name="vm_reset_sub">Hapus permanen aplikasi tamu, akun, setelan, dan data internal (‎/data‎ dan ‎/cache‎). Firmware, setelan VM, dan folder kartu SD bersama tetap disimpan. Matikan VM terlebih dahulu.</string>
+
+    <string name="vmf_import_host">Impor file dari perangkat</string>
+
+    <string name="vmf_importing">Mengimpor file…</string>
+
+    <string name="vmf_import_destination">File disalin ke VM di ‎/data/local/tmp‎. Hentikan semua VM yang berjalan terlebih dahulu.</string>
+
+    <string name="vmf_import_done">%1$d file diimpor.</string>
+
+    <string name="vs_skin">Skin layar</string>
+
+    <string name="vs_skin_default">Skin bawaan: %1$s</string>
+
+    <string name="vs_skin_size">Layar tamu bawaan: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Resolusi skin (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Resolusi skin (skin ini tidak menyebut apa pun)</string>
+
+    <string name="th_vm_title">Skin untuk VM ini</string>
+
+    <string name="th_vm_sub">Pilih skin perangkat hanya untuk VM ini, atau biarkan skin bawaan. Skin mengatur layar tamu ke resolusi ponsel atau tablet yang ditampilkan.</string>
+
+    <string name="th_vm_default">Skin bawaan</string>
+
+    <string name="th_vm_default_sub">Sekarang: %1$s (dipilih di setelan aplikasi)</string>
+
+    <string name="th_default_hint">Ini skin bawaan setiap VM; sebuah VM bisa memakai skin-nya sendiri di setelannya. Tiap skin mencantumkan ukuran layar tamu perangkat nyata yang ditampilkan.</string>
+
+    <string name="vi_mouse">Mouse</string>
+
+    <string name="vi_mouse_sub">Touchpad emulasi menggantikan layar sentuh: layar menjadi mouse pad. Berlaku pada boot penuh berikutnya.</string>
+
+    <string name="vi_keyboard_sub">Keyboard perangkat keras emulasi dan tombol keyboard (atau tombol yang digambar skin). Sentuhan dan mouse tetap seperti semula. Berlaku pada boot penuh berikutnya.</string>
+
+    <string name="sk_key_mode">Ganti mode tampilan</string>
+
+    <string name="sk_key_mode_short">Mode</string>
+
+    <string name="sk_key_spen">Sakelar S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">Tombol samping S-Pen</string>
+
+    <string name="sk_key_spen_button_short">Tombol pena</string>
+
+    <string name="sk_keys_keyboard">Tombol keyboard</string>
+
+    <string name="sk_keys_keypad">Tombol keypad</string>
+
+    <string name="sk_keys_gamepad">Tombol gamepad (Xperia Play)</string>
+
+    <string name="sk_keys_back">Kembali</string>
+
+    <string name="sk_mode_n">Mode %1$d</string>
+
+    <string name="sk_mode_add">Tambahkan mode tampilan kedua</string>
+
+    <string name="sk_mode_remove">Hapus mode tampilan kedua</string>
+
+    <string name="sk_pad_sub">Pilih tombol, lalu seret kotak kuning ke atasnya di gambar. Berfungsi selama metode input itu aktif di setelan mesin; jendela melayangnya tidak terbuka.</string>
+
+    <string name="sk_help">Bantuan</string>
+
+    <string name="sk_help_next">Berikutnya</string>
+
+    <string name="sk_help_done">Selesai</string>
+
+    <string name="sk_help_skip">Lewati</string>
+
+    <string name="sk_help_page">%1$d dari %2$d</string>
+
+    <string name="sk_help_1_t">1. Tambahkan gambar ponsel</string>
+
+    <string name="sk_help_2_t">2. Sesuaikan layar</string>
+
+    <string name="sk_help_3_t">3. Resolusi dan kepadatan</string>
+
+    <string name="sk_help_4_t">4. Tombol di gambar</string>
+
+    <string name="sk_help_5_t">5. LED, potongan dan gaya</string>
+
+    <string name="sk_help_6_t">6. Mode tampilan kedua (opsional)</string>
+
+    <string name="sk_help_1">Ketuk "Tambah PNG baru" (kanan bawah) dan pilih foto ponsel. PNG dengan layar transparan paling baik. Aplikasi mencoba menemukan layar sendiri.</string>
+
+    <string name="sk_help_2">Area biru adalah tempat layar tamu ditampilkan. Seret untuk memindahkannya, seret titik putih di sudut untuk mengubah ukuran. "Cari layar otomatis" di menu ⋮ mencoba lagi.</string>
+
+    <string name="sk_help_3">Ketuk "Pilih resolusi" (kiri bawah) dan atur ukuran layar serta dpi yang dimiliki ponsel di gambar. Area biru mempertahankan bentuk itu saat diubah ukurannya. Biarkan dpi kosong untuk nilai otomatis.</string>
+
+    <string name="fb_title_save">Simpan ke folder</string>
+
+    <string name="fb_file_name">Nama file</string>
+
+    <string name="fb_replace_title">Ganti file?</string>
+
+    <string name="fb_replace_text">%1$s sudah ada di folder ini. Ganti?</string>
+
+    <string name="fb_replace">Ganti</string>
+
+    <string name="fb_not_writable">Folder ini tidak dapat ditulisi. Pilih yang lain.</string>
+
+    <string name="fb_search_truncated">Menampilkan %1$d kecocokan pertama. Ketik lebih banyak nama untuk mempersempit pencarian.</string>
+
+    <string name="m_install_app">Pasang aplikasi dari ponsel…</string>
+
+    <string name="m_install_app_sub">Salin APK aplikasi yang sudah terpasang di ponsel ini ke sistem dan pasang.</string>
+
+    <string name="m_install_app_title">Pilih aplikasi dari ponsel ini</string>
+
+    <string name="m_install_app_search">Cari aplikasi</string>
+
+    <string name="m_install_app_empty">Aplikasi tidak ditemukan</string>
+
+    <string name="m_install_app_done">%1$s terpasang</string>
+
+    <string name="m_install_app_start">Memasang %1$s…</string>
+
+    <string name="m_install_app_no_apk">APK aplikasi ini tidak dapat dibaca</string>
+
+    <string name="m_install_obb">Menyalin data game…</string>
+
+    <string name="m_install_bundle_empty">Tidak ada APK yang dapat dipasang di file ini</string>
+
+    <string name="m_install_bundle_needs_api21">File ini terbagi menjadi beberapa APK dan memerlukan Android 5.0 atau lebih baru</string>
+
+    <string name="m_install_abi_hint">Library native aplikasi (%1$s) tidak cocok dengan sistem ini, jadi mungkin tidak berjalan.</string>
+
+    <string name="catalog_search">Cari ROM</string>
+
+    <string name="catalog_search_hint">Nama, versi, pembuat, deskripsi</string>
+
+    <string name="catalog_search_close">Tutup pencarian</string>
+
+    <string name="catalog_search_clear">Hapus pencarian</string>
+
+    <string name="catalog_search_empty">Tidak ada ROM yang cocok dengan pencarian Anda.</string>
+
+    <string name="vmf_add_from_device">Tambah file dari perangkat</string>
+
+    <string name="vmf_replace_from_device">Ganti dari perangkat</string>
+
+    <string name="vmf_replace_confirm_title">Ganti file?</string>
+
+    <string name="vmf_replace_confirm">Ganti «%1$s» di VM dengan «%2$s» dari perangkat? Isi lama akan hilang.</string>
+
+    <string name="vmf_result_added">Ditambahkan: %1$d. Nama yang terpakai diberi nomor.</string>
+
+    <string name="vmf_result_replaced">«%1$s» diganti.</string>
+
+    <string name="vmf_working_add">Menambahkan…</string>
+
+    <string name="vmf_working_replace">Mengganti…</string>
+
+    <string name="sk_help_6">⋮ menú «Tambah mod tampilan kedua» memberi skin tampilan lain, misalnya keyboard yang dikeluarkan atau perangkat lipat yang terbuka. Beralih antara Mode 1 dan Mode 2 dengan chip untuk mengedit masing-masing, dan tambahkan tombol «Ganti mode tampilan» ke masing-masing agar VM dapat berganti. Ketuk Simpan setelah selesai. Bantuan ini selalu di balik ? di atas.</string>
+
+    <string name="vmf_replace_not_file">Hanya file biasa yang dapat diganti.</string>
+
+    <string name="vi_xperia_play_sub">Xperia Play-ning surilma kalitini guest ichida ro\'yxatdan o\'tkazadi va navigatsiya paneliga raqamli klaviaturani chiqarib-yig\'uvchi tugma qo\'shadi. U chiqarilgan holatda suzuvchi gamepad tugmalarini guestga yuboradi va proshivka surilmani ochiq ko\'radi (ekran qulfi chetlab o\'tiladi). Analog touchpadlar emulyatsiya qilinmaydi. Faqat R800 uchun; VM ni to\'liq qayta ishga tushirish kerak.</string>
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d hasil</item>
+        <item quantity="other">%d hasil</item>
+    </plurals>
+
+    <string name="sk_help_4">Dari menu ⋮ pilih "Tambah tombol perangkat keras": Back, Home, keyboard, keypad, gamepad, atau sakelar S-Pen. Muncul kotak kuning di bawah layar: seret ke tombol pada gambar dan ubah ukurannya. Menyentuh titik itu di VM menekan tombolnya, dan jendela melayangnya tidak muncul. Ketuk kotak untuk memilihnya, lalu "Hapus tombol terpilih".</string>
+
+    <string name="sk_help_5">Seret titik LED merah ke tempat lampu notifikasi ponsel. Ikon penggeser (kanan bawah) membuka warna, sudut layar, potongan kamera, dan gambar overlay.</string>
+
+    <string name="vi_xperia_play">Slider dan gamepad Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">Keluarkan gamepad Xperia Play</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Perender Vulkan</string>
+    <string name="vs_vulkan_sub">Memberi tamu Android 7.0+ 64-bit driver Vulkan 1.0 yang berjalan di GPU ponsel. Eksperimental. Berlaku pada mulai berikutnya.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Hingga 32 unit UTF-16, atau 96 byte UTF-8 untuk beberapa nama Unicode</string>
+    <string name="m_sms_sender_hint">Masukkan nomor telepon atau nama pengirim. Nama yang melebihi batas modem langsung masuk ke kotak masuk tamu.</string>
+    <string name="m_sms_inbox_saved">SMS ditambahkan ke kotak masuk tamu</string>
+    <string name="vs_sd">Kartu SD</string>
+    <string name="vs_sd_off">Mati (hanya folder bersama)</string>
+    <string name="vs_sd_dir">Folder host</string>
+    <string name="vs_sd_img">Citra disk (.img)</string>
+    <string name="vs_sd_sub">Kartu memori dengan ukuran pilihan Anda, didukung oleh folder di ponsel (default AEmuPlus-SD di penyimpanan ponsel). Ruang kosong tidak pernah lebih dari yang sebenarnya dimiliki ponsel, dan terpakai = ukuran − kosong: saat ponsel terisi 254 dari 256 GB, kartu 16 GB menampilkan 14 dari 16 GB terpakai. Berlaku setelah VM dimulai ulang sepenuhnya.</string>
+    <string name="vs_sd_dir_label">Folder di ponsel</string>
+    <string name="vs_sd_size">Ukuran kartu</string>
+    <string name="vs_sd_custom">Khusus</string>
+    <string name="vs_sd_custom_hint">Ukuran khusus (GB)</string>
+    <string name="vs_sd_brand">Merek kartu</string>
+    <string name="vs_sd_brand_sub">Pembuat yang dilaporkan kartu (ID produsen, ID OEM, dan nama produk di /sys).</string>
+    <string name="vs_sd_kind">Jenis kartu</string>
+    <string name="vs_sd_kind_auto">Menurut ukuran</string>
+    <string name="vs_sd_kind_sub">SD, SDHC, atau SDXC. Menurut ukuran: SD hingga 2 GB, SDHC hingga 32 GB, SDXC di atasnya.</string>
+    <string name="vs_camera_custom">Spesifikasi kamera khusus</string>
+    <string name="vs_camera_custom_sub">Mati: semua yang ditawarkan kamera ponsel diteruskan. Hidup: atur setiap kamera di bawah. Nilai di bawah milik ponsel akan dilaporkan dan memberi hasil lebih rendah; nilai di atasnya dilaporkan sesuai pengaturan dan memberi hasil maksimal yang dapat dilakukan ponsel. Kosong = milik ponsel sendiri.</string>
+    <string name="vs_camera_none">Kamera host tidak ditemukan (atau izin kamera belum diberikan)</string>
+    <string name="vs_camera_rear">Belakang</string>
+    <string name="vs_camera_front">Depan</string>
+    <string name="vs_camera_summary">Foto hingga %1$s MP (%2$s), pratinjau %3$s, video %4$s, %5$d fps, zoom hingga %6$.1f×</string>
+    <string name="vs_camera_photo">Ukuran foto (hingga)</string>
+    <string name="vs_camera_preview">Ukuran pratinjau</string>
+    <string name="vs_camera_video">Ukuran video</string>
+    <string name="vs_camera_fps">Kecepatan bingkai (hingga)</string>
+    <string name="vs_camera_zoom">Zoom (hingga)</string>
+    <string name="vs_camera_host_auto">Host (otomatis)</string>
+    <string name="vs_camera_same_preview">Seperti pratinjau</string>
+    <string name="vs_camera_host_value">Host: %1$s</string>
+    <string name="vs_camera_modules">Modul kamera</string>
+    <string name="vs_camera_lens">Kamera %1$d · %2$s (lensa host %3$s)</string>
+    <string name="vs_camera_gives">(ponsel memberi %1$s)</string>
+    <string name="vs_camera_custom_value">Khusus</string>
+    <string name="vs_camera_host_details">Kamera ponsel</string>
+    <string name="vs_camera_d_res">Resolusi %1$s MP · resolusi maks. %2$s MP</string>
+    <string name="vs_camera_d_aperture">Apertur f/%1$s</string>
+    <string name="vs_camera_d_focal">Panjang fokus %1$s mm (setara 35 mm %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Sensor %1$s × %2$s mm, diagonal %3$s mm, piksel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Sudut pandang %1$s° (D), %2$s° (H) · faktor crop %3$s×</string>
+    <string name="vs_camera_d_focus">Mode fokus: %1$s</string>
+    <string name="vs_camera_d_zoom">Zoom hingga %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Filter warna %1$s · orientasi %2$d° · lampu kilat %3$s</string>
+    <string name="vs_camera_d_video">Video hingga %1$s</string>
+    <string name="vs_camera_d_level">Level Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Diteruskan ke tamu: %1$s</string>
+    <string name="vs_camera_d_formats_host">Hanya di ponsel (belum diteruskan): %1$s</string>
+    <string name="vs_camera_yes">ya</string>
+    <string name="vs_camera_no">tidak</string>
+    <string name="vs_camera_aperture">Apertur (bilangan f)</string>
+    <string name="vs_camera_focal">Panjang fokus (mm)</string>
+    <string name="vs_camera_sensor_w">Lebar sensor (mm)</string>
+    <string name="vs_camera_iso_min">ISO, terendah</string>
+    <string name="vs_camera_iso_max">ISO, tertinggi</string>
+    <string name="vs_camera_cfa">Filter warna</string>
+    <string name="vs_camera_orientation">Orientasi sensor</string>
+    <string name="vs_camera_flash">Lampu kilat</string>
+    <string name="vs_camera_level">Level perangkat keras Camera2 yang dilaporkan</string>
+    <string name="vs_camera_level_auto">Yang didukung kamera ini (limited)</string>
+    <string name="vs_camera_focus_modes">Mode fokus</string>
+    <string name="vs_fingerprint">Sensor sidik jari</string>
+    <string name="vs_fingerprint_sub">Meniru sensor sidik jari di tamu untuk aplikasi BiometricPrompt dan FingerprintManager.</string>
+    <string name="m_fingerprint">Sensor sidik jari</string>
+    <string name="m_fingerprint_hint">Simulasikan sentuhan pada sensor sidik jari untuk autentikasi biometrik di aplikasi tamu.</string>
+    <string name="m_fingerprint_id">ID jari</string>
+    <string name="m_fingerprint_match">Sentuh (cocok)</string>
+    <string name="m_fingerprint_reject">Sentuh (tolak)</string>
+    <string name="m_fingerprint_enroll">Daftarkan jari</string>
+    <string name="m_fingerprint_remove">Hapus sidik jari</string>
+    <string name="m_fingerprint_match_sent">Sentuhan cocok dikirim untuk jari %1$d</string>
+    <string name="m_fingerprint_reject_sent">Peristiwa sentuhan tidak dikenali dikirim</string>
+    <string name="m_fingerprint_enrolled">Jari %1$d didaftarkan</string>
+    <string name="m_fingerprint_removed">Jari %1$d dihapus</string>
+    <string name="vs_scale_1x">Penskalaan piksel 1×</string>
+    <string name="vs_scale_1x_sub">Tampilkan VM pada ukuran piksel yang dikonfigurasi (piksel fisik 1:1) tanpa meregangkan, hanya mengecil jika jendela lebih kecil. Diabaikan saat skin perangkat aktif.</string>
+    <string name="m_fold_screen">Lipat layar</string>
+    <string name="m_fold_title">Posisi layar lipat</string>
+    <string name="m_fold_unfolded">Terbuka (Flat)</string>
+    <string name="m_fold_half">Setengah terbuka (Flex)</string>
+    <string name="m_fold_closed">Terlipat (Closed)</string>
+    <string name="m_fold_simulated">Posisi layar lipat: %1$s</string>
+    <string name="sk_hide_led">Sembunyikan LED</string>
+    <string name="sk_show_led">Tampilkan LED</string>
+    <string name="vs_sec_all">Semua</string>
+    <string name="vs_expand">Perluas menu</string>
+    <string name="vs_contract">Ciutkan menu</string>
+    <string name="vs_resize">Seret untuk mengubah ukuran jendela</string>
+    <string name="vs_columns">Kolom</string>
+    <string name="vs_col_auto">Otomatis</string>
+    <string name="vs_col_n">%1$d kol.</string>
+    <string name="m_gps">Pengelola GPS</string>
+    <string name="vs_gps">GPS emulasi</string>
+    <string name="vs_gps_sub">Memberi tamu penerima GPS dan menambahkan pengelola GPS ke menu ⋮: ketik koordinat, pilih titik di peta, atau biarkan posisi bergerak, saat VM berjalan. Aplikasi mendapat lokasi GPS sungguhan dengan satelit dan NMEA, bukan lokasi palsu. Jika mereka melaporkan tidak ada GPS, aktifkan Lokasi di tamu. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Codec perangkat keras host</string>
+    <string name="vs_hwcodec_sub">Eksperimental. Dekoder dan enkoder video tamu (H.264, H.265, VP8, VP9, MPEG-4, H.263) berjalan pada codec perangkat keras ponsel ini, bukan codec perangkat lunak yang lambat. Berfungsi jika tamu memiliki layanan codec OMX (Android 8–14); tamu lain tetap memakai codec perangkat lunak. Jika video berhenti diputar, matikan opsi ini. Berlaku pada boot penuh berikutnya.</string>
+    <string name="gps_guest_linked">Penerima GPS tamu terhubung.</string>
+    <string name="gps_guest_waiting">Menunggu penerima GPS tamu (terhubung setelah tamu selesai booting).</string>
+    <string name="gps_now">Tamu berada di %1$s</string>
+    <string name="gps_lat">Lintang</string>
+    <string name="gps_lon">Bujur</string>
+    <string name="gps_alt">Ketinggian (m)</string>
+    <string name="gps_acc">Akurasi (m)</string>
+    <string name="gps_apply">Atur posisi</string>
+    <string name="gps_map">Pilih di peta</string>
+    <string name="gps_paste">Tempel</string>
+    <string name="gps_paste_bad">Papan klip tidak berisi koordinat. Gunakan “lintang, bujur”, derajat-menit-detik, atau tautan peta.</string>
+    <string name="gps_places">Tempat</string>
+    <string name="gps_signal">Sinyal GPS</string>
+    <string name="gps_signal_sub">Mati: tamu tidak mendapat lokasi, seperti di terowongan atau ruang bawah tanah.</string>
+    <string name="gps_move">Bergerak</string>
+    <string name="gps_heading">Arah (°, 0 = utara)</string>
+    <string name="gps_start">Mulai</string>
+    <string name="gps_stop">Berhenti</string>
+    <string name="gps_moving">Bergerak: arah %1$d°, %2$s km/jam</string>
+    <string name="gps_pace_walk">Jalan</string>
+    <string name="gps_pace_run">Lari</string>
+    <string name="gps_pace_bike">Sepeda</string>
+    <string name="gps_pace_city">Kota</string>
+    <string name="gps_pace_highway">Jalan tol</string>
+    <string name="gps_pace_train">Kereta</string>
+    <string name="gps_err_range">Lintang harus −90…90, bujur −180…180, akurasi 0…5000 m, ketinggian berupa angka atau kosong.</string>
+    <string name="gps_err_heading">Arah adalah angka dari 0 hingga 360.</string>
+    <string name="gps_log">Aktivitas</string>
+    <string name="gps_log_empty">Belum ada.</string>
+    <string name="gps_copy">Salin</string>
+    <string name="gps_clear">Bersihkan</string>
+    <string name="gps_log_typed">posisi diketik</string>
+    <string name="gps_log_map">dipilih di peta</string>
+    <string name="gps_map_title">Pilih lokasi</string>
+    <string name="gps_map_hint">Ketuk peta untuk menjatuhkan pin. Biru: lokasi tamu.</string>
+    <string name="gps_map_picked">Pin di %1$s</string>
+    <string name="gps_map_use">Gunakan lokasi ini</string>
+    <string name="gps_map_online">Peta jalan</string>
+    <string name="gps_map_attr_online">© kontributor OpenStreetMap. Ubin peta disimpan di ponsel; garis besar bekerja secara offline.</string>
+    <string name="gps_map_attr_offline">Garis besar offline: Natural Earth (domain publik). Aktifkan peta jalan untuk detail.</string>
+    <string name="m_nfc">Pengelola NFC</string>
+    <string name="vs_nfc">NFC emulasi</string>
+    <string name="vs_nfc_sub">Memberi tamu adaptor NFC dan menambahkan pengelola NFC ke menu ⋮: beri tag virtual atau pembaca bawaan ponsel. Android 4.4–13. Berlaku pada boot penuh berikutnya.</string>
+    <string name="nfc_mode_emulated">Emulasi</string>
+    <string name="nfc_mode_host">NFC ponsel</string>
+    <string name="nfc_mode_emulated_hint">Susun tag virtual, letakkan di depan tamu, dan lihat apa yang dilakukan tamu terhadapnya.</string>
+    <string name="nfc_mode_host_hint">Tempelkan tag asli ke bagian belakang ponsel; tamu membaca, menulis, dan berkomunikasi dengan tag itu.</string>
+    <string name="nfc_guest_linked">Layanan NFC tamu terhubung.</string>
+    <string name="nfc_guest_waiting">Menunggu layanan NFC tamu (aktif bersama sistem).</string>
+    <string name="nfc_guest_adapter">NFC aktif di tamu</string>
+    <string name="nfc_host_none">Ponsel ini tidak memiliki pembaca NFC.</string>
+    <string name="nfc_host_off">NFC dinonaktifkan di ponsel.</string>
+    <string name="nfc_host_on">NFC ponsel aktif: tag dibaca selama jendela ini terbuka.</string>
+    <string name="nfc_open_settings">Buka setelan NFC</string>
+    <string name="nfc_allow_writes">Izinkan tamu menulis ke tag ponsel</string>
+    <string name="nfc_allow_writes_sub">Mati secara default: aplikasi tamu dapat menimpa kartu asli. Menjadikan tag hanya-baca tidak pernah diizinkan.</string>
+    <string name="nfc_tag_type">Tag</string>
+    <string name="nfc_kind_ntag">NTAG215 (Tipe 2)</string>
+    <string name="nfc_kind_type4">Tipe 4</string>
+    <string name="nfc_kind_isodep">Kartu ISO-DEP</string>
+    <string name="nfc_kind_blank">Kosong</string>
+    <string name="nfc_c_text">Teks</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Tipe MIME</string>
+    <string name="nfc_c_payload">Muatan</string>
+    <string name="nfc_c_hex">NDEF mentah (hex)</string>
+    <string name="nfc_aar">Catatan aplikasi Android (paket)</string>
+    <string name="nfc_aar_hint">Opsional: Android membuka aplikasi ini saat tag dibaca</string>
+    <string name="nfc_script">Skrip APDU</string>
+    <string name="nfc_script_hint">awalan perintah = respons, hex, satu per baris; * menjawab semua yang lain</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Kosongkan untuk yang acak</string>
+    <string name="nfc_err_hex">Hex bukan pesan NDEF yang valid.</string>
+    <string name="nfc_err_uid">UID harus %1$d byte hex.</string>
+    <string name="nfc_tap">Ketuk</string>
+    <string name="nfc_hold">Tahan</string>
+    <string name="nfc_remove">Lepas tag</string>
+    <string name="nfc_beam_out">Beam: minta tamu mengirim</string>
+    <string name="nfc_beam_in">Beam: kirim ke tamu</string>
+    <string name="nfc_in_range">Dalam jangkauan: %1$s, UID %2$s</string>
+    <string name="nfc_log">Aktivitas</string>
+    <string name="nfc_log_empty">Belum ada. Output tamu (apa yang ditulis, dikirim, atau ditanyakan ke tag) muncul di sini.</string>
+    <string name="nfc_copy">Salin</string>
+    <string name="nfc_clear">Bersihkan</string>
+    <string name="submit_ip_locked_text">Situs web ini mengunci unduhannya ke satu alamat IP. Tautannya mungkin berfungsi bagi Anda, tetapi orang lain tidak bisa mengunduh file-nya, jadi kami tidak dapat memproses kiriman ini.\n\nUnggah ROM ke tempat dengan tautan langsung publik. Kami menyarankan archive.org.</string>
+    <string name="submit_ip_locked_title">Tautan ini tidak bisa digunakan</string>
+    <string name="vi_gamepad">Gamepad</string>
+    <string name="vi_gamepad_left_stick">Stik kiri</string>
+    <string name="vi_gamepad_right_stick">Stik kanan</string>
+    <string name="vi_gamepad_sub">Mendaftarkan pengontrol game eksternal (AEmulator Gamepad) di tamu, seolah-olah gamepad dicolokkan ke ponsel, dan menambahkan tombol di menu navigasi yang membuka pengontrol mengambang: D-pad, A, B, X, Y, L1, R1, pelatuk analog L2 dan R2, L3, R3, Select, Mode, Start, dan dua stik analog. Pengontrol fisik yang terhubung ke ponsel ini juga menggerakkannya. Ini perangkat tersendiri, sehingga sentuhan dan tombol tetap berfungsi dan dapat digabungkan dengan metode input lain. Memerlukan Android 3.1 atau lebih baru dan mulai ulang VM sepenuhnya.</string>
+    <string name="vi_gamepad_title">Gamepad</string>
+    <string name="vi_gamepad_toggle">Gamepad</string>
+    <string name="vkd_automatic">Reset ke otomatis</string>
+    <string name="vkd_cancel">Batal</string>
+    <string name="vkd_extensions">Ekstensi</string>
+    <string name="vkd_extensions_hint">Ekstensi yang tidak didukung GPU ponsel akan dihilangkan meskipun dicentang.</string>
+    <string name="vkd_hwui_gl">⚠ Dengan setelan ini, HWUI akan berjalan melalui GL.</string>
+    <string name="vkd_instance">Ekstensi instance</string>
+    <string name="vkd_required">Diperlukan hwui pada Vulkan</string>
+    <string name="vkd_save">Simpan</string>
+    <string name="vkd_save_failed">Setelan driver tidak dapat disimpan.</string>
+    <string name="vkd_sub">Versi dan ekstensi yang dilihat tamu. Disimpan untuk sistem ini, dipakai mulai start berikutnya.</string>
+    <string name="vkd_title">Editor driver Vulkan</string>
+    <string name="vkd_version">Versi yang dilaporkan: %1$s</string>
+    <string name="vkd_version_hint">Versi berwarna abu-abu tidak tersedia untuk versi Android ini (1.4 belum diimplementasikan oleh jembatan). Di ponsel tanpa driver Vulkan 1.3, 1.2 dan 1.3 ditampilkan sebagai 1.1. Menggeser penggeser akan mereset daftar di bawah.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Nonaktif</string>
+    <string name="vs_selinux_disabled_sub">Kernel tamu sama sekali tidak memiliki SELinux: tanpa kebijakan, tanpa label. Untuk firmware yang booting lebih baik tanpanya. Berlaku setelah VM dimulai ulang sepenuhnya.</string>
+    <string name="vs_selinux_enforcing">Enforcing</string>
+    <string name="vs_selinux_enforcing_sub">Kebijakan benar-benar diterapkan, seperti pada ponsel yang dijual di toko. Lebih ketat daripada kondisi saat emulasi diuji, sehingga beberapa aplikasi atau layanan mungkin ditolak. Berlaku setelah VM dimulai ulang sepenuhnya.</string>
+    <string name="vs_selinux_permissive">Permisif</string>
+    <string name="vs_selinux_permissive_sub">Kebijakan SELinux bawaan firmware dimuat dan diperiksa, tetapi tidak pernah ada yang ditolak; pelanggaran hanya dicatat. Berlaku setelah VM dimulai ulang sepenuhnya.</string>
+    <string name="storage_ignore_title">Yakin ingin mengabaikan?</string>
+    <string name="storage_ignore_text">Ini dapat menyebabkan masalah yang tidak terduga</string>
+    <string name="import_retry">Coba lagi</string>
+    <string name="import_retry_missing">Tidak dapat mencoba lagi: %1$s sudah tidak ada. Mulai lagi impor dari file atau katalog.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Mengirim koneksi TCP tamu melalui proxy: SOCKS5, HTTP (CONNECT), atau HTTPS (CONNECT melalui TLS; sertifikat proxy diperiksa). Nama di-resolve oleh proxy, bukan di ponsel ini. UDP, ICMP, dan IPv6 tidak dibawa oleh proxy (UDP dan IPv6 keluar langsung). Proxy HTTP dan HTTPS memakai login Basic. Berfungsi bersama debugger HTTP dan aplikasi VPN: selama terowongan VPN aktif, lalu lintas tamu masuk ke terowongan. Berlaku pada start penuh berikutnya.</string>
+    <string name="vs_socks_host">Alamat proxy</string>
+    <string name="vs_socks_need_host">Masukkan nama host atau alamat IP proxy.</string>
+    <string name="vs_socks_port">Port proxy</string>
+    <string name="vs_socks_need_port">Masukkan port dari 1 hingga 65535.</string>
+    <string name="vs_socks_user">Nama pengguna (opsional)</string>
+    <string name="vs_socks_pass">Sandi</string>
+    <string name="vs_a32jit">A32 JIT untuk program 32-bit (eksperimental)</string>
+    <string name="vs_a32jit_sub">Menjalankan kode ARM 32-bit dengan JIT baru, bukan penerjemah QEMU. Matikan jika aplikasi mogok atau bermasalah. Berlaku pada start berikutnya.</string>
+    <string name="vs_vr_headset">Headset VR</string>
+    <string name="vs_vr_headset_sub">Emulasikan headset VR yang terhubung ke VM. Mengonfigurasi status sakelar sysfs dok dan headset VR serta properti sistem.</string>
+    <string name="m_vr_headset">Pengelola headset VR</string>
+    <string name="vr_connected">Headset VR terhubung</string>
+    <string name="vr_connected_sub">Hubungkan atau putuskan headset VR emulasi</string>
+    <string name="vr_type_title">Model headset VR</string>
+    <string name="vr_status_connected">Terhubung sebagai %1$s</string>
+    <string name="vr_status_disconnected">Headset VR terputus</string>
+    <string name="vs_samsung_dex">Emulasikan Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Menambahkan opsi Samsung DeX ke menu ⋮ VM untuk mengalihkan koneksi DeX dan memilih antara DeX Station, DeX Pad, DeX nirkabel, atau monitor.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX terhubung</string>
+    <string name="dex_connected_sub">Hubungkan atau putuskan Samsung DeX emulasi</string>
+    <string name="dex_type_title">Jenis koneksi</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">DeX nirkabel</string>
+    <string name="dex_type_monitor">Koneksi monitor</string>
+    <string name="dex_status_connected">Terhubung melalui %1$s</string>
+    <string name="dex_status_disconnected">DeX terputus</string>
+    <string name="vs_desktop_mode">Emulasikan mode desktop Android</string>
+    <string name="vs_desktop_mode_sub">Menambahkan tombol mode desktop ke menu ⋮ VM untuk menyalakan atau mematikan mode desktop Android. Tersedia di Android 16 QPR3 (SDK 36.1) atau yang lebih baru.</string>
+    <string name="m_desktop_mode_on">Aktifkan mode desktop</string>
+    <string name="m_desktop_mode_off">Nonaktifkan mode desktop</string>
+    <string name="m_desktop_mode_enabled_toast">Mode desktop Android diaktifkan</string>
+    <string name="m_desktop_mode_disabled_toast">Mode desktop Android dinonaktifkan</string>
+    <string name="nfc_send_to_vm">Kirim ke VM yang berjalan</string>
+    <string name="target_vm">VM tujuan</string>
+    <string name="this_vm_current">VM ini (saat ini)</string>
+    <string name="vm_slot_target_label">Slot %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS dikirim ke VM tujuan</string>
+    <string name="m_call_sent_to_vm">Panggilan dikirim ke VM tujuan</string>
+    <string name="vs_sim_autoroute_intervm">Rutekan otomatis panggilan &amp; SMS antar-VM</string>
+    <string name="vs_sim_autoroute_intervm_sub">Saat menelepon atau mengirim SMS ke nomor yang diatur di VM lain yang berjalan, rutekan tindakan otomatis ke VM tersebut</string>
+    <string name="import_view_log">Lihat log</string>
+    <string name="import_log_title">Log impor</string>
+    <string name="import_log_copy">Salin</string>
+    <string name="import_log_share">Bagikan</string>
+    <string name="import_log_close">Tutup</string>
+    <string name="import_log_copied">Log disalin</string>
+    <string name="cap_section">Screenshot dan rekaman</string>
+    <string name="cap_section_sub">Tempat menyimpan file dari layar mesin. Dipilih terpisah untuk screenshot dan rekaman.</string>
+    <string name="cap_screenshots_title">Folder screenshot</string>
+    <string name="cap_videos_title">Folder rekaman layar</string>
+    <string name="cap_machine">mesin</string>
+    <string name="cap_mode_phone">Ponsel (default)</string>
+    <string name="cap_mode_guest">Folder milik mesin</string>
+    <string name="cap_mode_custom">Folder khusus</string>
+    <string name="cap_custom_label">Jalur folder</string>
+    <string name="cap_custom_empty">Folder khusus (belum diatur)</string>
+    <string name="cap_custom_hint">Jalur di penyimpanan ponsel, mis. /sdcard/DCIM/Emulator. Atau ketuk Jelajahi lalu tekan lama folder untuk memilihnya.</string>
+    <string name="cap_browse">Jelajahi…</string>
+    <string name="cap_fallback_note">Jika folder yang dipilih tidak dapat ditulisi, folder default ponsel digunakan.</string>
 </resources>

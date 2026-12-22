@@ -232,4 +232,27 @@ class RecoveryImageTest {
         assertEquals(1, RecoveryImage.chooseFormat(7, 1) { false })   // read from the binary: believed
         assertNull(RecoveryImage.chooseFormat(0, null) { false })      // api unknown: no guess
     }
+
+    // ---- the translator's switches for a 32-bit recovery ----
+
+    @Test fun recoveryGetsItsPanelAndTwoPages() {
+        val env = RecoveryImage.translatorEnv(GuestArch.ARM, 720, 1280)
+        assertEquals("720", env["GUEST_FB_W"])
+        assertEquals("1280", env["GUEST_FB_H"])
+        assertEquals("2", env[TranslatorModes.FB_PAGES])
+        assertEquals(null, env["GUEST_INPUT"])
+    }
+
+    @Test fun aLollipopMinuiIsGivenA32BitFramebuffer() {
+        val minui = "xx fb0 reports (possibly inaccurate): yy".toByteArray()
+        assertTrue(RecoveryImage.drawsOnly32Bit(28, minui))
+        assertFalse(RecoveryImage.drawsOnly32Bit(19, minui))
+        assertFalse(RecoveryImage.drawsOnly32Bit(28, "another recovery".toByteArray()))
+        val wide = RecoveryImage.translatorEnv(GuestArch.ARM, 1080, 2160, fb32 = true)
+        assertTrue(wide[TranslatorModes.FB_32BPP] == "1")
+        assertFalse(wide.containsKey(TranslatorModes.FB_PAGES))
+        val usual = RecoveryImage.translatorEnv(GuestArch.ARM, 1080, 2160)
+        assertTrue(usual[TranslatorModes.FB_PAGES] == "2")
+        assertFalse(usual.containsKey(TranslatorModes.FB_32BPP))
+    }
 }

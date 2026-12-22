@@ -43,14 +43,14 @@ object LegacyFirmware {
     /** The directory the pre-1.0 media scanner opens when ACTION_BOOT_COMPLETED reaches it (see GuestVm.watchLegacyBoot). */
     const val BOOT_SCAN_DIR = "system/media"
 
-    const val PRE_RELEASE_TRANSLATOR = "libqemu_arm_pre1.0.so"
+    const val PRE_RELEASE_TRANSLATOR = ARM_TRANSLATOR
 
     /**
      * libqemu_kk.so with only the framebuffer answer changed (yres_virtual = 2 * yres, tools/patch_qemu_fb_yres.py): the translator for
      * Android 1.0 / 1.1 images (API 1 and 2) that are not pre-1.0 builds. Without it libagl finds no second page, stops page flipping and
      * the screen stays black. The pre-1.0 translator carries the same change on top of its own.
      */
-    const val API1_TRANSLATOR = "libqemu_arm_1.0.so"
+    const val API1_TRANSLATOR = ARM_TRANSLATOR
 
     /** True for an image the importer recorded as a pre-1.0 build (release "0.9", see [PRE_RELEASE_RELEASE]). */
     fun isPreRelease(release: String): Boolean = release.startsWith("0.")
@@ -308,6 +308,48 @@ object LegacyFirmware {
             Files.createSymbolicLink(at.toPath(), Paths.get("graphics/fb0"))
             true
         }.getOrDefault(false)
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-17). The framebuffer number libui's EGLDisplaySurface::mapFrameBuffer() asks for. AOSP's 1.x
+     * loops over "/dev/graphics/fb%u" and "/dev/fb%u" with 0; the Samsung GT-I5700 (Spica, 1.5) passes 1, found in its libui as
+     * `movs r1,#0x40 ; movs r3,#N ; adds r0,r4,#0 ; bl snprintf` (snprintf(name, 64, format, N)). With no fb1 the open fails
+     * ("mapFrameBuffer()::open(/dev/fb1) fail"), the constructor leaves the window without its magic and incRef, and libEGL (with
+     * the open GL bridge or without) calls that null incRef: SurfaceFlinger, hence system_server, dies with PC = 0 and zygote's
+     * exit says code 137. 0 when libui is not of that shape (the ARM-mode or AOSP builds ask for 0: nothing to do).
+     */
+    fun displayFbIndex(root: File): Int {
+        val f = File(root, "system/lib/libui.so")
+        if (!f.isFile || f.length() > 4_000_000) return 0
+        val d = runCatching { f.readBytes() }.getOrNull() ?: return 0
+        if (!String(d, Charsets.ISO_8859_1).contains("/dev/graphics/fb%u")) return 0
+        var i = 0
+        while (i + 8 <= d.size) {
+            if (d[i] == 0x40.toByte() && d[i + 1] == 0x21.toByte() && d[i + 3] == 0x23.toByte() &&
+                d[i + 4] == 0x20.toByte() && d[i + 5] == 0x1C.toByte() && (d[i + 7].toInt() and 0xF8) == 0xF0) {
+                val n = d[i + 2].toInt() and 0xFF
+                return if (n in 1..9) n else 0
+            }
+            i++
+        }
+        return 0
+    }
+
+    /**
+     * dev/graphics/fb<N> as a link to fb0 for a libui that asks for N (see [displayFbIndex]); the translator knows the framebuffer by
+     * where the descriptor leads (a path ending in dev/graphics/fb0), so the link is the same device. Anything already at that name is
+     * left as it is. The number, or 0 when nothing was made.
+     */
+    fun ensureDisplayFbAlias(root: File): Int {
+        val n = displayFbIndex(root)
+        if (n <= 0) return 0
+        val at = File(root, "dev/graphics/fb$n")
+        if (exists(at)) return 0
+        return runCatching {
+            at.parentFile?.mkdirs()
+            Files.createSymbolicLink(at.toPath(), Paths.get("fb0"))
+            n
+        }.getOrDefault(0)
     }
 
     // ------------------------------------------------------------------------------------------------------ JamVM

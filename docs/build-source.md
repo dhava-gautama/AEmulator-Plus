@@ -57,6 +57,7 @@ export NDK="$ANDROID_HOME/ndk/22.1.7171670"
 (cd native/guestshim && sh build.sh)
 (cd native/audiohal && sh build.sh)
 (cd native/camerahal && sh build.sh)
+# host camera for the native engine / Android 2.3 (zig, no NDK): (cd native/camerahal && sh build-zig.sh); (cd native/camerahal-n64 && sh build3-host-zig.sh); (cd native/camerahal-legacy && python3 fetch-headers.py && sh build.sh)
 (cd native/sensorhal && sh build.sh)
 sh native/hwc1fb/build-zig.sh   # needs only `python3 -m pip install ziglang`
 sh native/setupctl/build.sh
@@ -87,6 +88,9 @@ sh native/setupctl/build.sh
   and copies it to `n64-35/arm64` and `n64-36/arm64` (same binary).
   Host test (fake binder driver, ASan/UBSan):
   `cc -DAEMU_HOST_TEST -fsanitize=address,undefined -o t native/guest64/37/tests/hwsm_host_test.c && ASAN_OPTIONS=detect_leaks=0 ./t`.
+- `native/radiohal-aidl`: the AIDL radio HAL for Android 14+ guests (`android.hardware.radio-service.aemu`, installed by
+  `TreeFixer.installAidlRadioHal`). Built with zig, no NDK: `sh native/radiohal-aidl/build-service-zig.sh`; host test: `sh native/radiohal-aidl/tests/run.sh`.
+  See its README. The HIDL service in `native/radiohal` stays for API 26-33.
 - Additional upstream source-backed scripts: `native/hostjni`, `native/apwrap`,
   `native/glsplit`, `native/gueststubs`. Read their scripts and requirements;
   do not mistake these for a complete engine build.

@@ -143,7 +143,7 @@
     <string name="vs_strace">Urmărește apelurile de sistem ale serviciilor</string>
     <string name="vs_strace_sub">Numele serviciilor separate prin virgulă, de ex. mediaserver,zygote. Încetinește aceste servicii și scrie urmărirea în jurnalele lor. Se aplică la următoarea pornire.</string>
     <string name="vs_wifi">Rețea Wi-Fi</string>
-    <string name="vs_wifi_sub">Arată internetul gazdei către VM ca pe o rețea Wi-Fi conectată, în loc de Ethernet. Android 2.3, 4.0–17 (8–17: experimental). Se aplică la următoarea pornire.</string>
+    <string name="vs_wifi_sub">Arată internetul gazdei către VM ca pe o rețea Wi-Fi conectată, în loc de Ethernet. Android 1.0–17 (8–17: experimental). Se aplică la următoarea pornire.</string>
     <string name="vs_wifi_ssid">Numele rețelei (SSID)</string>
     <string name="vs_wifi_ssid_sub">Până la 32 de octeți</string>
     <string name="vs_wifi_ssid_error">Numele rețelei nu poate fi gol</string>
@@ -472,14 +472,10 @@
     <string name="m_vnc_started">VNC: %1$s, parola %2$s</string>
     <string name="m_record">Înregistrează ecranul</string>
     <string name="m_record_stop">Oprește înregistrarea</string>
-    <string name="vs_native32">Execuție hardware pe 32 de biți</string>
-    <string name="vs_native32_sub">Execuție directă pe procesor (AArch32 EL0), fără traducători; creștere uriașă a performanței.</string>
-    <string name="vs_native32_unsupported">Procesorul dispozitivului tău nu acceptă 32 de biți hardware (AArch32 EL0); se folosește traducerea QEMU.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Adaugă mașină virtuală</string>
     <string name="vmos_tab_roms">ROM-uri instalate</string>
     <string name="vmos_preset_title">Profil de performanță</string>
-    <string name="vmos_preset_perf">Performanță</string>
     <string name="vmos_preset_balanced">Echilibrat</string>
     <string name="vmos_preset_lite">Ușor / puțin RAM</string>
     <string name="lib_title">Bibliotecă de firmware</string>
@@ -565,7 +561,7 @@
     <string name="vs_soc">Chip (SoC) declarat invitatului</string>
     <string name="vs_soc_sub">Este scris în /proc/cpuinfo și /sys/devices/soc0 și în proprietățile ro.board.platform (toate versiunile Android) și ro.soc.model / ro.soc.manufacturer (Android 12+). Numărul de nuclee și frecvențele CPU îl urmează. Se aplică după o repornire completă a mașinii virtuale.</string>
     <string name="vs_soc_default">Implicit (%1$s)</string>
-    <string name="vs_soc_host">Acest dispozitiv (acest telefon)</string>
+    <string name="vs_soc_host">Implicit</string>
     <string name="vs_soc_custom">Personalizat</string>
     <string name="vs_soc_preset">Set gata făcut</string>
     <string name="vs_soc_preset_title">Alege un chip</string>
@@ -589,4 +585,538 @@
     <string name="vs_gl_trace_sub">Păstrează în memorie ultimele 16 000 de apeluri ale punții GPU, cu eroarea GL și starea fiecărui desen, și le adaugă la exportul jurnalelor ca gl-trace.txt. Încetinește ușor desenarea, deci de obicei lasă-l oprit. Deschide ecranul care se desenează greșit, apoi exportă jurnalele. Se aplică la următoarea pornire.</string>
     <string name="vs_folder_share">Partajarea folderului</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Proprietăți suplimentare de pornire</string>
+    <string name="vs_boot_props_sub">Un key=value pe linie, transmis sistemului la pornire ca bootloaderul unui telefon (MIUI alege cu ele nume, regiune, fundaluri și aplicații preinstalate). Copiază-le de pe telefonul real cu getprop, de ex. ro.boot.hwc, ro.boot.hwversion și ro.boot.product.hardware.sku. Se aplică la următoarea pornire.</string>
+    <string name="vs_wifi_network_n">Rețea %1$d</string>
+    <string name="vs_wifi_extra_dup">Acest nume este deja folosit de altă rețea</string>
+    <string name="vs_wifi_extra_remove">Elimină</string>
+    <string name="vs_wifi_count">Număr de rețele</string>
+    <string name="vs_wifi_count_sub">+ adaugă o rețea la final, − o elimină pe ultima</string>
+    <string name="vs_wifi_security">Securitate</string>
+    <string name="vs_wifi_sec_none">Niciuna (deschisă)</string>
+    <string name="vs_wifi_secure_sub">8–63 caractere</string>
+    <string name="vs_wifi_password_need">Folosește 8–63 caractere</string>
+    <string name="vs_wifi_auto">Conectare automată</string>
+    <string name="vs_wifi_auto_sub">Se conectează la prima rețea la pornire. Oprit: VM-ul pornește fără Wi-Fi (fără internet) până când te conectezi la una din setările sale. Modificările rețelelor se aplică în timp ce VM-ul rulează.</string>
+    <string name="vs_wifi_speed">Limită de viteză</string>
+    <string name="vs_wifi_speed_hint">de ex. 50</string>
+    <string name="vs_wifi_speed_none">Fără limită</string>
+    <string name="vs_wifi_speed_set">Viteza legăturii %1$s</string>
+    <string name="vs_wifi_speed_error">Introdu un număr (până la 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Este o actualizare A/B (payload.bin). Pentru a reface imaginea veche %1$s, aplicația are nevoie de firmware-ul complet din care a fost importat acest VM (OTA zip sau payload.bin). Este doar citit și necesită spațiu liber în timpul actualizării.</string>
+    <string name="vs_ota_pick_base">Alege firmware-ul de bază…</string>
+    <string name="vs_ota_base_chosen">Firmware de bază ales (atinge pentru schimbare)</string>
+    <string name="vs_wifi_band">Bandă de frecvență</string>
+    <string name="vs_wifi_standard">Standard Wi-Fi</string>
+    <string name="ota_auto_title">Actualizare de sistem</string>
+    <string name="ota_auto_preparing">Se verifică pachetul de actualizare…</string>
+    <string name="ota_auto_working">Se instalează actualizarea… %1$s</string>
+    <string name="ota_auto_failed_title">Actualizarea nu a putut fi instalată</string>
+    <string name="ota_auto_failed">%1$s\n\nSistemul a rămas cum era.</string>
+    <string name="ota_auto_boot">Pornește sistemul</string>
+    <string name="ota_auto_recovery">Deschide recovery</string>
+    <string name="th_brand_other">Alte mărci</string>
+    <string name="sk_dpi">Densitate (dpi)</string>
+    <string name="sk_dpi_sub">Gol = automat: telefonul real după care este numit skin-ul, altfel o estimare din dimensiune.</string>
+    <string name="sk_dpi_auto">Gol = automat (%1$d dpi pentru această dimensiune).</string>
+    <string name="sk_cutout">Decupaj cameră</string>
+    <string name="sk_cutout_none">Niciuna</string>
+    <string name="sk_cutout_notch">Crestătură (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Gaură centrală (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Gaură stânga (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Crestătură picătură</string>
+    <string name="sk_overlay_pick">Imagine suprapusă…</string>
+    <string name="sk_overlay_remove">Elimină suprapunerea</string>
+    <string name="sk_overlay_note">Un PNG cu zone transparente, întins peste ecranul sistemului acestui skin și desenat după decupaj. Doar un desen: sistemul vede în continuare tot ecranul.</string>
+    <string name="nav_dock">Ancorează bara de butoane flotantă</string>
+    <string name="vs_sec_emulation">Emulare</string>
+    <string name="vs_sec_memory">Memorie</string>
+    <string name="vs_sec_os_behavior">Comportamentul OS</string>
+    <string name="vs_sec_hardware">Hardware</string>
+    <string name="vs_sec_os_image">Imagine OS</string>
+    <string name="vs_sec_input">Intrare</string>
+    <string name="vs_sec_debug">Depanare</string>
+    <string name="vs_vpn">Aplicații VPN</string>
+    <string name="vs_vpn_sub">Permite unei aplicații VPN din sistem să-și creeze propriul tunel. Cât timp tunelul e activ, TCP, UDP și DNS (IPv4 și IPv6) trec prin el. Oprit cât timp depanatorul HTTP e pornit. Se aplică la următoarea pornire completă.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Automat</string>
+
+    <string name="setting_btn_export">Exportă…</string>
+
+    <string name="setting_btn_import">Importă…</string>
+
+    <string name="setting_btn_browse">Răsfoiește…</string>
+
+    <string name="setting_btn_reset">Resetează…</string>
+
+    <string name="vm_export_sub">Salvează această VM ca fișier ‎.aessvm‎ pe care îl poți păstra ca backup sau muta pe alt dispozitiv. Tu decizi dacă incluzi sistemul, setările VM-ului și datele utilizatorului.</string>
+
+    <string name="vm_import_settings_sub">Încarcă setările VM-ului dintr-un fișier ‎.aessvm‎ în acest VM. Firmware-ul și datele acestui VM nu se schimbă.</string>
+
+    <string name="vmf_browse_sub">Răsfoiește fișierele din acest VM. Copiază-le pe dispozitivul tău, adaugă fișiere de pe dispozitiv și creează, redenumește sau șterge fișiere și foldere.</string>
+
+    <string name="vm_reset_sub">Șterge definitiv aplicațiile guest, conturile, setările și datele interne (‎/data‎ și ‎/cache‎). Firmware-ul, setările VM-ului și folderul partajat al cardului SD rămân. Oprește mai întâi VM-ul.</string>
+
+    <string name="vmf_import_host">Importă fișiere de pe dispozitiv</string>
+
+    <string name="vmf_importing">Se importă fișiere…</string>
+
+    <string name="vmf_import_destination">Fișierele sunt copiate în VM la ‎/data/local/tmp‎. Oprește mai întâi toate VM-urile care rulează.</string>
+
+    <string name="vmf_import_done">%1$d fișiere importate.</string>
+
+    <string name="vs_skin">Aspect de ecran</string>
+
+    <string name="vs_skin_default">Aspect implicit: %1$s</string>
+
+    <string name="vs_skin_size">Ecran guest implicit: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Rezoluția aspectului (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Rezoluția aspectului (acest aspect nu indică una)</string>
+
+    <string name="th_vm_title">Aspect pentru acest VM</string>
+
+    <string name="th_vm_sub">Alege un aspect de dispozitiv doar pentru acest VM sau păstrează-l pe cel implicit. Aspectul setează ecranul guest la rezoluția telefonului sau tabletei pe care o arată.</string>
+
+    <string name="th_vm_default">Aspect implicit</string>
+
+    <string name="th_vm_default_sub">Acum: %1$s (ales în setările aplicației)</string>
+
+    <string name="th_default_hint">Acesta este aspectul implicit al fiecărui VM; un VM poate purta propriul aspect în setările sale. Fiecare aspect indică dimensiunea ecranului guest al dispozitivului real pe care îl arată.</string>
+
+    <string name="vi_mouse">Mouse</string>
+
+    <string name="vi_mouse_sub">Un touchpad emulat înlocuiește ecranul tactil: ecranul devine mouse pad. Se aplică la următoarea pornire completă.</string>
+
+    <string name="vi_keyboard_sub">O tastatură hardware emulată și un buton de tastatură (sau tastele desenate de un aspect). Atingerea și mouse-ul rămân ca atare. Se aplică la următoarea pornire completă.</string>
+
+    <string name="sk_key_mode">Comută modul de afișare</string>
+
+    <string name="sk_key_mode_short">Mod</string>
+
+    <string name="sk_key_spen">Comutator S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">Buton lateral S-Pen</string>
+
+    <string name="sk_key_spen_button_short">Buton pix</string>
+
+    <string name="sk_keys_keyboard">Taste de tastatură</string>
+
+    <string name="sk_keys_keypad">Taste ale tastaturii numerice</string>
+
+    <string name="sk_keys_gamepad">Taste de gamepad (Xperia Play)</string>
+
+    <string name="sk_keys_back">Înapoi</string>
+
+    <string name="sk_mode_n">Mod %1$d</string>
+
+    <string name="sk_mode_add">Adaugă un al doilea mod de afișare</string>
+
+    <string name="sk_mode_remove">Elimină al doilea mod de afișare</string>
+
+    <string name="sk_pad_sub">Alege o tastă, apoi trage caseta galbenă peste ea în imagine. Funcționează cât timp metoda aceea de introducere e activă în setările mașinii; fereastra sa flotantă nu se deschide.</string>
+
+    <string name="sk_help">Ajutor</string>
+
+    <string name="sk_help_next">Următorul</string>
+
+    <string name="sk_help_done">Gata</string>
+
+    <string name="sk_help_skip">Omite</string>
+
+    <string name="sk_help_page">%1$d din %2$d</string>
+
+    <string name="sk_help_1_t">1. Adaugă poza telefonului</string>
+
+    <string name="sk_help_2_t">2. Ajustează ecranul</string>
+
+    <string name="sk_help_3_t">3. Rezoluție și densitate</string>
+
+    <string name="sk_help_4_t">4. Taste pe imagine</string>
+
+    <string name="sk_help_5_t">5. LED, decupaj și stil</string>
+
+    <string name="sk_help_6_t">6. Al doilea mod de afișare (opțional)</string>
+
+    <string name="sk_help_1">Atinge „Adaugă PNG nou” (dreapta jos) și alege o poză de telefon. Un PNG cu ecran transparent funcționează cel mai bine. Aplicația încearcă să găsească singură ecranul.</string>
+
+    <string name="sk_help_2">Zona albastră este locul unde se afișează ecranul guest. Trage-o pentru a-l muta, trage un punct alb de colț pentru a-l redimensiona. "Găsește ecranul automat" din meniul ⋮ încearcă din nou.</string>
+
+    <string name="sk_help_3">Atinge „Alege rezoluția” (stânga jos) și setează dimensiunea ecranului și dpi-ul pe care le avea telefonul din imagine. Zona albastră păstrează această formă la redimensionare. Lasă dpi gol pentru o valoare automată.</string>
+
+    <string name="fb_title_save">Salvează într-un folder</string>
+
+    <string name="fb_file_name">Nume fișier</string>
+
+    <string name="fb_replace_title">Înlocui fișierul?</string>
+
+    <string name="fb_replace_text">%1$s există deja în acest folder. Înlocui?</string>
+
+    <string name="fb_replace">Înlocuiește</string>
+
+    <string name="fb_not_writable">Nu se poate scrie în acest folder. Alege altul.</string>
+
+    <string name="fb_search_truncated">Se afișează primele %1$d potriviri. Scrie mai mult din nume pentru a restrânge căutarea.</string>
+
+    <string name="m_install_app">Instalează o aplicație de pe telefon…</string>
+
+    <string name="m_install_app_sub">Copiază APK-ul unei aplicații deja instalate pe acest telefon în sistem și instalează-o.</string>
+
+    <string name="m_install_app_title">Alege o aplicație de pe acest telefon</string>
+
+    <string name="m_install_app_search">Caută aplicații</string>
+
+    <string name="m_install_app_empty">Nicio aplicație găsită</string>
+
+    <string name="m_install_app_done">%1$s instalat</string>
+
+    <string name="m_install_app_start">Se instalează %1$s…</string>
+
+    <string name="m_install_app_no_apk">APK-ul acestei aplicații nu poate fi citit</string>
+
+    <string name="m_install_obb">Se copiază datele jocului…</string>
+
+    <string name="m_install_bundle_empty">Niciun APK instalabil în acest fișier</string>
+
+    <string name="m_install_bundle_needs_api21">Acest fișier este împărțit în mai multe APK-uri și necesită Android 5.0 sau mai nou</string>
+
+    <string name="m_install_abi_hint">Bibliotecile native ale aplicației (%1$s) nu corespund acestui sistem, deci s-ar putea să nu ruleze.</string>
+
+    <string name="catalog_search">Caută ROM-uri</string>
+
+    <string name="catalog_search_hint">Nume, versiune, autor, descriere</string>
+
+    <string name="catalog_search_close">Închide căutarea</string>
+
+    <string name="catalog_search_clear">Șterge căutarea</string>
+
+    <string name="catalog_search_empty">Niciun ROM nu corespunde căutării.</string>
+
+    <string name="vmf_add_from_device">Adaugă fișier de pe dispozitiv</string>
+
+    <string name="vmf_replace_from_device">Înlocuiește de pe dispozitiv</string>
+
+    <string name="vmf_replace_confirm_title">Înlocui fișierul?</string>
+
+    <string name="vmf_replace_confirm">Înlocui «%1$s» din VM cu «%2$s» de pe dispozitiv? Conținutul vechi se pierde.</string>
+
+    <string name="vmf_result_added">Adăugate: %1$d. Un nume ocupat a primit un număr.</string>
+
+    <string name="vmf_result_replaced">«%1$s» a fost înlocuit.</string>
+
+    <string name="vmf_working_add">Se adaugă…</string>
+
+    <string name="vmf_working_replace">Se înlocuiește…</string>
+
+    <string name="sk_help_6">„Adaugă un al doilea mod de afișare” din meniul ⋮ dă aspectului altă înfățișare, de exemplu o tastatură scoasă sau un pliabil deschis. Comută între Modul 1 și Modul 2 cu cipurile pentru a edita fiecare, și adaugă fiecăruia o tastă „Comută modul de afișare” ca VM-ul să poată comuta. Atinge Salvează la final. Acest ajutor este mereu în spatele lui ? de sus.</string>
+
+    <string name="vmf_replace_not_file">Se poate înlocui doar un fișier normal.</string>
+
+    <string name="vi_xperia_play_sub">Înregistrează întrerupătorul glisorului Xperia Play în guest și adaugă un buton în bara de navigare care scoate și bagă tastatura numerică. Cât timp e scos, un gamepad flotant își trimite tastele către guest și firmware-ul vede glisorul deschis (blocarea este ocolită). Touchpad-urile analogice nu sunt emulate. Doar pentru R800; necesită repornirea completă a VM-ului.</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="other">%d rezultate</item>
+    </plurals>
+
+    <string name="sk_help_4">Din meniul ⋮ alege "Adaugă o tastă hardware": Back, Home, tastatură, tastatură numerică, gamepad sau comutator S-Pen. Sub ecran apare o casetă galbenă: trage-o peste butonul din imagine și ajustează dimensiunea. Atingerea acelui punct în VM apasă tasta, iar fereastra sa flotantă nu apare. Atinge o casetă pentru a o selecta, apoi "Elimină tasta selectată".</string>
+
+    <string name="sk_help_5">Trage punctul LED roșu acolo unde este lumina de notificări a telefonului. Pictograma glisoarelor (dreapta jos) deschide culori, colțuri de ecran, decupajul camerei și o imagine suprapusă.</string>
+
+    <string name="vi_xperia_play">Glisor și gamepad Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">Scoate gamepad-ul Xperia Play</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Randare Vulkan</string>
+    <string name="vs_vulkan_sub">Oferă oaspeților Android 7.0+ pe 64 de biți un driver Vulkan 1.0 care rulează pe GPU-ul telefonului. Experimental. Se aplică la următoarea pornire.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Până la 32 de unități UTF-16 sau 96 de octeți UTF-8 pentru unele nume Unicode</string>
+    <string name="m_sms_sender_hint">Introdu un număr de telefon sau un nume de expeditor. Numele care depășesc limitele modemului ajung direct în Mesaje primite ale oaspetelui.</string>
+    <string name="m_sms_inbox_saved">SMS adăugat în mesajele primite ale oaspetelui</string>
+    <string name="vs_sd">Card SD</string>
+    <string name="vs_sd_off">Oprit (doar dosarul partajat)</string>
+    <string name="vs_sd_dir">Dosar gazdă</string>
+    <string name="vs_sd_img">Imagine de disc (.img)</string>
+    <string name="vs_sd_sub">Un card de memorie de dimensiunea aleasă de dvs., susținut de un dosar de pe telefon (implicit AEmuPlus-SD în stocarea telefonului). Spațiul liber nu depășește niciodată ce are cu adevărat telefonul, iar ocupat = dimensiune − liber: cu telefonul plin 254 din 256 GB, un card de 16 GB arată 14 din 16 GB ocupați. Se aplică după o repornire completă a VM-ului.</string>
+    <string name="vs_sd_dir_label">Dosar pe telefon</string>
+    <string name="vs_sd_size">Dimensiunea cardului</string>
+    <string name="vs_sd_custom">Personalizat</string>
+    <string name="vs_sd_custom_hint">Dimensiune personalizată (GB)</string>
+    <string name="vs_sd_brand">Marca cardului</string>
+    <string name="vs_sd_brand_sub">Producătorul raportat de card (ID producător, ID OEM și numele produsului în /sys).</string>
+    <string name="vs_sd_kind">Tipul cardului</string>
+    <string name="vs_sd_kind_auto">După dimensiune</string>
+    <string name="vs_sd_kind_sub">SD, SDHC sau SDXC. După dimensiune: SD până la 2 GB, SDHC până la 32 GB, SDXC peste.</string>
+    <string name="vs_camera_custom">Specificații personalizate ale camerei</string>
+    <string name="vs_camera_custom_sub">Oprit: tot ce oferă camerele telefonului este transmis. Pornit: setați fiecare cameră mai jos. O valoare sub cea a telefonului este raportată și oferă mai puțin; o valoare peste este raportată așa cum a fost setată și oferă maximul de care telefonul este capabil. Gol = cea proprie a telefonului.</string>
+    <string name="vs_camera_none">Nu s-a găsit nicio cameră gazdă (sau permisiunea pentru cameră nu a fost încă acordată)</string>
+    <string name="vs_camera_rear">Spate</string>
+    <string name="vs_camera_front">Față</string>
+    <string name="vs_camera_summary">Fotografii până la %1$s MP (%2$s), previzualizare %3$s, video %4$s, %5$d cadre/s, zoom până la %6$.1f×</string>
+    <string name="vs_camera_photo">Dimensiune fotografie (până la)</string>
+    <string name="vs_camera_preview">Dimensiune previzualizare</string>
+    <string name="vs_camera_video">Dimensiune video</string>
+    <string name="vs_camera_fps">Rată de cadre (până la)</string>
+    <string name="vs_camera_zoom">Zoom (până la)</string>
+    <string name="vs_camera_host_auto">Gazdă (automat)</string>
+    <string name="vs_camera_same_preview">Ca previzualizarea</string>
+    <string name="vs_camera_host_value">Gazdă: %1$s</string>
+    <string name="vs_camera_modules">Module cameră</string>
+    <string name="vs_camera_lens">Camera %1$d · %2$s (obiectiv gazdă %3$s)</string>
+    <string name="vs_camera_gives">(telefonul oferă %1$s)</string>
+    <string name="vs_camera_custom_value">Personalizat</string>
+    <string name="vs_camera_host_details">Camera telefonului</string>
+    <string name="vs_camera_d_res">Rezoluție %1$s MP · rezoluție max. %2$s MP</string>
+    <string name="vs_camera_d_aperture">Diafragmă f/%1$s</string>
+    <string name="vs_camera_d_focal">Distanță focală %1$s mm (echivalent 35 mm %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Senzor %1$s × %2$s mm, diagonală %3$s mm, pixel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Unghi de vizualizare %1$s° (D), %2$s° (H) · factor de decupare %3$s×</string>
+    <string name="vs_camera_d_focus">Moduri de focalizare: %1$s</string>
+    <string name="vs_camera_d_zoom">Zoom până la %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Filtru de culoare %1$s · orientare %2$d° · bliț %3$s</string>
+    <string name="vs_camera_d_video">Video până la %1$s</string>
+    <string name="vs_camera_d_level">Nivel Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Transmise invitatului: %1$s</string>
+    <string name="vs_camera_d_formats_host">Doar pe telefon (încă netransmise): %1$s</string>
+    <string name="vs_camera_yes">da</string>
+    <string name="vs_camera_no">nu</string>
+    <string name="vs_camera_aperture">Diafragmă (număr f)</string>
+    <string name="vs_camera_focal">Distanță focală (mm)</string>
+    <string name="vs_camera_sensor_w">Lățime senzor (mm)</string>
+    <string name="vs_camera_iso_min">ISO, minim</string>
+    <string name="vs_camera_iso_max">ISO, maxim</string>
+    <string name="vs_camera_cfa">Filtru de culoare</string>
+    <string name="vs_camera_orientation">Orientarea senzorului</string>
+    <string name="vs_camera_flash">Bliț</string>
+    <string name="vs_camera_level">Nivelul hardware Camera2 raportat</string>
+    <string name="vs_camera_level_auto">Ce respectă această cameră (limitat)</string>
+    <string name="vs_camera_focus_modes">Moduri de focalizare</string>
+    <string name="vs_fingerprint">Senzor de amprentă</string>
+    <string name="vs_fingerprint_sub">Emulează un senzor de amprentă în invitat pentru aplicațiile BiometricPrompt și FingerprintManager.</string>
+    <string name="m_fingerprint">Senzor de amprentă</string>
+    <string name="m_fingerprint_hint">Simulați atingerea senzorului de amprentă pentru autentificarea biometrică în aplicațiile invitatului.</string>
+    <string name="m_fingerprint_id">ID deget</string>
+    <string name="m_fingerprint_match">Atingere (potrivire)</string>
+    <string name="m_fingerprint_reject">Atingere (respingere)</string>
+    <string name="m_fingerprint_enroll">Înregistrează deget</string>
+    <string name="m_fingerprint_remove">Șterge amprentele</string>
+    <string name="m_fingerprint_match_sent">Atingere cu potrivire trimisă pentru degetul %1$d</string>
+    <string name="m_fingerprint_reject_sent">Eveniment de atingere nerecunoscută trimis</string>
+    <string name="m_fingerprint_enrolled">Degetul %1$d înregistrat</string>
+    <string name="m_fingerprint_removed">Degetul %1$d șters</string>
+    <string name="vs_scale_1x">Scalare pixeli 1×</string>
+    <string name="vs_scale_1x_sub">Afișează VM-ul la dimensiunea de pixeli configurată (pixeli fizici 1:1), fără întindere, micșorând doar dacă fereastra este mai mică. Ignorat cât timp o carcasă de dispozitiv este activă.</string>
+    <string name="m_fold_screen">Ecran pliabil</string>
+    <string name="m_fold_title">Poziția ecranului pliabil</string>
+    <string name="m_fold_unfolded">Desfăcut (plat)</string>
+    <string name="m_fold_half">Pe jumătate deschis (Flex)</string>
+    <string name="m_fold_closed">Pliat (închis)</string>
+    <string name="m_fold_simulated">Poziție pliabil: %1$s</string>
+    <string name="sk_hide_led">Ascunde LED-ul</string>
+    <string name="sk_show_led">Arată LED-ul</string>
+    <string name="vs_sec_all">Toate</string>
+    <string name="vs_expand">Extinde meniul</string>
+    <string name="vs_contract">Restrânge meniul</string>
+    <string name="vs_resize">Trageți pentru a redimensiona fereastra</string>
+    <string name="vs_columns">Coloane</string>
+    <string name="vs_col_auto">Auto</string>
+    <string name="vs_col_n">%1$d col.</string>
+    <string name="m_gps">Manager GPS</string>
+    <string name="vs_gps">GPS emulat</string>
+    <string name="vs_gps_sub">Oferă invitatului un receptor GPS și adaugă un manager GPS în meniul ⋮: introduceți coordonate, alegeți un punct pe hartă sau lăsați poziția să se miște cât timp rulează VM-ul. Aplicațiile primesc o poziție GPS reală, cu sateliți și NMEA, nu o locație simulată. Dacă raportează că nu există GPS, activați Locația în invitat. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Receptorul GPS al invitatului este conectat.</string>
+    <string name="gps_guest_waiting">Se așteaptă receptorul GPS al invitatului (se conectează după ce invitatul a pornit).</string>
+    <string name="gps_now">Invitatul se află la %1$s</string>
+    <string name="gps_lat">Latitudine</string>
+    <string name="gps_lon">Longitudine</string>
+    <string name="gps_alt">Altitudine (m)</string>
+    <string name="gps_acc">Precizie (m)</string>
+    <string name="gps_apply">Setează poziția</string>
+    <string name="gps_map">Alege pe hartă</string>
+    <string name="gps_paste">Lipește</string>
+    <string name="gps_paste_bad">Clipboardul nu conține coordonate. Folosiți „lat, lon”, grade-minute-secunde sau un link de hartă.</string>
+    <string name="gps_places">Locuri</string>
+    <string name="gps_signal">Semnal GPS</string>
+    <string name="gps_signal_sub">Oprit: invitatul nu primește poziții, ca într-un tunel sau într-un subsol.</string>
+    <string name="gps_move">Mișcare</string>
+    <string name="gps_heading">Direcție (°, 0 = nord)</string>
+    <string name="gps_start">Pornește</string>
+    <string name="gps_stop">Oprește</string>
+    <string name="gps_moving">În mișcare: direcție %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Mers</string>
+    <string name="gps_pace_run">Alergare</string>
+    <string name="gps_pace_bike">Bicicletă</string>
+    <string name="gps_pace_city">Oraș</string>
+    <string name="gps_pace_highway">Autostradă</string>
+    <string name="gps_pace_train">Tren</string>
+    <string name="gps_err_range">Latitudinea trebuie să fie −90…90, longitudinea −180…180, precizia 0…5000 m, altitudinea un număr sau goală.</string>
+    <string name="gps_err_heading">Direcția este un număr de la 0 la 360.</string>
+    <string name="gps_log">Activitate</string>
+    <string name="gps_log_empty">Încă nimic.</string>
+    <string name="gps_copy">Copiază</string>
+    <string name="gps_clear">Golește</string>
+    <string name="gps_log_typed">poziție introdusă</string>
+    <string name="gps_log_map">aleasă pe hartă</string>
+    <string name="gps_map_title">Alegeți o locație</string>
+    <string name="gps_map_hint">Atingeți harta pentru a plasa un pin. Albastru: unde se află invitatul.</string>
+    <string name="gps_map_picked">Pin la %1$s</string>
+    <string name="gps_map_use">Folosește această locație</string>
+    <string name="gps_map_online">Hartă stradală</string>
+    <string name="gps_map_attr_online">© contribuitorii OpenStreetMap. Dalele sunt păstrate în cache pe telefon; contururile funcționează offline.</string>
+    <string name="gps_map_attr_offline">Contururi offline: Natural Earth (domeniu public). Activați harta stradală pentru detalii.</string>
+    <string name="m_nfc">Manager NFC</string>
+    <string name="vs_nfc">NFC emulat</string>
+    <string name="vs_nfc_sub">Oferă invitatului un adaptor NFC și adaugă un manager NFC în meniul ⋮: alimentați-l cu etichete virtuale sau cu cititorul propriu al telefonului. Android 4.4–13. Se aplică la următoarea pornire completă.</string>
+    <string name="nfc_mode_emulated">Emulat</string>
+    <string name="nfc_mode_host">NFC telefon</string>
+    <string name="nfc_mode_emulated_hint">Compuneți o etichetă virtuală, puneți-o în fața invitatului și urmăriți ce face invitatul cu ea.</string>
+    <string name="nfc_mode_host_hint">Apropiați o etichetă reală de spatele telefonului; invitatul citește, scrie și comunică cu acea etichetă.</string>
+    <string name="nfc_guest_linked">Serviciul NFC al invitatului este conectat.</string>
+    <string name="nfc_guest_waiting">Se așteaptă serviciul NFC al invitatului (pornește odată cu sistemul).</string>
+    <string name="nfc_guest_adapter">NFC activat în invitat</string>
+    <string name="nfc_host_none">Acest telefon nu are cititor NFC.</string>
+    <string name="nfc_host_off">NFC este dezactivat pe telefon.</string>
+    <string name="nfc_host_on">NFC pe telefon este activat: etichetele sunt citite cât timp această fereastră este deschisă.</string>
+    <string name="nfc_open_settings">Deschide setările NFC</string>
+    <string name="nfc_allow_writes">Permite invitatului să scrie pe etichetele telefonului</string>
+    <string name="nfc_allow_writes_sub">Dezactivat implicit: o aplicație din invitat ar putea suprascrie un card real. Transformarea unei etichete în doar-citire nu este niciodată permisă.</string>
+    <string name="nfc_tag_type">Etichetă</string>
+    <string name="nfc_kind_ntag">NTAG215 (Tip 2)</string>
+    <string name="nfc_kind_type4">Tip 4</string>
+    <string name="nfc_kind_isodep">Card ISO-DEP</string>
+    <string name="nfc_kind_blank">Goală</string>
+    <string name="nfc_c_text">Text</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Tip MIME</string>
+    <string name="nfc_c_payload">Conținut</string>
+    <string name="nfc_c_hex">NDEF brut (hex)</string>
+    <string name="nfc_aar">Înregistrare de aplicație Android (pachet)</string>
+    <string name="nfc_aar_hint">Opțional: Android deschide această aplicație când eticheta este citită</string>
+    <string name="nfc_script">Script APDU</string>
+    <string name="nfc_script_hint">prefix comandă = răspuns, hex, câte unul pe linie; * răspunde la tot restul</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Lăsați gol pentru unul aleatoriu</string>
+    <string name="nfc_err_hex">Hexul nu este un mesaj NDEF valid.</string>
+    <string name="nfc_err_uid">UID-ul trebuie să aibă %1$d octeți în hex.</string>
+    <string name="nfc_tap">Atingere</string>
+    <string name="nfc_hold">Ținere</string>
+    <string name="nfc_remove">Elimină eticheta</string>
+    <string name="nfc_beam_out">Beam: cere invitatului să trimită</string>
+    <string name="nfc_beam_in">Beam: trimite către invitat</string>
+    <string name="nfc_in_range">În rază: %1$s, UID %2$s</string>
+    <string name="nfc_log">Activitate</string>
+    <string name="nfc_log_empty">Încă nimic. Ieșirea invitatului (ce scrie, trimite sau întreabă eticheta) apare aici.</string>
+    <string name="nfc_copy">Copiază</string>
+    <string name="nfc_clear">Golește</string>
+    <string name="submit_ip_locked_text">Acest site își leagă descărcările de o singură adresă IP. Linkul poate funcționa pentru dvs., dar nimeni altcineva nu poate descărca fișierul, așa că nu putem procesa trimiterea.\n\nÎncărcați ROM-ul într-un loc cu link direct public. Recomandăm archive.org.</string>
+    <string name="submit_ip_locked_title">Acest link nu poate fi folosit</string>
+    <string name="vi_gamepad">Gamepad</string>
+    <string name="vi_gamepad_left_stick">Stick stâng</string>
+    <string name="vi_gamepad_right_stick">Stick drept</string>
+    <string name="vi_gamepad_sub">Înregistrează în sistemul invitat un controler de joc extern (AEmulator Gamepad), ca și cum un gamepad ar fi conectat la telefon, și adaugă în bara de navigare un buton care deschide un controler flotant: cruce direcțională, A, B, X, Y, L1, R1, trăgace analogice L2 și R2, L3, R3, Select, Mode, Start și două stickuri analogice. Îl comandă și un controler fizic conectat la acest telefon. Este un dispozitiv separat, deci atingerea și tastele funcționează în continuare și poate fi combinat cu celelalte metode de introducere. Necesită Android 3.1 sau mai nou și repornirea completă a VM.</string>
+    <string name="vi_gamepad_title">Gamepad</string>
+    <string name="vi_gamepad_toggle">Gamepad</string>
+    <string name="vkd_automatic">Resetează la automat</string>
+    <string name="vkd_cancel">Anulează</string>
+    <string name="vkd_extensions">Extensii</string>
+    <string name="vkd_extensions_hint">O extensie pe care GPU-ul telefonului nu o poate rula este omisă chiar dacă e bifată.</string>
+    <string name="vkd_hwui_gl">⚠ Cu aceste setări, HWUI va rula prin GL.</string>
+    <string name="vkd_instance">Extensie de instanță</string>
+    <string name="vkd_required">Necesară pentru hwui pe Vulkan</string>
+    <string name="vkd_save">Salvează</string>
+    <string name="vkd_save_failed">Setările driverului nu au putut fi salvate.</string>
+    <string name="vkd_sub">Versiunea și extensiile pe care le vede invitatul. Salvate pentru acest sistem, folosite de la următoarea pornire.</string>
+    <string name="vkd_title">Editor pentru driverul Vulkan</string>
+    <string name="vkd_version">Versiune raportată: %1$s</string>
+    <string name="vkd_version_hint">Versiunile estompate nu sunt disponibile pentru această versiune de Android (1.4 nu este implementată de punte). Pe un telefon fără driver Vulkan 1.3, versiunile 1.2 și 1.3 sunt afișate ca 1.1. Mutarea cursorului resetează lista de mai jos.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Dezactivat</string>
+    <string name="vs_selinux_disabled_sub">Kernelul invitatului nu are deloc SELinux: nici politică, nici etichete. Pentru firmware care pornește mai bine fără el. Se aplică după repornirea completă a VM.</string>
+    <string name="vs_selinux_enforcing">Impunere</string>
+    <string name="vs_selinux_enforcing_sub">Politica este aplicată cu adevărat, ca pe un telefon din comerț. E mai strict decât condițiile în care a fost testată emularea, deci unele aplicații sau servicii pot fi refuzate. Se aplică după repornirea completă a VM.</string>
+    <string name="vs_selinux_permissive">Permisiv</string>
+    <string name="vs_selinux_permissive_sub">Politica SELinux proprie a firmware-ului este încărcată și consultată, dar nimic nu este refuzat; încălcările sunt doar înregistrate. Se aplică după repornirea completă a VM.</string>
+    <string name="storage_ignore_title">Sigur vrei să ignori?</string>
+    <string name="storage_ignore_text">Acest lucru poate cauza probleme neașteptate</string>
+    <string name="import_retry">Reîncearcă</string>
+    <string name="import_retry_missing">Nu se poate reîncerca: %1$s nu mai există. Pornește din nou importul din fișier sau din catalog.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Trimite conexiunile TCP ale oaspetelui printr-un proxy: SOCKS5, HTTP (CONNECT) sau HTTPS (CONNECT peste TLS; certificatul proxy-ului este verificat). Numele sunt rezolvate de proxy, nu pe acest telefon. UDP, ICMP și IPv6 nu trec prin el (UDP și IPv6 ies direct). Proxy-urile HTTP și HTTPS folosesc autentificare Basic. Funcționează împreună cu depanatorul HTTP și aplicațiile VPN: cât timp un tunel VPN este activ, traficul oaspetelui intră în tunel. Se aplică la următoarea pornire completă.</string>
+    <string name="vs_socks_host">Adresa proxy</string>
+    <string name="vs_socks_need_host">Introdu numele gazdei sau adresa IP a proxy-ului.</string>
+    <string name="vs_socks_port">Portul proxy</string>
+    <string name="vs_socks_need_port">Introdu un port între 1 și 65535.</string>
+    <string name="vs_socks_user">Nume de utilizator (opțional)</string>
+    <string name="vs_socks_pass">Parolă</string>
+    <string name="vs_a32jit">A32 JIT pentru programe pe 32 de biți (experimental)</string>
+    <string name="vs_a32jit_sub">Rulează codul ARM pe 32 de biți cu un JIT nou în locul translatorului QEMU. Dezactivează-l dacă aplicațiile se blochează sau se comportă greșit. Se aplică la următoarea pornire.</string>
+    <string name="vs_vr_headset">Cască VR</string>
+    <string name="vs_vr_headset_sub">Emulează o cască VR conectată la VM. Configurează starea comutatoarelor sysfs pentru dock-ul VR și cască și proprietățile de sistem.</string>
+    <string name="m_vr_headset">Manager cască VR</string>
+    <string name="vr_connected">Cască VR conectată</string>
+    <string name="vr_connected_sub">Conectează sau deconectează casca VR emulată</string>
+    <string name="vr_type_title">Model de cască VR</string>
+    <string name="vr_status_connected">Conectat ca %1$s</string>
+    <string name="vr_status_disconnected">Cască VR deconectată</string>
+    <string name="vs_samsung_dex">Emulează Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Adaugă în meniul ⋮ al VM opțiunea Samsung DeX pentru a activa sau dezactiva conexiunea DeX și a alege între DeX Station, DeX Pad, DeX wireless sau conexiune la monitor.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX conectat</string>
+    <string name="dex_connected_sub">Conectează sau deconectează Samsung DeX emulat</string>
+    <string name="dex_type_title">Tipul conexiunii</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">DeX wireless</string>
+    <string name="dex_type_monitor">Conexiune la monitor</string>
+    <string name="dex_status_connected">Conectat prin %1$s</string>
+    <string name="dex_status_disconnected">DeX deconectat</string>
+    <string name="vs_desktop_mode">Emulează modul desktop Android</string>
+    <string name="vs_desktop_mode_sub">Adaugă în meniul ⋮ al VM un comutator pentru modul desktop Android. Disponibil pe Android 16 QPR3 (SDK 36.1) sau mai nou.</string>
+    <string name="m_desktop_mode_on">Activează modul desktop</string>
+    <string name="m_desktop_mode_off">Dezactivează modul desktop</string>
+    <string name="m_desktop_mode_enabled_toast">Modul desktop Android activat</string>
+    <string name="m_desktop_mode_disabled_toast">Modul desktop Android dezactivat</string>
+    <string name="nfc_send_to_vm">Trimite către VM în execuție</string>
+    <string name="target_vm">VM țintă</string>
+    <string name="this_vm_current">Această VM (curentă)</string>
+    <string name="vm_slot_target_label">Slot %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS trimis către VM țintă</string>
+    <string name="m_call_sent_to_vm">Apel trimis către VM țintă</string>
+    <string name="vs_sim_autoroute_intervm">Direcționează automat apelurile și SMS-urile între VM-uri</string>
+    <string name="vs_sim_autoroute_intervm_sub">Când suni sau trimiți SMS la un număr setat pe o altă VM în execuție, acțiunea este direcționată automat către ea</string>
+    <string name="import_view_log">Vezi jurnalul</string>
+    <string name="import_log_title">Jurnal de import</string>
+    <string name="import_log_copy">Copiază</string>
+    <string name="import_log_share">Distribuie</string>
+    <string name="import_log_close">Închide</string>
+    <string name="import_log_copied">Jurnal copiat</string>
+    <string name="cap_section">Capturi și înregistrări ale ecranului</string>
+    <string name="cap_section_sub">Unde se salvează fișierele de pe ecranul unei mașini. Se alege separat pentru capturi și înregistrări.</string>
+    <string name="cap_screenshots_title">Folder pentru capturi de ecran</string>
+    <string name="cap_videos_title">Folder pentru înregistrări ale ecranului</string>
+    <string name="cap_machine">mașină</string>
+    <string name="cap_mode_phone">Telefon (implicit)</string>
+    <string name="cap_mode_guest">Folderul propriu al mașinii</string>
+    <string name="cap_mode_custom">Folder personalizat</string>
+    <string name="cap_custom_label">Calea folderului</string>
+    <string name="cap_custom_empty">Folder personalizat (nesetat)</string>
+    <string name="cap_custom_hint">O cale din stocarea telefonului, de ex. /sdcard/DCIM/Emulator. Sau atinge Răsfoiește și ține apăsat un folder pentru a-l alege.</string>
+    <string name="cap_browse">Răsfoiește…</string>
+    <string name="cap_fallback_note">Dacă nu se poate scrie în folderul ales, se folosește folderul implicit al telefonului.</string>
 </resources>

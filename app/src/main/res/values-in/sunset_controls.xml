@@ -17,6 +17,8 @@
     <string name="nav_left">D-pad kiri</string>
     <string name="nav_right">D-pad kanan</string>
     <string name="nav_center">D-pad tengah</string>
+    <string name="nav_call">Panggil</string>
+    <string name="nav_end_call">Akhiri panggilan</string>
     <string name="nav_trackball">Trackball</string>
     <string name="nav_trackball_sub">Geser pada lingkaran di atas bilah navigasi untuk menggulir; ketuk untuk memilih.</string>
     <string name="nav_dpad_mode">Mode tombol panah</string>
@@ -47,4 +49,7 @@
     <string name="vi_spen_button">Tombol S-Pen (Air Command)</string>
     <string name="vi_spen_sub">Mendaftarkan digitizer S-Pen (sec_e-pen) di tamu bersama layar sentuh dan menambahkan dua tombol ke bilah navigasi. Mode S-Pen: selama aktif, setiap sentuhan di layar sampai ke tamu sebagai S-Pen (jenis alat pena, tekanan, hover tepat sebelum dan sesudah kontak; satu kontak sekaligus, tanpa multi-touch), dan pena host juga hover serta tombol sampingnya berfungsi. Tombol S-Pen: ketukan menekan dan melepas tombol samping pena saat hover, yang membuka Air Command pada firmware Samsung yang memilikinya. Membutuhkan Android 4.0 atau lebih baru dan mulai ulang penuh mesin virtual.</string>
     <string name="vi_spen_toggle">Mode S-Pen</string>
+    <string name="m_scale_1x_on">Gunakan ukuran piksel 1×</string>
+    <string name="m_scale_1x_off">Sesuaikan layar dengan jendela</string>
+    <string name="nav_lock">Kunci</string>
 </resources>

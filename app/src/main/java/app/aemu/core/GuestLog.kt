@@ -63,8 +63,8 @@ object GuestLog {
         }
         // Fatal assertions can be written to stderr instead of Android's main buffer.
         for (name in listOf("zygote", "zygote_secondary", "binderd", "servicemanager", "surfaceflinger", "bootanim", "installd", "netd", "mediaserver",
-                // Personal patch, 2026-11-24: the Wi-Fi and network stub output, needed to diagnose "no Wi-Fi/Internet" reports.
-                "aemu-wifi", "aemu-net")) {
+                // Personal patch: include the Wi-Fi/Ethernet/NFC stub output in the exported log bundle.
+                "aemu-wifi", "aemu-net", "aemu-nfc")) {
             val f = File(run, "$name.log")
             if (!f.isFile) continue
             out.write("\n=== service $name stdout/stderr ===\n")

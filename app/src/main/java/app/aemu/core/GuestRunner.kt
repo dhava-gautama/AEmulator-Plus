@@ -15,7 +15,7 @@ class GuestRunner(
     val net: NetConfig = NetConfig(),
 ) {
     /** [netDbg]/[netDns]: the HTTP debugger's header door and DNS port for the native engine (AEMU64_NETDBG / AEMU64_NETDNS) */
-    data class NetConfig(val http80: Int = 0, val https443: Int = 0, val dns53: Int = 0, val glPath: String? = null, val netDbg: Int = 0, val netDns: Int = 0)
+    data class NetConfig(val http80: Int = 0, val https443: Int = 0, val dns53: Int = 0, val glPath: String? = null, val netDbg: Int = 0, val netDns: Int = 0, /** netDbg / netDns are the gateway's doors (it hands connections to the VPN hub itself, AEMU64_NETFRONT) */ val front: Boolean = false)
 
     var qemuLog = false
     var qemuStrace = false
@@ -27,6 +27,8 @@ class GuestRunner(
     /** set by the VM at start from [BinderGuard]: preload the binder guard into every guest program of this boot */
     @Volatile var guardArmed = false
     var sdcardHost: File? = null
+    @Volatile internal var chainsDdSu: File? = null
+    @Volatile internal var superSuQemu = false
     /** user's extra qemu options from firmware settings: KEY=VALUE tokens become env vars, the rest go to qemu */
     var userQemuArgs: String = ""
 
@@ -49,13 +51,10 @@ class GuestRunner(
     val kernel: Kernel64 get() = Kernel64.forApi(img.api)
     val qemu: File get() = paths.nativeBin(
         if (engine == Engine.N64) kernel.runner
-        // x86-32: one translator (libqemu_kk_i386.so); the 2.x mmap-base fallback is an ARM linker workaround, it has no x86 build
+        // x86-32: one translator (libqemu_aemuplus_x86.so)
         else if (arch != GuestArch.ARM) arch.translator(engine)
-        // pre-1.0 images only: the translator with read-implies-exec (see LegacyFirmware.PRE_RELEASE_TRANSLATOR)
-        else if (LegacyFirmware.isPreRelease(img.release) && paths.nativeBin(LegacyFirmware.PRE_RELEASE_TRANSLATOR).canExecute()) LegacyFirmware.PRE_RELEASE_TRANSLATOR
-        // Android 1.0 / 1.1: the translator whose fb0 reports a second page (see LegacyFirmware.API1_TRANSLATOR)
-        else if (img.api in 1..2 && engine == Engine.KK && paths.nativeBin(LegacyFirmware.API1_TRANSLATOR).canExecute()) LegacyFirmware.API1_TRANSLATOR
-        else if (QemuFallback.enabled(paths) && paths.nativeBin(engine.qemuXperiaPlay).canExecute()) engine.qemuXperiaPlay else engine.qemu)
+        // ARM on the universal / 2.x engines: one translator for every release, 0.9 to 7.x (see ARM_TRANSLATOR)
+        else ARM_TRANSLATOR)
     val runner: File get() = paths.nativeBin(engine.runner)
 
     fun cmdline(argv: List<String>, propsFile: File? = null): List<String> {
@@ -66,12 +65,6 @@ class GuestRunner(
         val props = propsFile ?: paths.props
         if (runner.canExecute() && props.isFile) {
             cmd += runner.absolutePath; cmd += props.absolutePath; cmd += "30"
-        }
-        // (native32 runs the guest's ARM code directly on an AArch32-capable phone; an x86 guest is always translated)
-        if (arch == GuestArch.ARM && img.settings.native32 && CpuInfo.hasAArch32) {
-            cmd += host
-            cmd += argv.drop(1)
-            return cmd
         }
         cmd += qemu.absolutePath
         cmd += listOf("-L", paths.root.absolutePath, "-0", prog)
@@ -92,17 +85,28 @@ class GuestRunner(
      */
     @Volatile var derivedExports: Map<String, String> = emptyMap()
 
+    /** Environment the firmware's own init would have added (Huawei: CUST_POLICY_DIRS); applied to every guest process, after the init.rc exports. */
+    @Volatile var extraExports: Map<String, String> = emptyMap()
+
+    // Android 10 can omit a vendor jar from init.environ.rc even though boot.art requires it.
+    // Read the image headers once per runner, shared by both zygotes and their helpers.
+    private val imageBootClasspath by lazy {
+        if (img.api == 29) BootClasspathRepair.addImageJars(paths.root, img.bootclasspath)
+        else img.bootclasspath
+    }
+
     /** Native arm64 guest: libaemu64 redirects paths itself, the firmware's own linker and libraries run as they are. */
     private fun env64(extra: Map<String, String>, program: String?): Map<String, String> {
         val e = LinkedHashMap<String, String>()
         for ((k, v) in img.exports) if (k !in EXPORTS_SKIP) e[k] = v
+        e.putAll(extraExports)
         e["PATH"] = img.exports["PATH"] ?: "/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin"
         e["LD_LIBRARY_PATH"] = "/vendor/lib64:/system/lib64"
         e["ANDROID_ROOT"] = img.exports["ANDROID_ROOT"] ?: "/system"
         e["ANDROID_DATA"] = img.exports["ANDROID_DATA"] ?: "/data"
         e["ANDROID_ASSETS"] = img.exports["ANDROID_ASSETS"] ?: "/system/app"
         e["EXTERNAL_STORAGE"] = img.exports["EXTERNAL_STORAGE"] ?: img.sdcardPath
-        e["BOOTCLASSPATH"] = BootClasspathRepair.relocate(paths.root, img.bootclasspath)
+        e["BOOTCLASSPATH"] = BootClasspathRepair.relocate(paths.root, imageBootClasspath)
         e.putIfAbsent("EMULATED_STORAGE_SOURCE", "/mnt/shell/emulated")
         e.putIfAbsent("EMULATED_STORAGE_TARGET", "/storage/emulated")
         // Modified for AEmulator Plus (2026-10-30): the APEX roots come from init.environ.rc of the boot ramdisk, which an
@@ -124,6 +128,9 @@ class GuestRunner(
             if (jars.isNotEmpty()) e["SYSTEMSERVERCLASSPATH"] = jars.joinToString(":") { "/system/framework/$it" }
         }
         e["HOME"] = "/data"; e["TMPDIR"] = "/data/local/tmp"; e["TZ"] = "UTC"
+        // Added for AEmulator Plus (2026-12-12): a phone's zygote has no TMPDIR. Its children inherited this one, and an
+        // app's in-process Chromium left deleted files of /data/local/tmp open.
+        if (program?.substringAfterLast('/')?.startsWith("app_process") == true) e.remove("TMPDIR")
         e["AEMU64_ROOT"] = paths.root.absolutePath
         e["AEMU64_PROPS"] = paths.props.absolutePath
         e["AEMU64_BINDER"] = paths.binderSock.absolutePath
@@ -138,13 +145,19 @@ class GuestRunner(
         e["AEMU64_KBD"] = File(paths.root, "dev/aemu_keyboard").absolutePath
         // input method "S-Pen": the socket of the emulated sec_e-pen digitizer; opened only when the guest opens the node aemu-spen
         e["AEMU64_SPEN"] = File(paths.root, "dev/aemu_spen").absolutePath
+        // input method "Gamepad": the socket of the emulated external controller; opened only when the guest opens the node aemu-gamepad
+        e["AEMU64_GAMEPAD"] = File(paths.root, "dev/aemu_gamepad").absolutePath
         // 32-bit firmware whose libbinder insists on protocol 7: the guest runner (libaemu64_26/27) answers BINDER_VERSION
         // with it and translates the 32-bit binder structures for those programs (see BinderProtocol)
         BinderProtocol.saved(paths.bin)?.let { e[BinderProtocol.GUEST_ENV] = it.toString() }
         // Modified for AEmulator Plus (2026-11-04): the translators come from the firmware's architecture (GuestArch.n64Lib32/64):
         // ARM: libqemu_arm.so for its 32-bit programs; x86: libqemu_i386.so; x86-64: libqemu_x86_64.so for the 64-bit programs
         // and libqemu_i386.so for the 32-bit side. The runner (libaemu64_<api>.so) picks by the program's ELF class and machine.
-        arch.n64Lib32.takeIf { it.isNotEmpty() }?.let { paths.nativeBin(it) }?.takeIf { it.canExecute() }?.let { e["AEMU64_QEMU"] = it.absolutePath }
+        // Added 2026-12-21: KaiOS 3 has its own 32-bit translator, see KaiOs.TRANSLATOR
+        // Added 2026-12-21: the "A32 JIT" setting swaps the ARM translator for the JIT build, see GuestArch.n64Translator32
+        val lib32 = arch.n64Translator32(arch == GuestArch.ARM && KaiOs.isTreble(paths.root), img.settings.a32Jit) { paths.nativeBin(it).canExecute() }
+        lib32.takeIf { it.isNotEmpty() }?.let { paths.nativeBin(it) }?.takeIf { it.canExecute() }?.let { e["AEMU64_QEMU"] = it.absolutePath }
+        if (lib32 == KaiOs.TRANSLATOR) e["AEMU64_PORT80"] = KaiOs.loopbackPort80.toString()
         arch.n64Lib64?.let { paths.nativeBin(it) }?.takeIf { it.canExecute() }?.let { e["AEMU64_QEMU64"] = it.absolutePath }
         sdcardHost?.let { e["AEMU64_SDCARD"] = it.absolutePath }
         // (the GPU bridge for 32-bit programs is an ARM library: a firmware of another architecture never gets it)
@@ -157,12 +170,18 @@ class GuestRunner(
         if (net.netDbg > 0) e["AEMU64_NETDBG"] = net.netDbg.toString()
         if (net.netDns > 0) e["AEMU64_NETDNS"] = net.netDns.toString()
         // Added for AEmulator Plus (2026-11-28): the emulated VPN (tund, tunemu.h); only with the hub up and the HTTP debugger off
-        paths.tunEnv(net.netDbg > 0 || net.netDns > 0)?.let { e.putAll(it) }
+        if (net.front) e["AEMU64_NETFRONT"] = "1"
+        paths.tunEnv(net.netDbg > 0 || net.netDns > 0, net.front)?.let { e.putAll(it) }
         // Modified for AEmulator Plus (2026-10-28): uname -r. The native engine never set QEMU_UNAME (only env() did), so the
         // guest saw the phone's own kernel even with the firmware's version imported from boot.img. A 32-bit-only Android 14
         // firmware's netd refuses a 32-bit userspace on Linux >= 6.2 ("libnetd_updatable_init: Failed: 32 bit userspace with
         // Kernel version >= 6.2.0 is unsupported") and aborts in a loop; with the imported 5.15.x release it starts.
-        if (VmSettings.kernelCustom(img.settings)) e["QEMU_UNAME"] = VmSettings.kernelRelease(img.settings)
+        e["QEMU_UNAME"] = VmSettings.kernelRelease(img.settings, img.api, paths.root)
+        // Added for AEmulator Plus (2026-12-09): uname -v and /proc/version from the same settings as uname -r. qemu (and the 64-bit runner) only
+        // had the release, so uname -v printed a fixed "#1 SMP PREEMPT" (or the phone's own build date) and /proc/version a fixed 2018 line,
+        // ignoring the build counter, flags and date of the settings / of boot.img's banner.
+        e["QEMU_UNAME_VERSION"] = VmSettings.kernelVersion(img.settings, VmSettings.guestBuildDate(paths.root))
+        e["QEMU_PROC_VERSION"] = VmSettings.procVersion(img.settings, img.api, VmSettings.guestBuildDate(paths.root), paths.root).trim()
         // debugging: run/crash.report makes the runner print pc/lr and their mappings on a fatal signal
         // SurfaceFlinger is C++ only (no ART fault handler that the report would replace), so its fatal signals are
         // always reported: pc/lr, the fault address and the registers go to <root>/dev/aemu_crash.log (and the log export)
@@ -193,7 +212,8 @@ class GuestRunner(
         // DHD_ENV_<X> is the guest-only form (the translator turns it into <X> for the guest program, not for itself).
         // The path depends on the program: a /vendor program's linker namespace (permitted_paths=/odm:/vendor) refuses
         // /system/lib/libaemuxattr.so ("CANNOT LINK EXECUTABLE", exit code 1), so it gets the copy in /vendor/lib.
-        val xattrPath = GuestPreload.xattrFor(program)
+        val xattrPath = GuestPreload.xattrPreload(program,
+            File(paths.root, GuestPreload.XATTR.removePrefix("/")).isFile && File(paths.root, GuestPreload.XATTR_VENDOR.removePrefix("/")).isFile)
         // installd is left out: it marks an app's default storage with getxattr/setxattr("user.default"), and PMS's
         // migrateAppData() moves /data/user_de/0/<pkg> over /data/data/<pkg> (or the other way) for every system app
         // whose directory does not carry the mark. The shim answers ENODATA to every name but security.selinux and
@@ -205,11 +225,23 @@ class GuestRunner(
         // only. LD_PRELOAD of a 32-bit library into a 64-bit program is a fatal linker error, and QEMU_SET_ENV is only
         // read by qemu-arm anyway. (run64.c do_exec drops it again when a 32-bit program starts a 64-bit one.)
         // (libaemuxattr.so is an ARM library: never for a firmware of another architecture, whose translator forwards the calls itself)
+        // Fixed for AEmulator Plus (2026-12-08): this condition also said "engine != Engine.N64", but env64 only runs for the native
+        // engine, so it was never true and no 32-bit program got the preload: Chrome's app zygote (chrome_zygote, forked from
+        // zygote_secondary under libqemu_arm.so) died on "Unable to getfilecon on /data/user_de: Function not implemented" and Chrome
+        // then crashed after "Got error connecting to zygote".
         val xattrTarget = !arch.foreign && (isPure32Tree(paths.root) || (has32BitSide(paths.root) && isGuestElf32(paths.root, program)))
-        if (xattrTarget && File(paths.root, xattrPath.removePrefix("/")).isFile &&
-            program?.substringAfterLast('/') != "installd") {
+        if (xattrTarget && (xattrPath == GuestPreload.XATTR_NAME || File(paths.root, xattrPath.removePrefix("/")).isFile) &&
+            program?.substringAfterLast('/') != "installd" &&
+            // 2026-12-21: the software codec service runs under its APEX's own linker namespace, which has no /system/lib
+            // ("library libaemuxattr.so not found"), so it is started without the preload
+            program?.startsWith("/apex/com.android.media.swcodec/") != true &&
+            // 2026-12-22: the same for derive_classpath (sdkext APEX). With the preload it did not link, BOOTCLASSPATH was not
+            // derived, and ART aborted in app_process and zygote (Pixel Watch 4, API 36)
+            program != DERIVE_CLASSPATH &&
+            // the same for statsd (os.statsd APEX): with the preload it did not link and IStats/default never appeared
+            program?.startsWith("/apex/com.android.os.statsd/") != true) {
             val key = "DHD_ENV_LD_PRELOAD"
-            val have = e[key].orEmpty().split(':').filter { it.isNotEmpty() && it != GuestPreload.XATTR && it != GuestPreload.XATTR_VENDOR }
+            val have = e[key].orEmpty().split(':').filter { it.isNotEmpty() && it != GuestPreload.XATTR && it != GuestPreload.XATTR_VENDOR && it != GuestPreload.XATTR_NAME }
             e[key] = (have + xattrPath).joinToString(":")
             // The native engine's runner (libaemu64) execs qemu-arm itself and never translates DHD_ENV_<X> (that is the
             // 32-bit engine's runner), so the guest saw no LD_PRELOAD at all. qemu-user's own guest-only environment
@@ -217,6 +249,10 @@ class GuestRunner(
             val set = e["QEMU_SET_ENV"].orEmpty().split(',').filter { it.isNotEmpty() && !it.startsWith("LD_PRELOAD=") }
             e["QEMU_SET_ENV"] = (set + ("LD_PRELOAD=" + e.getValue(key))).joinToString(",")
         }
+        // Fixed for AEmulator Plus (2026-12-13): a preload asked for by GuestVm (libaemu_attest.so) was lost on a 32-bit
+        // program under qemu-arm: the QEMU_SET_ENV above replaces the guest's LD_PRELOAD with the xattr shim alone.
+        val preload = extra["LD_PRELOAD"]
+        if (preload != null && !arch.foreign && "AEMU64_QEMU" in e && isGuestElf32(paths.root, program)) qemuGuestPreload(e, preload)
         e.putAll(derivedExports)
         // (a firmware whose class paths come from its own init.environ.rc rather than derive_classpath: jars that moved between modules)
         if (derivedExports.isEmpty()) for (k in listOf("DEX2OATBOOTCLASSPATH", "SYSTEMSERVERCLASSPATH", "STANDALONE_SYSTEMSERVER_JARS"))
@@ -231,6 +267,7 @@ class GuestRunner(
         val e = LinkedHashMap<String, String>()
         // переменные из init.rc прошивки (export …), кроме тех, что задаём сами
         for ((k, v) in img.exports) if (k !in EXPORTS_SKIP) e[k] = v
+        e.putAll(extraExports)
         e["PATH"] = img.exports["PATH"] ?: "/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin"
         e["DHD_ENV_LD_LIBRARY_PATH"] = (img.exports["LD_LIBRARY_PATH"] ?: "/vendor/lib:/system/lib").let { lp ->
             // Dalvik's java.library.path is this variable: System.loadLibrary("android_servers") only looks there,
@@ -255,6 +292,8 @@ class GuestRunner(
         e["ANDROID_ASSETS"] = img.exports["ANDROID_ASSETS"] ?: "/system/app"
         e["EXTERNAL_STORAGE"] = img.exports["EXTERNAL_STORAGE"] ?: img.sdcardPath
         if (jamVm) e[LegacyFirmware.VM_ENV] = LegacyFirmware.VM_JAM
+        // The behaviours of the former binary-patched translator builds, each in the circumstances its build was used in (see TranslatorModes)
+        if (arch == GuestArch.ARM) e.putAll(TranslatorModes.forArm(engine, img.api, img.release, QemuFallback.enabled(paths)))
         e["ASEC_MOUNTPOINT"] = img.exports["ASEC_MOUNTPOINT"] ?: "/mnt/asec"
         e["LOOP_MOUNTPOINT"] = img.exports["LOOP_MOUNTPOINT"] ?: "/mnt/obb"
         // Modified for AEmulator Plus (2026-11-06): jars the firmware's own libandroid_runtime registers classes from, but its init.rc leaves out (see BootClasspathRepair)
@@ -275,6 +314,8 @@ class GuestRunner(
         e["AEMU_RAM_KB"] = (guestRamMb(img.api, s.ramMb) * 1024L).toString()
         // Added for AEmulator Plus (2026-11-19): size of the disk the guest reports; libaemushim takes the free space from the phone
         if (s.storageGb > 0) e["AEMU_STORAGE_BYTES"] = StorageSpoof.bytes(s.storageGb).toString()
+        // Added for AEmulator Plus (2026-12-07): the SD card's own size and the guest paths that are the card (libaemushim; the 64-bit engines read dev/.aemu-sdcard)
+        SdCardSpoof.config(s)?.let { e.putAll(SdCardSpoof.env(it, img)) }
         // Added for AEmulator Plus (2026-11-26): the fb0 buffer count libui expects from the gralloc (libaemushim's hw_get_module sets it when the gralloc left it 0)
         if (fbCountFromGralloc) e["AEMU_FB_BUFFERS"] = GrallocProbe.FB_BUFFERS.toString()
         // Added for AEmulator Plus (2026-11-19): libaemushim answers /proc/cpuinfo from the cpuinfo of the chip the VM reports,
@@ -285,7 +326,12 @@ class GuestRunner(
         e["ASHMEM_SHIM_DIR"] = "/data/local/tmp"
         e["TZ"] = "UTC"
         // uname -r / os.version: qemu-user reports this release instead of the host kernel's
-        if (VmSettings.kernelCustom(img.settings)) e["QEMU_UNAME"] = VmSettings.kernelRelease(img.settings)
+        e["QEMU_UNAME"] = VmSettings.kernelRelease(img.settings, img.api, paths.root)
+        // Added for AEmulator Plus (2026-12-09): uname -v and /proc/version from the same settings as uname -r. qemu (and the 64-bit runner) only
+        // had the release, so uname -v printed a fixed "#1 SMP PREEMPT" (or the phone's own build date) and /proc/version a fixed 2018 line,
+        // ignoring the build counter, flags and date of the settings / of boot.img's banner.
+        e["QEMU_UNAME_VERSION"] = VmSettings.kernelVersion(img.settings, VmSettings.guestBuildDate(paths.root))
+        e["QEMU_PROC_VERSION"] = VmSettings.procVersion(img.settings, img.api, VmSettings.guestBuildDate(paths.root), paths.root).trim()
         e["DHD_FB_W"] = s.width.toString()
         e["DHD_FB_H"] = s.height.toString()
         e["DHD_IN_W"] = s.width.toString()
@@ -318,8 +364,40 @@ class GuestRunner(
         if (noTcgOpt) e["DHD_NO_TCGOPT"] = "1"
         for (t in userTokens.filter(::isEnvToken)) e[t.substringBefore('=')] = t.substringAfter('=')
         e.putAll(extra)
-        if (arch != GuestArch.ARM) archFixups(e)
+        // Fixed for AEmulator Plus (2026-12-13): on these engines a plain LD_PRELOAD is the translator's own, on the phone;
+        // the guest program's is DHD_ENV_LD_PRELOAD, and the shims already listed there have to stay.
+        extra["LD_PRELOAD"]?.let { dhdGuestPreload(e, it) }
+        e.remove(LegacyRootPackage.CHAINSDD_ENV)
+        e.remove(LegacyRootPackage.SUPERSU_QEMU_ENV)
+        e.remove("GUEST_SUPERSU_DAEMON")
+        chainsDdSu?.let { e[LegacyRootPackage.CHAINSDD_ENV] = it.absolutePath }
+        if (superSuQemu) {
+            e[LegacyRootPackage.SUPERSU_QEMU_ENV] = paths.root.absolutePath
+            if (extra["AEMU64_SUPERSU_CONTEXT"] == "1") e["GUEST_SUPERSU_DAEMON"] = "1"
+        }
+        // (the native engine returned at the top: every guest here is started by libqemu_aemuplus_x86 / libqemu_aemuplus_arm, which read GUEST_<X>)
+        archFixups(e)
         return e
+    }
+
+    /**
+     * Environment of a shell the host starts (adb shell / exec, the in-app terminal).
+     * Modified for AEmulator Plus (2026-12-18): [root] gives the shell the guest identity uid/gid 0 instead of 2000 (shell),
+     * like `adb root` on a userdebug build. It is the guest's own model of ids (the emulated credentials of the translator):
+     * the phone's kernel still sees the app's uid, so this widens nothing outside the VM.
+     */
+    internal fun shellEnv(root: Boolean = false): Map<String, String> {
+        val id = if (root) "0" else "2000"
+        return env(mapOf(
+            "HOME" to "/data/local/tmp",
+            "TERM" to "dumb",
+            "DHD_UID" to id,
+            "DHD_GID" to id,
+            "GUEST_UID" to id,
+            "GUEST_GID" to id,
+            "GUEST_EUID" to id,
+            "GUEST_EGID" to id,
+        ))
     }
 
     /**
@@ -332,7 +410,7 @@ class GuestRunner(
     private fun archFixups(e: MutableMap<String, String>) {
         if (!arch.supportsNoSmc) { e.remove("DHD_NO_SMC"); e.remove("GUEST_NO_SMC") }
         // The stand variables (binder socket, framebuffer size, input socket, creds, owners, sdcard, net ports, uid/gid...)
-        // are named DHD_<X> for the ARM translators (libqemu_kk/gb), but libqemu_kk_i386.so (QEMU 8.2 + SENSES patches) only
+        // are named DHD_<X> for the ARM translators (libqemu_kk/gb), but libqemu_aemuplus_x86.so (QEMU 8.2 + SENSES patches) only
         // reads GUEST_<X>. With DHD_BINDER alone the x86 guest never gets a /dev/binder ("GUEST_BINDER не задан — открытие
         // отклонено" -> ENOENT): servicemanager, surfaceflinger and every other native service abort, zygote segfaults.
         // dhdrun keeps GUEST_* (it only strips DHD_*), and qemu hides GUEST_* from the guest's own environment.
@@ -354,7 +432,8 @@ class GuestRunner(
         if (!qemu.canExecute()) return -1 to "no qemu"
         val pb = ProcessBuilder(cmdline(argv)).directory(paths.bin).redirectErrorStream(true)
         pb.environment().clear()
-        pb.environment().putAll(env(extra))
+        // (only derive_classpath is named to env(): every other one-shot command keeps the environment it had)
+        pb.environment().putAll(env(extra, argv.firstOrNull()?.takeIf { it == DERIVE_CLASSPATH }))
         val p = pb.start()
         val sb = StringBuilder()
         val t = Thread {
@@ -367,6 +446,25 @@ class GuestRunner(
     }
 
     companion object {
+        private const val DERIVE_CLASSPATH = "/apex/com.android.sdkext/bin/derive_classpath"
+
+        private fun joinPreload(a: String?, b: String): String =
+            (a.orEmpty().split(':') + b.split(':')).filter { it.isNotEmpty() }.distinct().joinToString(":")
+
+        /** Native engine, 32-bit program: [preload] joins the guest-only LD_PRELOAD that qemu-user takes from QEMU_SET_ENV. */
+        internal fun qemuGuestPreload(e: MutableMap<String, String>, preload: String) {
+            val set = e["QEMU_SET_ENV"].orEmpty().split(',').filter { it.isNotEmpty() }
+            val have = set.firstOrNull { it.startsWith("LD_PRELOAD=") }?.removePrefix("LD_PRELOAD=")
+            e.remove("LD_PRELOAD")
+            e["QEMU_SET_ENV"] = (set.filterNot { it.startsWith("LD_PRELOAD=") } + ("LD_PRELOAD=" + joinPreload(have, preload))).joinToString(",")
+        }
+
+        /** 32-bit engines: [preload] is added to the guest's preload list; the translator's own LD_PRELOAD stays unset. */
+        internal fun dhdGuestPreload(e: MutableMap<String, String>, preload: String) {
+            e.remove("LD_PRELOAD")
+            e["DHD_ENV_LD_PRELOAD"] = joinPreload(e["DHD_ENV_LD_PRELOAD"], preload)
+        }
+
         /** PATH for an interactive/adb shell: /system/bin and /system/xbin first (the firmware's /sbin-first PATH breaks pm/am) */
         fun shellPath(path: String?): String {
             val rest = (path ?: "").split(':').filter { it.isNotEmpty() && it != "/system/bin" && it != "/system/xbin" }

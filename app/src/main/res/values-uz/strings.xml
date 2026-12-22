@@ -154,7 +154,7 @@
     <string name="vs_strace">Xizmatlarning tizim chaqiruvlarini kuzatish</string>
     <string name="vs_strace_sub">Xizmat nomlari vergul bilan ajratiladi, masalan: mediaserver,zygote. Bu xizmatlarni sekinlashtiradi va kuzatuvni ularning jurnallariga yozadi. Keyingi yuklanishda qoʻllanadi.</string>
     <string name="vs_wifi">Wi-Fi tarmogʻi</string>
-    <string name="vs_wifi_sub">Xostning internetini VM ga Ethernet oʻrniga ulangan Wi-Fi tarmogʻi sifatida koʻrsatadi. Android 2.3 va 4.0–17 (8–17: tajribaviy). Keyingi yuklanishda qoʻllanadi.</string>
+    <string name="vs_wifi_sub">Xostning internetini VM ga Ethernet oʻrniga ulangan Wi-Fi tarmogʻi sifatida koʻrsatadi. Android 1.0–17 (8–17: tajribaviy). Keyingi yuklanishda qoʻllanadi.</string>
     <string name="vs_wifi_ssid">Tarmoq nomi (SSID)</string>
     <string name="vs_wifi_ssid_sub">32 baytgacha</string>
     <string name="vs_wifi_ssid_error">Tarmoq nomi boʻsh boʻlishi mumkin emas</string>
@@ -193,7 +193,7 @@
     <string name="m_call">Soxta kiruvchi qoʻngʻiroq</string>
     <string name="m_call_ring">Qoʻngʻiroq</string>
     <string name="fw_folder_title">Papkadagi proshivkalar</string>
-    <string name="fw_folder_import">Import</string>
+    <string name="fw_folder_import">Import qilish</string>
     <string name="m_reboot_recovery">Tiklash rejimiga qayta yuklash</string>
     <string name="m_reboot_system">Tizimga qayta yuklash</string>
     <string name="vs_recovery">Tiklash</string>
@@ -283,7 +283,7 @@
     <string name="catalog_open">ROM katalogini ochish</string>
     <string name="catalog_roms">ROMlar</string>
     <string name="catalog_source">Katalog manbasi</string>
-    <string name="catalog_url">rom.list URL</string>
+    <string name="catalog_url">rom.list manzili</string>
     <string name="catalog_url_hint">HTTP yoki HTTPS URL. HTTPS tavsiya etiladi.</string>
     <string name="catalog_reset_source">Standart URL ni tiklash</string>
     <string name="catalog_refresh">Yangilash</string>
@@ -347,7 +347,7 @@
     <string name="as_cutout_barrier_sub">VM ekranini kamera kesimi yoki notch’dan uzoqda saqlash. Oʻchiq boʻlsa, uning ortida toʻliq ekran ruxsat etiladi. VM qayta ochilganda qoʻllanadi.</string>
     <string name="as_navbar_style">Navigatsiya paneli uslubi</string>
     <string name="as_navbar_original">Asl</string>
-    <string name="as_navbar_sunset">Sunset</string>
+    <string name="as_navbar_sunset">Shafaq</string>
     <string name="as_navbar_holo">Holo</string>
     <string name="m_rotate_failed">Mehmon Android ekranni burolmadi. VM jurnallarini tekshiring.</string>
     <string name="vs_disable_google">Google ilovalarini oʻchirish</string>
@@ -415,7 +415,7 @@
     <string name="th_export">Fayl sifatida ulashish</string>
     <string name="th_new">Yangi mavzu</string>
     <string name="th_new_name">Mening mavzum</string>
-    <string name="th_import">Import…</string>
+    <string name="th_import">Import qilish…</string>
     <string name="th_exported">Mavzu saqlandi</string>
     <string name="th_imported">Mavzu import qilindi va tanlandi</string>
     <string name="th_failed">Bajarib boʻlmadi: %1$s</string>
@@ -463,14 +463,10 @@
     <string name="m_vnc_started">VNC: %1$s, parol %2$s</string>
     <string name="m_record">Ekranni yozib olish</string>
     <string name="m_record_stop">Yozib olishni toʻxtatish</string>
-    <string name="vs_native32">Apparat 32 bitli bajarish</string>
-    <string name="vs_native32_sub">Tarjimonlarni chetlab oʻtib, protsessorda (AArch32 EL0) toʻgʻridan-toʻgʻri bajarish; unumdorlik katta oshadi.</string>
-    <string name="vs_native32_unsupported">Qurilmangiz protsessori apparat 32 bitli (AArch32 EL0) rejimni qoʻllab-quvvatlamaydi; QEMU tarjimasidan foydalanildi.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Virtual mashina qoʻshish</string>
     <string name="vmos_tab_roms">Oʻrnatilgan ROMlar</string>
     <string name="vmos_preset_title">Unumdorlik andozasi</string>
-    <string name="vmos_preset_perf">Unumdorlik</string>
     <string name="vmos_preset_balanced">Muvozanatli</string>
     <string name="vmos_preset_lite">Yengil / kam RAM</string>
     <string name="lib_title">Proshivkalar kutubxonasi</string>
@@ -565,7 +561,7 @@
     <string name="vs_soc">Mehmonga e’lon qilinadigan chip (SoC)</string>
     <string name="vs_soc_sub">/proc/cpuinfo va /sys/devices/soc0 ga, shuningdek ro.board.platform (barcha Android versiyalari) va ro.soc.model / ro.soc.manufacturer (Android 12+) xossalariga yoziladi. Yadro soni va CPU chastotalari unga ergashadi. Virtual mashinani to‘liq qayta ishga tushirgandan keyin kuchga kiradi.</string>
     <string name="vs_soc_default">Standart (%1$s)</string>
-    <string name="vs_soc_host">Ushbu qurilma (ushbu telefon)</string>
+    <string name="vs_soc_host">Standart</string>
     <string name="vs_soc_custom">O‘zimniki</string>
     <string name="vs_soc_preset">Tayyor to‘plam</string>
     <string name="vs_soc_preset_title">Chip tanlang</string>
@@ -589,4 +585,538 @@
     <string name="vs_gl_trace_sub">Xotirada GPU ko‘prigining oxirgi 16 000 chaqiruvini GL xatosi va har bir chizish holati bilan saqlaydi va ularni jurnal eksportiga gl-trace.txt sifatida qo‘shadi. Chizishni biroz sekinlashtiradi, shuning uchun odatda o‘chirilgan qoldiring. Noto‘g‘ri chiziladigan ekranni oching, so‘ng jurnallarni eksport qiling. Keyingi ishga tushishda kuchga kiradi.</string>
     <string name="vs_folder_share">Jildni ulashish</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Qoʻshimcha yuklash xossalari</string>
+    <string name="vs_boot_props_sub">Har satrda bitta key=value, telefonning bootloader\'i kabi yuklashda tizimga beriladi (MIUI nom, hudud, fon rasmlari va oldindan o\'rnatilgan ilovalarni shulardan tanlaydi). Ularni haqiqiy telefondan getprop bilan ko\'chiring, mas. ro.boot.hwc, ro.boot.hwversion va ro.boot.product.hardware.sku. Keyingi yuklashda qo\'llanadi.</string>
+    <string name="vs_wifi_network_n">Tarmoq %1$d</string>
+    <string name="vs_wifi_extra_dup">Bu nom allaqachon boshqa tarmoq tomonidan ishlatilmoqda</string>
+    <string name="vs_wifi_extra_remove">Olib tashlash</string>
+    <string name="vs_wifi_count">Tarmoqlar soni</string>
+    <string name="vs_wifi_count_sub">+ oxiriga tarmoq qo\'shadi, − oxirgisini olib tashlaydi</string>
+    <string name="vs_wifi_security">Xavfsizlik</string>
+    <string name="vs_wifi_sec_none">Yo\'q (ochiq)</string>
+    <string name="vs_wifi_secure_sub">8–63 belgi</string>
+    <string name="vs_wifi_password_need">8–63 belgidan foydalaning</string>
+    <string name="vs_wifi_auto">Avtomatik ulanadi</string>
+    <string name="vs_wifi_auto_sub">Yuklashda birinchi tarmoqqa ulanadi. O\'chirilgan: VM o\'z sozlamalarida tarmoqqa ulanmaguncha Wi-Fi\'siz (internetsiz) ishga tushadi. Tarmoq o\'zgarishlari VM ishlayotganda qo\'llanadi.</string>
+    <string name="vs_wifi_speed">Tezlik chegarasi</string>
+    <string name="vs_wifi_speed_hint">mas. 50</string>
+    <string name="vs_wifi_speed_none">Cheklovsiz</string>
+    <string name="vs_wifi_speed_set">Ulanish tezligi %1$s</string>
+    <string name="vs_wifi_speed_error">Raqam kiriting (2000 Gbps gacha)</string>
+    <string name="vs_ota_needs_base">Bu A/B yangilanishi (payload.bin). Eski %1$s obrazini qayta yaratish uchun ilovaga shu VM import qilingan to\'liq firmware kerak (uning OTA zip yoki payload.bin). U faqat o\'qiladi va yangilanish vaqtida bo\'sh joy talab qiladi.</string>
+    <string name="vs_ota_pick_base">Asosiy firmware tanlash…</string>
+    <string name="vs_ota_base_chosen">Asosiy firmware tanlandi (o\'zgartirish uchun bosing)</string>
+    <string name="vs_wifi_band">Chastota diapazoni</string>
+    <string name="vs_wifi_standard">Wi-Fi standarti</string>
+    <string name="ota_auto_title">Tizim yangilanishi</string>
+    <string name="ota_auto_preparing">Yangilanish paketi tekshirilmoqda…</string>
+    <string name="ota_auto_working">Yangilanish o\'rnatilmoqda… %1$s</string>
+    <string name="ota_auto_failed_title">Yangilanish o\'rnatilmadi</string>
+    <string name="ota_auto_failed">%1$s\n\nTizim avvalgidek qoldi.</string>
+    <string name="ota_auto_boot">Tizimni ishga tushirish</string>
+    <string name="ota_auto_recovery">Recovery ochish</string>
+    <string name="th_brand_other">Boshqa brendlar</string>
+    <string name="sk_dpi">Zichlik (dpi)</string>
+    <string name="sk_dpi_sub">Bo\'sh = avtomatik: bu skin nomlangan haqiqiy telefon, aks holda o\'lchamdan taxmin.</string>
+    <string name="sk_dpi_auto">Bo\'sh = avtomatik (bu o\'lcham uchun %1$d dpi).</string>
+    <string name="sk_cutout">Kamera o\'yig\'i</string>
+    <string name="sk_cutout_none">Yo\'q</string>
+    <string name="sk_cutout_notch">O\'yqich (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Markazda teshik (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Chapda teshik (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Tomchi o\'yqich</string>
+    <string name="sk_overlay_pick">Qatlam rasmi…</string>
+    <string name="sk_overlay_remove">Qatlamni olib tashlash</string>
+    <string name="sk_overlay_note">Shaffof sohalari bor PNG, bu skin tizim ekrani ustiga cho\'zilib, o\'yig\'dan keyin chiziladi. Faqat chizma: tizim baribir butun ekranni ko\'radi.</string>
+    <string name="nav_dock">Suzuvchi tugmalar panelini mahkamlash</string>
+    <string name="vs_sec_emulation">Emulyatsiya</string>
+    <string name="vs_sec_memory">Xotira</string>
+    <string name="vs_sec_os_behavior">OS xatti-harakati</string>
+    <string name="vs_sec_hardware">Uskuna</string>
+    <string name="vs_sec_os_image">OS obrazi</string>
+    <string name="vs_sec_input">Kiritish</string>
+    <string name="vs_sec_debug">Debug</string>
+    <string name="vs_vpn">VPN ilovalari</string>
+    <string name="vs_vpn_sub">Tizim ichidagi VPN ilovasiga o\'z tunnelini yaratishga ruxsat beradi. Tunnel ochiq turganda TCP, UDP va DNS (IPv4 va IPv6) undan o\'tadi. HTTP debugger yoniq turganda o\'chiriladi. Keyingi to\'liq ishga tushirishda qo\'llanadi.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Avtomatik</string>
+
+    <string name="setting_btn_export">Eksport…</string>
+
+    <string name="setting_btn_import">Import qilish…</string>
+
+    <string name="setting_btn_browse">Ko\'rish…</string>
+
+    <string name="setting_btn_reset">Tiklash…</string>
+
+    <string name="vm_export_sub">Bu VM ni zaxira nusxasi sifatida saqlash yoki boshqa qurilmaga ko\'chirish mumkin bo\'lgan ‎.aessvm‎ fayli sifatida saqlang. Tizim, VM sozlamalari va foydalanuvchi ma\'lumotlarini qo\'shishni o\'zingiz hal qilasiz.</string>
+
+    <string name="vm_import_settings_sub">Ushbu VM ga ‎.aessvm‎ faylidan VM sozlamalarini yuklang. Bu VM ning proshivkasi va ma\'lumotlari o\'zgarmaydi.</string>
+
+    <string name="vmf_browse_sub">Ushbu VM ichidagi fayllarni ko\'ring. Ularni qurilmangizga nusxalang, qurilmadan fayl qo\'shing, fayl va papkalarni yarating, nomini o\'zgartiring yoki o\'chiring.</string>
+
+    <string name="vm_reset_sub">Mehmon ilovalari, hisoblar, sozlamalar va ichki ma\'lumotlarni (‎/data‎ va ‎/cache‎) butunlay o\'chiradi. Proshivka, VM sozlamalari va umumiy SD karta papkasi saqlanadi. Avval VM ni o\'chiring.</string>
+
+    <string name="vmf_import_host">Qurilmadan fayllarni import qilish</string>
+
+    <string name="vmf_importing">Fayllar import qilinmoqda…</string>
+
+    <string name="vmf_import_destination">Fayllar VM ning ‎/data/local/tmp‎ manziliga nusxalanadi. Avval barcha ishlab turgan VM larni to\'xtating.</string>
+
+    <string name="vmf_import_done">%1$d fayl import qilindi.</string>
+
+    <string name="vs_skin">Ekran qobig\'i</string>
+
+    <string name="vs_skin_default">Standart qobiq: %1$s</string>
+
+    <string name="vs_skin_size">Mehmon ekrani standart: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Qobiq o\'lchamlari (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Qobiq o\'lchamlari (bu qobiq ko\'rsatmaydi)</string>
+
+    <string name="th_vm_title">Bu VM uchun qobiq</string>
+
+    <string name="th_vm_sub">Faqat shu VM uchun qurilma qobig\'ini tanlang yoki standart qobiqni qoldiring. Qobiq mehmon ekranini ko\'rsatilayotgan telefon yoki planshet o\'lchamiga moslaydi.</string>
+
+    <string name="th_vm_default">Standart qobiq</string>
+
+    <string name="th_vm_default_sub">Hozir: %1$s (ilova sozlamalarida tanlangan)</string>
+
+    <string name="th_default_hint">Bu har bir VM ning standart qobig\'i; VM o\'z sozlamalarida o\'z qobig\'ini ishlatishi mumkin. Har bir qobiq ko\'rsatilayotgan haqiqiy qurilmaning mehmon ekrani o\'lchamini bildiradi.</string>
+
+    <string name="vi_mouse">Sichqoncha</string>
+
+    <string name="vi_mouse_sub">Emulyatsiya qilingan touchpad sensorli ekran o\'rnini bosadi: ekran sichqoncha gilami bo\'ladi. Keyingi to\'liq yuklashda kuchga kiradi.</string>
+
+    <string name="vi_keyboard_sub">Emulyatsiya qilingan apparat klaviaturasi va klaviatura tugmasi (yoki qobiq chizadigan tugmalar). Sensor va sichqoncha o\'zgarmaydi. Keyingi to\'liq yuklashda kuchga kiradi.</string>
+
+    <string name="sk_key_mode">Displey rejimini almashtirish</string>
+
+    <string name="sk_key_mode_short">Rejim</string>
+
+    <string name="sk_key_spen">S-Pen almashtirgichi</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">S-Pen yon tugmasi</string>
+
+    <string name="sk_key_spen_button_short">Qalam tugmasi</string>
+
+    <string name="sk_keys_keyboard">Klaviatura tugmalari</string>
+
+    <string name="sk_keys_keypad">Raqamli klaviatura tugmalari</string>
+
+    <string name="sk_keys_gamepad">Gamepad tugmalari (Xperia Play)</string>
+
+    <string name="sk_keys_back">Orqaga</string>
+
+    <string name="sk_mode_n">Rejim %1$d</string>
+
+    <string name="sk_mode_add">Ikkinchi displey rejimini qo\'shish</string>
+
+    <string name="sk_mode_remove">Ikkinchi displey rejimini olib tashlash</string>
+
+    <string name="sk_pad_sub">Bir tugmani tanlang, so\'ng rasmda sariq katakni uning ustiga tortib olib boring. Bu kiritish usuli qurilma sozlamalarida yoqilgan bo\'lsa ishlaydi; uning suzuvchi oynasi ochilmaydi.</string>
+
+    <string name="sk_help">Yordam</string>
+
+    <string name="sk_help_next">Keyingi</string>
+
+    <string name="sk_help_done">Tayyor</string>
+
+    <string name="sk_help_skip">O\'tkazib yuborish</string>
+
+    <string name="sk_help_page">%1$d / %2$d</string>
+
+    <string name="sk_help_1_t">1. Telefon rasmini qo\'shing</string>
+
+    <string name="sk_help_2_t">2. Ekranni moslashtiring</string>
+
+    <string name="sk_help_3_t">3. O\'lcham va zichlik</string>
+
+    <string name="sk_help_4_t">4. Rasm ustidagi tugmalar</string>
+
+    <string name="sk_help_5_t">5. LED, kesim va uslub</string>
+
+    <string name="sk_help_6_t">6. Ikkinchi displey rejimi (ixtiyoriy)</string>
+
+    <string name="sk_help_1">"Yangi PNG qo\'shish" (o\'ng pastda) ni bosing va telefon rasmini tanlang. Shaffof ekranli PNG eng yaxshi. Ilova ekranни o\'zi topishga urinadi.</string>
+
+    <string name="sk_help_2">Moviy hudud mehmon ekrani ko\'rsatiladigan joy. Ko\'chirish uchun torting, o\'lchamini o\'zgartirish uchun burchakdagi oq nuqtani torting. ⋮ menyusidagi "Ekranни avtomatik topish" yana urinadi.</string>
+
+    <string name="sk_help_3">"O\'lchamni tanlash" (chap pastda) ni bosing va rasmdagi telefonning ekran o\'lchami hamda dpi sini belgilang. Moviy hudud o\'lcham o\'zgarganda bu shaklni saqlaydi. Avtomatik qiymat uchun dpi ni bo\'sh qoldiring.</string>
+
+    <string name="fb_title_save">Papkaga saqlash</string>
+
+    <string name="fb_file_name">Fayl nomi</string>
+
+    <string name="fb_replace_title">Fayl almashtirilsinmi?</string>
+
+    <string name="fb_replace_text">%1$s bu papkada allaqachon bor. Almashtirilsinmi?</string>
+
+    <string name="fb_replace">Almashtirish</string>
+
+    <string name="fb_not_writable">Bu papkaga yozib bo\'lmaydi. Boshqasini tanlang.</string>
+
+    <string name="fb_search_truncated">Birinchi %1$d moslik ko\'rsatilmoqda. Qidiruvni toraytirish uchun nomning ko\'proq qismini yozing.</string>
+
+    <string name="m_install_app">Telefondan ilova o\'rnatish…</string>
+
+    <string name="m_install_app_sub">Bu telefonda allaqachon o\'rnatilgan ilovaning APK sini tizimga nusxalab o\'rnating.</string>
+
+    <string name="m_install_app_title">Bu telefondan ilova tanlang</string>
+
+    <string name="m_install_app_search">Ilovalarni qidirish</string>
+
+    <string name="m_install_app_empty">Ilova topilmadi</string>
+
+    <string name="m_install_app_done">%1$s o\'rnatildi</string>
+
+    <string name="m_install_app_start">%1$s o\'rnatilmoqda…</string>
+
+    <string name="m_install_app_no_apk">Bu ilovaning APK si o\'qilmaydi</string>
+
+    <string name="m_install_obb">O\'yin ma\'lumotlari nusxalanmoqda…</string>
+
+    <string name="m_install_bundle_empty">Bu faylda o\'rnatiladigan APK topilmadi</string>
+
+    <string name="m_install_bundle_needs_api21">Bu fayl bir nechta APK ga bo\'lingan va Android 5.0 yoki yangirog\'ini talab qiladi</string>
+
+    <string name="m_install_abi_hint">Ilovaning native kutubxonalari (%1$s) bu tizimga mos emas, shuning uchun ishlamasligi mumkin.</string>
+
+    <string name="catalog_search">ROM qidirish</string>
+
+    <string name="catalog_search_hint">Nom, versiya, muallif, tavsif</string>
+
+    <string name="catalog_search_close">Qidiruvni yopish</string>
+
+    <string name="catalog_search_clear">Qidiruvni tozalash</string>
+
+    <string name="catalog_search_empty">Qidiruvingizga mos ROM yo\'q.</string>
+
+    <string name="vmf_add_from_device">Qurilmadan fayl qo\'shish</string>
+
+    <string name="vmf_replace_from_device">Qurilmadan almashtirish</string>
+
+    <string name="vmf_replace_confirm_title">Fayl almashtirilsinmi?</string>
+
+    <string name="vmf_replace_confirm">VM dagi «%1$s» ni qurilmadagi «%2$s» bilan almashtirilsinmi? Eski mazmun yo\'qoladi.</string>
+
+    <string name="vmf_result_added">Qo\'shildi: %1$d. Band nomga raqam berildi.</string>
+
+    <string name="vmf_result_replaced">«%1$s» almashtirildi.</string>
+
+    <string name="vmf_working_add">Qo\'shilmoqda…</string>
+
+    <string name="vmf_working_replace">Almashtirilmoqda…</string>
+
+    <string name="sk_help_6">⋮ menyusidagi "Ikkinchi displey rejimini qo\'shish" qobiqqa boshqa ko\'rinish beradi, masalan chiqarilgan klaviatura yoki ochilgan yig\'ma qurilma. Chiplar bilan 1 va 2 rejim o\'rtasida almashib, har birini tahrirlang va har biriga "Displey rejimini almashtirish" tugmasini qo\'shing, shunda VM almashtira oladi. Tugagach Saqlash ni bosing. Bu yordam doim yuqoridagi ? orqasida.</string>
+
+    <string name="vmf_replace_not_file">Faqat oddiy faylni almashtirish mumkin.</string>
+
+    <string name="vi_xperia_play_sub">Xperia Play slayder kalitini mehmon ichida ro\'yxatdan o\'tkazadi va navigatsiya panelida raqamli klaviaturani chiqarib-yig\'uvchi tugma qo\'shadi. Chiqarilgan holatda suzuvchi gamepad tugmalarini mehmonga yuboradi va proshivka slayderni ochiq ko\'radi (ekran qulfi chetlab o\'tiladi). Analog touchpadlar emulyatsiya qilinmaydi. Faqat R800 uchun; VM ni to\'liq qayta ishga tushirish kerak.</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d natija</item>
+        <item quantity="other">%d natija</item>
+    </plurals>
+
+    <string name="sk_help_4">⋮ menyusidan "Apparat tugmasini qo\'shish" ni tanlang: Back, Home, klaviatura, raqamli klaviatura, gamepad yoki S-Pen almashtirgichi. Ekran ostida sariq katak paydo bo\'ladi: uni rasmdagi tugma ustiga torting va o\'lchamini o\'zgartiring. VM da o\'sha joyga tegish tugmani bosadi va uning suzuvchi oynasi ko\'rinmaydi. Tanlash uchun katakka bosing, so\'ng "Tanlangan tugmani olib tashlash".</string>
+
+    <string name="sk_help_5">Qizil LED nuqtasini telefonning bildirishnoma chirog\'i turgan joyga torting. Slayder belgisi (o\'ng pastda) ranglar, ekran burchaklari, kamera kesimi va ustki qatlam rasmini ochadi.</string>
+
+    <string name="vi_xperia_play">Xperia Play slayderi va gamepad</string>
+
+    <string name="vi_xperia_play_toggle">Xperia Play gamepadini chiqarish</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Vulkan renderi</string>
+    <string name="vs_vulkan_sub">Android 7.0+ 64 bitli mehmonlarga telefonning GPU\'sida ishlaydigan Vulkan 1.0 drayverini beradi. Eksperimental. Keyingi ishga tushirishda kuchga kiradi.</string>
+    <string name="vs_wifi_emulated_ssid_sub">32 tagacha UTF-16 birlik yoki ba’zi Unicode nomlari uchun 96 UTF-8 bayt</string>
+    <string name="m_sms_sender_hint">Telefon raqami yoki jo‘natuvchi nomini kiriting. Modem chegarasidan oshgan nomlar to‘g‘ridan-to‘g‘ri mehmonning kiruvchi xabarlariga tushadi.</string>
+    <string name="m_sms_inbox_saved">SMS mehmonning kiruvchi xabarlariga qo‘shildi</string>
+    <string name="vs_sd">SD karta</string>
+    <string name="vs_sd_off">Oʻchiq (faqat umumiy papka)</string>
+    <string name="vs_sd_dir">Xost papkasi</string>
+    <string name="vs_sd_img">Disk tasviri (.img)</string>
+    <string name="vs_sd_sub">Siz tanlagan oʻlchamdagi xotira kartasi, u telefondagi papkaga tayanadi (standart: telefon xotirasidagi AEmuPlus-SD). Boʻsh joy hech qachon telefondagi haqiqiy boʻsh joydan koʻp boʻlmaydi, band = oʻlcham − boʻsh: telefonda 256 GB dan 254 GB band boʻlsa, 16 GB karta 16 dan 14 GB bandligini koʻrsatadi. VM toʻliq qayta ishga tushirilgandan keyin kuchga kiradi.</string>
+    <string name="vs_sd_dir_label">Telefondagi papka</string>
+    <string name="vs_sd_size">Karta oʻlchami</string>
+    <string name="vs_sd_custom">Maxsus</string>
+    <string name="vs_sd_custom_hint">Maxsus oʻlcham (GB)</string>
+    <string name="vs_sd_brand">Karta brendi</string>
+    <string name="vs_sd_brand_sub">Karta bildiradigan ishlab chiqaruvchi (/sys ichidagi ishlab chiqaruvchi id, OEM id va mahsulot nomi).</string>
+    <string name="vs_sd_kind">Karta turi</string>
+    <string name="vs_sd_kind_auto">Oʻlchamga qarab</string>
+    <string name="vs_sd_kind_sub">SD, SDHC yoki SDXC. Oʻlchamga qarab: 2 GB gacha SD, 32 GB gacha SDHC, undan yuqorisi SDXC.</string>
+    <string name="vs_camera_custom">Maxsus kamera xususiyatlari</string>
+    <string name="vs_camera_custom_sub">Oʻchiq: telefon kameralari taklif qiladigan hamma narsa uzatiladi. Yoqilgan: har bir kamerani quyida sozlang. Telefonnikidan past qiymat bildiriladi va kamroq beradi; yuqori qiymat kiritilganidek bildiriladi, lekin telefon imkoni boricha beradi. Boʻsh = telefonning oʻz qiymati.</string>
+    <string name="vs_camera_none">Xost kamerasi topilmadi (yoki kamera ruxsati hali berilmagan)</string>
+    <string name="vs_camera_rear">Orqa</string>
+    <string name="vs_camera_front">Old</string>
+    <string name="vs_camera_summary">Suratlar %1$s MP gacha (%2$s), oldindan koʻrish %3$s, video %4$s, %5$d fps, zum %6$.1f× gacha</string>
+    <string name="vs_camera_photo">Surat oʻlchami (koʻpi bilan)</string>
+    <string name="vs_camera_preview">Oldindan koʻrish oʻlchami</string>
+    <string name="vs_camera_video">Video oʻlchami</string>
+    <string name="vs_camera_fps">Kadr chastotasi (koʻpi bilan)</string>
+    <string name="vs_camera_zoom">Zum (koʻpi bilan)</string>
+    <string name="vs_camera_host_auto">Xost (avto)</string>
+    <string name="vs_camera_same_preview">Oldindan koʻrishdek</string>
+    <string name="vs_camera_host_value">Xost: %1$s</string>
+    <string name="vs_camera_modules">Kamera modullari</string>
+    <string name="vs_camera_lens">Kamera %1$d · %2$s (xost linzasi %3$s)</string>
+    <string name="vs_camera_gives">(telefon %1$s beradi)</string>
+    <string name="vs_camera_custom_value">Maxsus</string>
+    <string name="vs_camera_host_details">Telefon kamerasi</string>
+    <string name="vs_camera_d_res">Ruxsat %1$s MP · maks. ruxsat %2$s MP</string>
+    <string name="vs_camera_d_aperture">Diafragma f/%1$s</string>
+    <string name="vs_camera_d_focal">Fokus masofasi %1$s mm (35 mm ekvivalenti %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Datchik %1$s × %2$s mm, diagonal %3$s mm, piksel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Koʻrish burchagi %1$s° (D), %2$s° (H) · krop-faktor %3$s×</string>
+    <string name="vs_camera_d_focus">Fokus rejimlari: %1$s</string>
+    <string name="vs_camera_d_zoom">Zum %1$s× gacha</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Rang filtri %1$s · yoʻnalish %2$d° · chaqnoq %3$s</string>
+    <string name="vs_camera_d_video">Video %1$s gacha</string>
+    <string name="vs_camera_d_level">Camera2 darajasi: %1$s</string>
+    <string name="vs_camera_d_formats">Mehmon tizimga uzatiladi: %1$s</string>
+    <string name="vs_camera_d_formats_host">Faqat telefonda (hali uzatilmaydi): %1$s</string>
+    <string name="vs_camera_yes">ha</string>
+    <string name="vs_camera_no">yoʻq</string>
+    <string name="vs_camera_aperture">Diafragma (f-soni)</string>
+    <string name="vs_camera_focal">Fokus masofasi (mm)</string>
+    <string name="vs_camera_sensor_w">Datchik kengligi (mm)</string>
+    <string name="vs_camera_iso_min">ISO, eng past</string>
+    <string name="vs_camera_iso_max">ISO, eng yuqori</string>
+    <string name="vs_camera_cfa">Rang filtri</string>
+    <string name="vs_camera_orientation">Datchik yoʻnalishi</string>
+    <string name="vs_camera_flash">Chaqnoq</string>
+    <string name="vs_camera_level">Bildiriladigan Camera2 apparat darajasi</string>
+    <string name="vs_camera_level_auto">Bu kamera bajaradigani (cheklangan)</string>
+    <string name="vs_camera_focus_modes">Fokus rejimlari</string>
+    <string name="vs_fingerprint">Barmoq izi datchigi</string>
+    <string name="vs_fingerprint_sub">BiometricPrompt va FingerprintManager ilovalari uchun mehmon tizimda barmoq izi datchigini emulyatsiya qiladi.</string>
+    <string name="m_fingerprint">Barmoq izi datchigi</string>
+    <string name="m_fingerprint_hint">Mehmon ilovalarda biometrik tasdiqlash uchun barmoq izi datchigiga tegishni simulyatsiya qiling.</string>
+    <string name="m_fingerprint_id">Barmoq ID si</string>
+    <string name="m_fingerprint_match">Tegish (mos)</string>
+    <string name="m_fingerprint_reject">Tegish (rad)</string>
+    <string name="m_fingerprint_enroll">Barmoqni qayd etish</string>
+    <string name="m_fingerprint_remove">Barmoq izlarini tozalash</string>
+    <string name="m_fingerprint_match_sent">%1$d-barmoq uchun mos tegish yuborildi</string>
+    <string name="m_fingerprint_reject_sent">Tanilmagan tegish hodisasi yuborildi</string>
+    <string name="m_fingerprint_enrolled">%1$d-barmoq qayd etildi</string>
+    <string name="m_fingerprint_removed">%1$d-barmoq tozalandi</string>
+    <string name="vs_scale_1x">1× piksel masshtabi</string>
+    <string name="vs_scale_1x_sub">VM ni choʻzmasdan, sozlangan piksel oʻlchamida (1:1 fizik piksel) koʻrsatadi, faqat oyna kichik boʻlsa kichraytiradi. Qurilma qobigʻi faol boʻlsa eʼtiborga olinmaydi.</string>
+    <string name="m_fold_screen">Ekranni buklash</string>
+    <string name="m_fold_title">Buklanadigan ekran holati</string>
+    <string name="m_fold_unfolded">Ochilgan (tekis)</string>
+    <string name="m_fold_half">Yarim ochiq (Flex)</string>
+    <string name="m_fold_closed">Buklangan (yopiq)</string>
+    <string name="m_fold_simulated">Buklanish holati: %1$s</string>
+    <string name="sk_hide_led">LED ni yashirish</string>
+    <string name="sk_show_led">LED ni koʻrsatish</string>
+    <string name="vs_sec_all">Hammasi</string>
+    <string name="vs_expand">Menyuni yoyish</string>
+    <string name="vs_contract">Menyuni yigʻish</string>
+    <string name="vs_resize">Oyna oʻlchamini oʻzgartirish uchun torting</string>
+    <string name="vs_columns">Ustunlar</string>
+    <string name="vs_col_auto">Avto</string>
+    <string name="vs_col_n">%1$d ustun</string>
+    <string name="m_gps">GPS menejeri</string>
+    <string name="vs_gps">Emulyatsiya qilingan GPS</string>
+    <string name="vs_gps_sub">Mehmon tizimga GPS qabul qilgichi beradi va ⋮ menyusiga GPS menejerini qoʻshadi: VM ishlayotganda koordinatalarni kiriting, xaritadan nuqta tanlang yoki joylashuvni harakatlantiring. Ilovalar soxta joylashuv emas, sunʼiy yoʻldoshlar va NMEA bilan haqiqiy GPS maʼlumotini oladi. Ular GPS yoʻq desa, mehmon tizimda joylashuvni yoqing. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Mehmon tizimning GPS qabul qilgichi ulandi.</string>
+    <string name="gps_guest_waiting">Mehmon tizimning GPS qabul qilgichi kutilmoqda (tizim yuklangach ulanadi).</string>
+    <string name="gps_now">Mehmon tizim %1$s nuqtasida</string>
+    <string name="gps_lat">Kenglik</string>
+    <string name="gps_lon">Uzunlik</string>
+    <string name="gps_alt">Balandlik (m)</string>
+    <string name="gps_acc">Aniqlik (m)</string>
+    <string name="gps_apply">Joylashuvni oʻrnatish</string>
+    <string name="gps_map">Xaritadan tanlash</string>
+    <string name="gps_paste">Qoʻyish</string>
+    <string name="gps_paste_bad">Vaqtinchalik xotirada koordinatalar yoʻq. \"lat, lon\", gradus-daqiqa-soniya yoki xarita havolasidan foydalaning.</string>
+    <string name="gps_places">Joylar</string>
+    <string name="gps_signal">GPS signali</string>
+    <string name="gps_signal_sub">Oʻchiq: tunnel yoki yertoʻladagidek, mehmon tizim joylashuv maʼlumotini olmaydi.</string>
+    <string name="gps_move">Harakat</string>
+    <string name="gps_heading">Yoʻnalish (°, 0 = shimol)</string>
+    <string name="gps_start">Boshlash</string>
+    <string name="gps_stop">Toʻxtatish</string>
+    <string name="gps_moving">Harakatda: yoʻnalish %1$d°, %2$s km/soat</string>
+    <string name="gps_pace_walk">Piyoda</string>
+    <string name="gps_pace_run">Yugurish</string>
+    <string name="gps_pace_bike">Velosiped</string>
+    <string name="gps_pace_city">Shahar</string>
+    <string name="gps_pace_highway">Avtomagistral</string>
+    <string name="gps_pace_train">Poyezd</string>
+    <string name="gps_err_range">Kenglik −90…90, uzunlik −180…180, aniqlik 0…5000 m, balandlik son yoki boʻsh boʻlishi kerak.</string>
+    <string name="gps_err_heading">Yoʻnalish 0 dan 360 gacha boʻlgan son.</string>
+    <string name="gps_log">Faoliyat</string>
+    <string name="gps_log_empty">Hozircha hech narsa yoʻq.</string>
+    <string name="gps_copy">Nusxalash</string>
+    <string name="gps_clear">Tozalash</string>
+    <string name="gps_log_typed">joylashuv kiritildi</string>
+    <string name="gps_log_map">xaritadan tanlandi</string>
+    <string name="gps_map_title">Joyni tanlang</string>
+    <string name="gps_map_hint">Belgi qoʻyish uchun xaritaga bosing. Koʻk: mehmon tizim turgan joy.</string>
+    <string name="gps_map_picked">Belgi %1$s nuqtasida</string>
+    <string name="gps_map_use">Shu joydan foydalanish</string>
+    <string name="gps_map_online">Koʻchalar xaritasi</string>
+    <string name="gps_map_attr_online">© OpenStreetMap hissadorlari. Xarita boʻlaklari telefonda keshlanadi; konturlar oflayn ishlaydi.</string>
+    <string name="gps_map_attr_offline">Oflayn konturlar: Natural Earth (jamoat mulki). Tafsilotlar uchun koʻchalar xaritasini yoqing.</string>
+    <string name="m_nfc">NFC menejeri</string>
+    <string name="vs_nfc">Emulyatsiya qilingan NFC</string>
+    <string name="vs_nfc_sub">Mehmon tizimga NFC adapteri beradi va ⋮ menyusiga NFC menejerini qoʻshadi: unga virtual teglar yoki telefonning oʻz oʻqigichini bering. Android 4.4–13. Keyingi toʻliq yuklanishda qoʻllanadi.</string>
+    <string name="nfc_mode_emulated">Emulyatsiya</string>
+    <string name="nfc_mode_host">Telefon NFC si</string>
+    <string name="nfc_mode_emulated_hint">Virtual teg tuzing, uni mehmon tizimga tuting va tizim u bilan nima qilishini kuzating.</string>
+    <string name="nfc_mode_host_hint">Haqiqiy tegni telefon orqasiga tuting; mehmon tizim oʻsha tegni oʻqiydi, unga yozadi va u bilan muloqot qiladi.</string>
+    <string name="nfc_guest_linked">Mehmon tizimning NFC xizmati ulandi.</string>
+    <string name="nfc_guest_waiting">Mehmon tizimning NFC xizmati kutilmoqda (u tizim bilan birga ishga tushadi).</string>
+    <string name="nfc_guest_adapter">Mehmon tizimda NFC yoqilgan</string>
+    <string name="nfc_host_none">Bu telefonda NFC oʻqigich yoʻq.</string>
+    <string name="nfc_host_off">Telefonda NFC oʻchirilgan.</string>
+    <string name="nfc_host_on">Telefon NFC si yoqilgan: shu oyna ochiq turganda teglar oʻqiladi.</string>
+    <string name="nfc_open_settings">NFC sozlamalarini ochish</string>
+    <string name="nfc_allow_writes">Mehmon tizimga telefon teglariga yozishga ruxsat berish</string>
+    <string name="nfc_allow_writes_sub">Standart holatda oʻchiq: mehmon ilova haqiqiy karta ustiga yozib yuborishi mumkin. Tegni faqat oʻqiladigan qilishga hech qachon ruxsat berilmaydi.</string>
+    <string name="nfc_tag_type">Teg</string>
+    <string name="nfc_kind_ntag">NTAG215 (Type 2)</string>
+    <string name="nfc_kind_type4">4-tur</string>
+    <string name="nfc_kind_isodep">ISO-DEP karta</string>
+    <string name="nfc_kind_blank">Boʻsh</string>
+    <string name="nfc_c_text">Matn</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME turi</string>
+    <string name="nfc_c_payload">Foydali yuk</string>
+    <string name="nfc_c_hex">Xom NDEF (hex)</string>
+    <string name="nfc_aar">Android ilova yozuvi (paket)</string>
+    <string name="nfc_aar_hint">Ixtiyoriy: teg oʻqilganda Android shu ilovani ochadi</string>
+    <string name="nfc_script">APDU skripti</string>
+    <string name="nfc_script_hint">buyruq prefiksi = javob, hex, har qatorda bittadan; * qolgan hammasiga javob beradi</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Tasodifiy boʻlishi uchun boʻsh qoldiring</string>
+    <string name="nfc_err_hex">Bu hex yaroqli NDEF xabari emas.</string>
+    <string name="nfc_err_uid">UID %1$d bayt hex boʻlishi kerak.</string>
+    <string name="nfc_tap">Tegizish</string>
+    <string name="nfc_hold">Ushlab turish</string>
+    <string name="nfc_remove">Tegni olib tashlash</string>
+    <string name="nfc_beam_out">Beam: mehmon tizimdan yuborishni soʻrash</string>
+    <string name="nfc_beam_in">Beam: mehmon tizimga yuborish</string>
+    <string name="nfc_in_range">Qamrov ichida: %1$s, UID %2$s</string>
+    <string name="nfc_log">Faoliyat</string>
+    <string name="nfc_log_empty">Hozircha hech narsa yoʻq. Mehmon tizim chiqishi (tegga nima yozishi, yuborishi yoki soʻrashi) shu yerda koʻrinadi.</string>
+    <string name="nfc_copy">Nusxalash</string>
+    <string name="nfc_clear">Tozalash</string>
+    <string name="submit_ip_locked_text">Bu sayt yuklab olishlarni bitta IP manzilga bogʻlaydi. Havola sizda ishlashi mumkin, lekin faylni boshqa hech kim yuklab ololmaydi, shuning uchun taklifni koʻrib chiqa olmaymiz.\n\nROMni ochiq toʻgʻridan-toʻgʻri havolasi bor joyga yuklang. archive.org ni tavsiya qilamiz.</string>
+    <string name="submit_ip_locked_title">Bu havoladan foydalanib boʻlmaydi</string>
+    <string name="vi_gamepad">Geympad</string>
+    <string name="vi_gamepad_left_stick">Chap stik</string>
+    <string name="vi_gamepad_right_stick">Oʻng stik</string>
+    <string name="vi_gamepad_sub">Mehmon tizimda tashqi oʻyin kontrollerini (AEmulator Gamepad) xuddi geympad telefonga ulangandek roʻyxatdan oʻtkazadi va navigatsiya paneliga suzuvchi kontrollerni ochadigan tugma qoʻshadi: yoʻnalish tugmalari, A, B, X, Y, L1, R1, L2 va R2 analog triggerlari, L3, R3, Select, Mode, Start va ikkita analog stik. Ushbu telefonga ulangan jismoniy kontroller ham uni boshqaradi. Bu alohida qurilma, shuning uchun sensor va tugmalar ishlashda davom etadi va uni boshqa kiritish usullari bilan birga ishlatish mumkin. Android 3.1 yoki yangirogʻi va VMni toʻliq qayta ishga tushirish talab qilinadi.</string>
+    <string name="vi_gamepad_title">Geympad</string>
+    <string name="vi_gamepad_toggle">Geympad</string>
+    <string name="vkd_automatic">Avtomatikka qaytarish</string>
+    <string name="vkd_cancel">Bekor qilish</string>
+    <string name="vkd_extensions">Kengaytmalar</string>
+    <string name="vkd_extensions_hint">Telefon GPUsi bajara olmaydigan kengaytma belgilangan boʻlsa ham qoʻshilmaydi.</string>
+    <string name="vkd_hwui_gl">⚠ Bu sozlamalar bilan HWUI GL orqali ishlaydi.</string>
+    <string name="vkd_instance">Instans kengaytmasi</string>
+    <string name="vkd_required">Vulkanʼdagi hwui uchun kerak</string>
+    <string name="vkd_save">Saqlash</string>
+    <string name="vkd_save_failed">Drayver sozlamalarini saqlab boʻlmadi.</string>
+    <string name="vkd_sub">Mehmon koʻradigan versiya va kengaytmalar. Ushbu tizim uchun saqlanadi, keyingi ishga tushirishdan boshlab qoʻllanadi.</string>
+    <string name="vkd_title">Vulkan drayveri muharriri</string>
+    <string name="vkd_version">Xabar qilinadigan versiya: %1$s</string>
+    <string name="vkd_version_hint">Kulrang versiyalar bu Android versiyasi uchun mavjud emas (1.4 koʻprikda amalga oshirilmagan). Vulkan 1.3 drayveri yoʻq telefonda 1.2 va 1.3 versiyalari 1.1 sifatida koʻrsatiladi. Slayderni surish quyidagi roʻyxatni tiklaydi.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Oʻchirilgan</string>
+    <string name="vs_selinux_disabled_sub">Mehmon yadrosida SELinux umuman yoʻq: siyosat ham, yorliqlar ham yoʻq. Usiz yaxshiroq yuklanadigan proshivkalar uchun. VM toʻliq qayta ishga tushirilgandan keyin kuchga kiradi.</string>
+    <string name="vs_selinux_enforcing">Majburiy</string>
+    <string name="vs_selinux_enforcing_sub">Siyosat doʻkondan olingan telefondagidek haqiqatan qoʻllanadi. Bu emulyatsiya sinalgan sharoitlardan qattiqroq, shuning uchun ayrim ilova yoki xizmatlar rad etilishi mumkin. VM toʻliq qayta ishga tushirilgandan keyin kuchga kiradi.</string>
+    <string name="vs_selinux_permissive">Ruxsat beruvchi</string>
+    <string name="vs_selinux_permissive_sub">Proshivkaning oʻz SELinux siyosati yuklanadi va tekshiriladi, lekin hech narsa taqiqlanmaydi; buzilishlar faqat jurnalga yoziladi. VM toʻliq qayta ishga tushirilgandan keyin kuchga kiradi.</string>
+    <string name="storage_ignore_title">Eʼtiborsiz qoldirishga ishonchingiz komilmi?</string>
+    <string name="storage_ignore_text">Bu kutilmagan muammolarga olib kelishi mumkin</string>
+    <string name="import_retry">Qayta urinish</string>
+    <string name="import_retry_missing">Qayta urinib boʻlmaydi: %1$s endi u yerda yoʻq. Importni fayldan yoki katalogdan qaytadan boshlang.</string>
+    <string name="vs_socks">Proksi</string>
+    <string name="vs_socks_sub">Mehmonning TCP ulanishlarini proksi orqali yuboradi: SOCKS5, HTTP (CONNECT) yoki HTTPS (TLS ustidan CONNECT; proksi sertifikati tekshiriladi). Nomlarni bu telefon emas, proksi aniqlaydi. UDP, ICMP va IPv6 u orqali oʻtmaydi (UDP va IPv6 toʻgʻridan-toʻgʻri chiqadi). HTTP va HTTPS proksilari Basic kirishidan foydalanadi. HTTP nosozlik tuzatgichi va VPN ilovalari bilan birga ishlaydi: VPN tunneli yoniq boʻlganda mehmon trafigi uning oʻrniga tunnelga boradi. Keyingi toʻliq ishga tushirishda qoʻllanadi.</string>
+    <string name="vs_socks_host">Proksi manzili</string>
+    <string name="vs_socks_need_host">Proksining xost nomi yoki IP manzilini kiriting.</string>
+    <string name="vs_socks_port">Proksi porti</string>
+    <string name="vs_socks_need_port">1 dan 65535 gacha port kiriting.</string>
+    <string name="vs_socks_user">Foydalanuvchi nomi (ixtiyoriy)</string>
+    <string name="vs_socks_pass">Parol</string>
+    <string name="vs_a32jit">32 bitli dasturlar uchun A32 JIT (tajribaviy)</string>
+    <string name="vs_a32jit_sub">32 bitli ARM kodini QEMU tarjimoni oʻrniga yangi JIT bilan bajaradi. Ilovalar ishdan chiqsa yoki notoʻgʻri ishlasa, oʻchiring. Keyingi ishga tushirishdan kuchga kiradi.</string>
+    <string name="vs_vr_headset">VR garniturasi</string>
+    <string name="vs_vr_headset_sub">VM ga ulangan VR garniturasini emulyatsiya qilish. VR dok va garnituraning sysfs kalit holati hamda tizim xususiyatlarini sozlaydi.</string>
+    <string name="m_vr_headset">VR garniturasi boshqaruvchisi</string>
+    <string name="vr_connected">VR garniturasi ulandi</string>
+    <string name="vr_connected_sub">Emulyatsiya qilingan VR garniturasini ulash yoki uzish</string>
+    <string name="vr_type_title">VR garniturasi modeli</string>
+    <string name="vr_status_connected">%1$s sifatida ulangan</string>
+    <string name="vr_status_disconnected">VR garniturasi uzilgan</string>
+    <string name="vs_samsung_dex">Samsung DeX emulyatsiyasi</string>
+    <string name="vs_samsung_dex_sub">DeX ulanishini yoqib-oʻchirish hamda DeX Station, DeX Pad, Wireless DeX yoki monitor ulanishini tanlash uchun VM ⋮ menyusiga Samsung DeX bandini qoʻshadi.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX ulandi</string>
+    <string name="dex_connected_sub">Emulyatsiya qilingan Samsung DeX ni ulash yoki uzish</string>
+    <string name="dex_type_title">Ulanish turi</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Simsiz DeX</string>
+    <string name="dex_type_monitor">Monitor ulanishi</string>
+    <string name="dex_status_connected">%1$s orqali ulangan</string>
+    <string name="dex_status_disconnected">DeX uzilgan</string>
+    <string name="vs_desktop_mode">Android ish stoli rejimini emulyatsiya qilish</string>
+    <string name="vs_desktop_mode_sub">Android ish stoli rejimini yoqish yoki oʻchirish uchun VM ⋮ menyusiga almashtirgich qoʻshadi. Android 16 QPR3 (SDK 36.1) yoki undan yangi versiyada mavjud.</string>
+    <string name="m_desktop_mode_on">Ish stoli rejimini yoqish</string>
+    <string name="m_desktop_mode_off">Ish stoli rejimini oʻchirish</string>
+    <string name="m_desktop_mode_enabled_toast">Android ish stoli rejimi yoqildi</string>
+    <string name="m_desktop_mode_disabled_toast">Android ish stoli rejimi oʻchirildi</string>
+    <string name="nfc_send_to_vm">Ishlayotgan VM ga yuborish</string>
+    <string name="target_vm">Maqsadli VM</string>
+    <string name="this_vm_current">Shu VM (joriy)</string>
+    <string name="vm_slot_target_label">%1$d-slot: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS maqsadli VM ga yuborildi</string>
+    <string name="m_call_sent_to_vm">Qoʻngʻiroq maqsadli VM ga yuborildi</string>
+    <string name="vs_sim_autoroute_intervm">VM lar orasida qoʻngʻiroq va SMS larni avtomatik yoʻnaltirish</string>
+    <string name="vs_sim_autoroute_intervm_sub">Boshqa ishlayotgan VM da oʻrnatilgan raqamga qoʻngʻiroq qilganda yoki xabar yozganda amal avtomatik oʻsha VM ga yoʻnaltiriladi</string>
+    <string name="import_view_log">Jurnalni koʻrish</string>
+    <string name="import_log_title">Import jurnali</string>
+    <string name="import_log_copy">Nusxalash</string>
+    <string name="import_log_share">Ulashish</string>
+    <string name="import_log_close">Yopish</string>
+    <string name="import_log_copied">Jurnal nusxalandi</string>
+    <string name="cap_section">Skrinshotlar va yozuvlar</string>
+    <string name="cap_section_sub">Mashina ekranidan olingan fayllar saqlanadigan joy. Skrinshotlar va yozuvlar uchun alohida tanlanadi.</string>
+    <string name="cap_screenshots_title">Skrinshotlar jildi</string>
+    <string name="cap_videos_title">Ekran yozuvlari jildi</string>
+    <string name="cap_machine">mashina</string>
+    <string name="cap_mode_phone">Telefon (standart)</string>
+    <string name="cap_mode_guest">Mashinaning oʻz jildi</string>
+    <string name="cap_mode_custom">Maxsus jild</string>
+    <string name="cap_custom_label">Jild yoʻli</string>
+    <string name="cap_custom_empty">Maxsus jild (belgilanmagan)</string>
+    <string name="cap_custom_hint">Telefon xotirasidagi yoʻl, masalan /sdcard/DCIM/Emulator. Yoki «Koʻrib chiqish»ni bosib, tanlash uchun jildni bosib turing.</string>
+    <string name="cap_browse">Koʻrib chiqish…</string>
+    <string name="cap_fallback_note">Tanlangan jildga yozib boʻlmasa, uning oʻrniga telefonning standart jildi ishlatiladi.</string>
 </resources>

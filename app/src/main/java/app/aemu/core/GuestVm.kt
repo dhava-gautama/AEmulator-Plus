@@ -1,4 +1,6 @@
-/* Modified for AEmulator Plus, 2026-11-25: Xperia Play input method (slider switch and gamepad).
+/* Modified for AEmulator Plus, 2026-12-21: KaiOS 3 (Gecko on a Treble Android 10 userland) boots through doKaiOs, see KaiOs. Modified 2026-12-16: Firefox OS gets a radio (GeckoModem on /dev/socket/rilproxy: SIM status, incoming calls and messages, signal). Modified 2026-12-15: Firefox OS starts fakeperm before mediaserver (see FirefoxOs.fakeperm); starts engmoded (or its stand-in) before Gecko, see FirefoxOs.engmoded. Modified 2026-12-13: Firefox OS (B2G) boots through the framework-less path (doMmi) with Gecko as its program, see FirefoxOs.
+ * Modified for AEmulator Plus, 2026-12-05: emulated Bluetooth mode.
+ * Modified for AEmulator Plus, 2026-11-25: Xperia Play input method (slider switch and gamepad); 2026-12-09: generic gamepad input method.
  * Modified for AEmulator Plus, 2026-11-09: per-slot process (several machines at once), scoped killLeftovers.
  * Modified for AEmulator Sunset through 2026-10-03: motion and boot-media bridges,
  * live library status; 2026-10-04: native boot of framework-less MMI/FTM builds.
@@ -15,6 +17,7 @@ import dev.lk.m7sense.GlBridge
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStreamWriter
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** a Java heap below this (a generic system image's 36m) cannot hold system_server of a 64-bit firmware */
@@ -42,12 +45,68 @@ private fun pure32HwcShowsGpuFrames(root: File): Boolean =
 
 /** Daemons system_server cannot live without: restarted even when init.rc marks them oneshot
  * (MIUI installd dies in the LBE security hook on start). */
-private val ALWAYS_RESTART = setOf("mediaserver", "installd", "netd", "keystore")
+// (2026-12-18) audioserver too: when it dies (a SIGSEGV in a HAL thread) and stays dead, every process that asks AudioSystem for
+// media.audio_flinger on its main thread (Settings, the volume panel) waits for it for ever and the app hangs
+private val ALWAYS_RESTART = setOf("mediaserver", "installd", "netd", "keystore", "audioserver")
 
 /** Native arm64 engine: vendor daemons that only poll hardware the phone does not have (modem, DSP, TrustZone). */
 private val N64_SKIP = setOf("audiod", "ATFWD-daemon", "imsqmidaemon", "loc_launcher", "cnd", "dpmd", "cnss-daemon",
     "tftp_server", "qcom-system-daemon", "hvdcp_opti", "pm-service", "mtd", "mlipayd", "vsimd", "fdpp", "perfd", "ipacm",
     "qti", "netmgrd", "port-bridge", "ims_rtp_daemon", "imsdatadaemon", "wcnss_service", "msm_irqbalance", "energy-awareness", "sscrpcd", "adsprpcd", "cdsprpcd", "audioadsprpcd")
+
+/**
+ * Added for AEmulator Plus (2026-12-16): Samsung One UI / TouchWiz Pageboost (com.android.server.am.Pageboost) runs
+ * DelayedInitPageboost -> getFileMapFromCmd() after boot and crashes system_server with ArrayIndexOutOfBoundsException
+ * (length=0; index=0) when the kernel/pageboostd/vramdiskd file-map interface is absent, killing zygote (exit 137) in
+ * a loop. Returns property overrides that disable Pageboost and its vramdisk / active-launch subsystems on Samsung
+ * firmware (both known keys and any firmware-specific *pageboost* flags discovered in build.prop / vendor props).
+ */
+internal fun samsungPageboostOverrides(
+    root: File,
+    extraProps: Map<String, String> = emptyMap(),
+    samsungSkin: Boolean = false,
+): Map<String, String> {
+    val buildProps = runCatching {
+        val f = File(root, "system/build.prop")
+        if (f.isFile) PropArea.parseProps(f.readText()) else emptyMap()
+    }.getOrDefault(emptyMap())
+    val hasPageboostFiles = File(root, "system/bin/pageboostd").isFile || File(root, "system/bin/vramdiskd").isFile
+    val hasPageboostProp = buildProps.keys.any { it.contains("pageboost", true) } ||
+        extraProps.keys.any { it.contains("pageboost", true) }
+    if (!samsungSkin && !hasPageboostFiles && !hasPageboostProp) return emptyMap()
+    val out = LinkedHashMap<String, String>()
+    for (k in listOf(
+        "ro.config.pageboost.enabled",
+        "ro.config.pageboost.io_prefetch.enabled",
+        "ro.config.pageboost.vramdisk.enabled",
+        "ro.config.pageboost.vramdisk.hotfile.enabled",
+        "ro.config.pageboost.vramdisk.fixedapp.enabled",
+        "ro.config.pageboost.vramdisk.bootfile.enabled",
+        "ro.config.pageboost.vramdisk.auto_mlock.enabled",
+        "ro.config.pageboost.vramdisk.without_predict",
+        "ro.config.pageboost.vramdisk.shrinkable",
+        "ro.config.pageboost.vramdisk.minimize",
+        "ro.config.pageboost.active_launch.enabled",
+        "ro.config.pageboost.mem_prepare.enabled",
+        "ro.config.pageboost.bootfile.enabled",
+        "ro.config.pageboost.alp.enabled",
+        "ro.config.pageboost.capturing_net.enabled",
+        "ro.config.pageboost.filemap.enabled",
+        "ro.config.pageboost.kernel.enabled",
+        "ro.config.pageboost.daemon.enabled",
+        "sys.config.pageboost.io_prefetch.enabled",
+        "sys.config.activelaunch_enable",
+    )) out[k] = "false"
+    out["ro.config.pageboost.io_prefetch.level"] = "0"
+    for (k in buildProps.keys + extraProps.keys) {
+        if (!k.contains("pageboost", true) || k in out) continue
+        when {
+            k.endsWith(".enabled", true) || k.endsWith("_enable", true) || k.endsWith(".enable", true) -> out[k] = "false"
+            k.endsWith(".level", true) -> out[k] = "0"
+        }
+    }
+    return out
+}
 
 /**
  * Одна запущенная виртуальная машина. Живёт в процессе :vm (одна на процесс: GL-мост нельзя
@@ -61,6 +120,43 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     /** Added for AEmulator Plus (2026-11-09): the process slot this machine runs in (several machines run at once, one process each) */
     val slot = VmSlots.current()
     val kernel: Kernel64 get() = Kernel64.forApi(img.api)
+
+    /**
+     * Added for AEmulator Plus (2026-12-19). Samsung firmware with Knox Guard (kgclient): the phone shows the Knox Guard lock screen
+     * ("The phone is locked", "(3010) The phone cannot be used without approval") on a device that was never enrolled, even though the
+     * trustlet stand-in (SehKgStub) answers "Completed". The second cause is ours: the kernel profile forces ro.product.first_api_level=27
+     * (the netd of the 8.1 vendor side keeps to the traffic accounting of before eBPF for it), and kgclient reads that property at
+     * BOOT_COMPLETED (SystemIntentReceiver): a first API level from 1 to 29 means "shipped before Android 11" to it, and it locks the
+     * screen with 3010 at once (LockProcessor.a -> KnoxGuardSeService.setRemoteLockToLockscreen -> KeyguardViewMediator
+     * changeRemoteLockState -1 -> 3), whatever the trustlet says. A phone that really shipped with 11 or later says 30 or more there.
+     * So where the firmware has Knox Guard and says 30 or more itself, its own value stays. Only a property of the guest is changed:
+     * kgclient and the rest of the firmware stay as they are. The file "keep-first-api" in the image's directory keeps the profile's
+     * value (in case the guest's netd needs it).
+     */
+    private fun keepFirmwareFirstApiLevelForKnoxGuard(overrides: MutableMap<String, String>) = runCatching {
+        val key = "ro.product.first_api_level"
+        val forced = overrides[key]?.toIntOrNull() ?: return@runCatching
+        if (forced >= 30) return@runCatching
+        val kg = listOf("system/priv-app/KnoxGuard/KnoxGuard.apk", "system/system_ext/priv-app/KnoxGuard/KnoxGuard.apk")
+        if (kg.none { File(paths.root, it).isFile }) return@runCatching
+        if (File(paths.dir, "keep-first-api").isFile) { log("props: $key=$forced kept (keep-first-api), Knox Guard will lock the phone with 3010"); return@runCatching }
+        // the firmware's own value: the property template made at import, then the prop files (vendor/default.prop and
+        // system/etc/prop.default too: Samsung keeps it there as often as in build.prop)
+        var own: Int? = CdmaMode.firmwareProp(paths, key)?.trim()?.toIntOrNull()
+        var from = "the property template"
+        if (own == null) {
+            own = PropImports.resolve(paths.root, emptyMap()).props[key]?.trim()?.toIntOrNull(); from = "the imported build.prop files"
+        }
+        if (own == null) for (rel in listOf("vendor/default.prop", "system/etc/prop.default", "default.prop", "system/default.prop")) {
+            val v = runCatching { PropArea.parseProps(File(paths.root, rel).readText(Charsets.UTF_8))[key]?.trim()?.toIntOrNull() }.getOrNull()
+            if (v != null) { own = v; from = rel; break }
+        }
+        // a firmware that does not say (or says less than 30, which a Knox Guard phone of Android 11 or later never does): 30 is the
+        // lowest value kgclient takes as a phone that shipped with 11, the same as the SM-F926N's own
+        val use = own?.takeIf { it >= 30 } ?: 30
+        overrides[key] = use.toString()
+        log("props: $key=$use (${if (own != null && own >= 30) "the firmware's own, from $from" else "the firmware says ${own ?: "nothing"}: the lowest value Knox Guard accepts"}; the profile's $forced made Knox Guard lock the phone with 3010)")
+    }.onFailure { log("props: first_api_level for Knox Guard not checked: ${it.message}") }.let { }
     /**
      * The firmware's settings as this boot uses them. An x86 guest has no GPU bridge until the x86 build of the guest-side
      * GL library (assets/engines/kk-x86/libGLES.so) exists: a guest that is told about a GPU it cannot reach loops in
@@ -90,8 +186,31 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // bridge would show a blank surface. Software path (fb0 view) only.
         if (s.gpu && img.arch == GuestArch.ARM && BroadcomGpu.v3dFirmware(paths.root)) s.copy(gpu = false, hwui = false) else s
     }
-    /** Factory-test (MMI/FTM) build: no Java framework, only a native test UI. Booted like the charging class. */
-    val nativeBoot: Boolean by lazy { !lowPowerBoot && MmiBoot.frameworkless(paths.root) && MmiBoot.service(paths.root) != null }
+    /** Added for AEmulator Plus (2026-12-13): Firefox OS (B2G): no Java framework either, one native program (Gecko) that draws on fb0 itself. */
+    val firefoxOs: Boolean by lazy { FirefoxOs.isFirefoxOs(paths.root) }
+    /** The firmware has Samsung's Lock key (see [LockKey]): the navigation bar gets a button for it. */
+    val lockKey: Boolean by lazy { LockKey.supported(paths.root) }
+    /** Host-side stand-in for engmoded (Firefox OS), when the real daemon did not start; see FirefoxOs.EngmodeStub. */
+    @Volatile private var engmodeStub: FirefoxOs.EngmodeStub? = null
+    /** The Cast menu's connection to a CastOS VM's receiver (made when first used). */
+    private var castSession: CastSession? = null
+    /** CastOS: answers the receiver's app whitelist request (it has no port 80 here). */
+    private var castConfig: CastConfigServer? = null
+    val cast: CastSession get() = castSession ?: CastSession(ctx) { log(it) }.also { castSession = it }
+
+    /** Added for AEmulator Plus (2026-12-16): the radio of a Firefox OS guest (null on other guests, or with the radio switched off) */
+    @Volatile var geckoModem: GeckoModem? = null
+        private set
+    private var geckoRil: GeckoRilStub? = null
+    /** CastOS (Chromecast): glibc userland; only its boot animation runs, see [CastOs]. */
+    val castOs: Boolean by lazy { CastOs.isCastOs(paths.root) }
+
+    /** Added for AEmulator Plus (2026-12-21): KaiOS 3 (Gecko 84 on a Treble Android 10 userland, no framework): booted by [doKaiOs], see [KaiOs]. */
+    val kaiOs: Boolean by lazy { KaiOs.isTreble(paths.root) }
+    /** Ubuntu Touch (Halium): recognised and imported, but there is no boot path for it, see [UbuntuTouch] and docs/ubuntu-touch.md. */
+    val ubuntuTouch: Boolean by lazy { UbuntuTouch.isUbuntuTouch(paths.root) }
+    /** Factory-test (MMI/FTM) build or Firefox OS: no Java framework, only a native UI. Booted like the charging class. */
+    val nativeBoot: Boolean by lazy { !lowPowerBoot && MmiBoot.frameworkless(paths.root) && (castOs || firefoxOs || kaiOs || MmiBoot.service(paths.root) != null) }
     /** The guest draws into fb0 itself (double-buffered minui) instead of going through SurfaceFlinger. */
     val nativeUi: Boolean get() = lowPowerBoot || nativeBoot
     private val storageLease = VmStorageLease.forVm(ctx.filesDir)
@@ -123,18 +242,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     /** Shell and adb are offered while the guest's adbd is up and the machine is on its way up or up (not recovery). */
     val adbAvailable: Boolean get() = VmUiPolicy.adbAvailable(state.name, adbdUp, recoveryMode)
+
+    @Volatile internal var activeRootMethod = RootMethod.NONE
+        private set
     @Volatile var bootAt = 0L
         private set
     @Volatile var bootDoneAt = 0L
-    private val noteBoot = OneTimeVmNote()
-    @Volatile var pendingNote = img.oneTimeNote
         private set
+    /** The splash screen has ended for this run: the guest drew something or reported boot completion. A zygote restart does not reset it. */
+    @Volatile var splashDone = false
     /** Guest reported boot completion; this does not prove that its launcher rendered. */
     @Volatile private var everBooted = false
     @Volatile private var zygoteRestarts = 0
     @Volatile private var imeRetried = false
     /** boots restarted after system_server's GC aborted on a corrupt heap (see the zygote exit handler) */
     @Volatile private var heapAbortRetries = 0
+    /** the system was restarted once after system_server died in GeofenceProxy (Play services without a Chimera module) */
+    @Volatile private var geofenceRetried = false
     // the boot animation has gone: the lock screen or the home screen is up (7.0+ reports boot_completed only after the user unlocks)
     @Volatile var screenUpAt = 0L
     /** Times of the zygote crashes: a system that keeps dying is stopped instead of being restarted forever. */
@@ -142,17 +266,34 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     /** Why the last start failed; the screen shows [Msg.text] in the chosen language, logs get the English wording. */
     @Volatile var failure: Msg? = null
         private set
+    /** Zeroes what an earlier run left in fb0 (in place: the screen may have it mapped), so it is not taken for this run's first frame. */
+    fun blankFramebuffers() {
+        for (f in setOf(paths.fb, RecoveryImage.fb(paths))) if (f.isFile) runCatching {
+            java.io.RandomAccessFile(f, "rw").use { r ->
+                val zero = ByteArray(1 shl 20)
+                var left = r.length()
+                while (left > 0) { val n = minOf(left, zero.size.toLong()).toInt(); r.write(zero, 0, n); left -= n }
+            }
+        }
+    }
+
     @Volatile var surface: Surface? = null
         set(v) {
             field = v
             // (the open bridge's host renderer, GlHost, shows the frames: x86-32 on the KK engine, and since 2026-11-25 ARM guests of 2.0+ on both
             // 32-bit engines, as on the native engine)
             if (openBridge) GlHost.surface(v)
-            else if (engine == Engine.KK) GlBridge.surface(v) else if (engine == Engine.N64 && kernel.gpuBridge64) GlHost.surface(v)
+            else if (engine == Engine.KK) GlBridge.surface(v) else if (engine == Engine.N64 && supportsNativeGpuBridge) GlHost.surface(v)
         }
 
     /** Added for AEmulator Plus (2026-11-25): this guest draws through the open GPU bridge (GlHost) and not through the engine's glserverd, see [OpenGl] */
+    val supportsNativeGpuBridge: Boolean get() =
+        kernel.gpuBridge64 && (img.api !in listOf(22, 24) || img.arch == GuestArch.ARM)
+
     private val openBridge: Boolean get() = OpenGl.any(ctx, img, paths.dir)
+
+    /** Added for AEmulator Plus (2026-12-01): the Vulkan bridge is installed and its host (VkHost) listens, see [VulkanBridge] */
+    @Volatile private var vkBridge = false
 
     private val lines = CopyOnWriteArrayList<String>()
     private val listeners = CopyOnWriteArrayList<(String) -> Unit>()
@@ -180,6 +321,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         state = s
         runCatching { liveStatus.publish(img.id, VmUiPolicy.active(s.name)) }
             .onFailure { log("library status: ${it.message}") }
+        runCatching { VmSlots.publishStatus(ctx, img.id, VmSlots.Status.fromVmState(s.name), slot) }
         stateListeners.forEach { runCatching { it(s) } }
     }
 
@@ -197,18 +339,33 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         { zygoteRestarts }, { command ->
             val result = guestRunner.run(listOf("/system/bin/sh", "-c", command), 4_000)
             check(result.first == 0) { "Guest battery update failed: ${result.first}" }
-        }, ::log)
+        }, ::log, BatterySpoof.of(settings).takeIf { it.active })
     @Volatile private var hostBatteryDefault = settings.hostBattery
-    fun setManualBattery(percent: Int, charging: Boolean) = battery.applyManual(percent, charging)
+    fun setManualBattery(percent: Int, charging: Boolean, wireless: Boolean = false) =
+        battery.applyManual(percent, charging, wireless)
     fun resetBattery() = battery.reset(hostBatteryDefault)
     fun setHostBatteryFollowing(enabled: Boolean) { hostBatteryDefault = enabled; battery.setFollowing(enabled) }
     val hostBatteryFollowing get() = battery.following
-    val hostBatteryLevel get() = battery.latest?.percent ?: 80
-    val hostBatteryCharging get() = battery.latest?.status in listOf(2, 5)
+    val hostBatteryLevel get() = battery.current?.percent ?: 80
+    val hostBatteryCharging get() = battery.current?.status in listOf(2, 5)
+    val hostBatteryWireless get() = battery.current?.wireless == true
     private var folderShare: FolderShare? = null
     private val motion = MotionBridge(ctx, paths, { img.api in 9..25 && engine != Engine.N64 && !recoveryMode && !nativeUi }, { settings.motionSensors }, { settings.gyroLock }, ::log)
     fun motionVisible(visible: Boolean) { motion.visible(visible) }
     fun simulateRotation() = motion.simulateRotation()
+    private var currentFoldState: FoldState = FoldState.UNFOLDED
+    val foldState get() = currentFoldState
+    fun simulateFold(targetState: FoldState? = null): FoldState {
+        val next = targetState ?: currentFoldState.next()
+        currentFoldState = next
+        log("display: simulated foldable screen posture change to ${next.postureName} (hinge angle=${next.hingeAngle.toInt()}°)")
+        if (img.api >= 29 && !recoveryMode && !nativeUi) {
+            kotlin.concurrent.thread {
+                runCatching { guestShell(next.guestCommand(), 5_000) }
+            }
+        }
+        return next
+    }
     /** Mouse and keyboard: evdev nodes from libaemushim (ARM and x86-32 on the qemu engines) or from the native runner; not in recovery or framework-less boots. */
     val mouseKeyboardSupported get() = VirtualInputPolicy.mouseKeyboardSupported(engine, img.arch, recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release))
     val mouseActive get() = settings.mouse && mouseKeyboardSupported
@@ -219,29 +376,244 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     /** Xperia Play (R800): the slider's switch node comes from libaemushim (qemu engines, not the native arm64 one); the gamepad's keys go through the key device. */
     val xperiaPlaySupported get() = VirtualInputPolicy.xperiaPlaySupported(engine, img.model, recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release), img.api)
     val xperiaPlayActive get() = settings.xperiaPlay && xperiaPlaySupported
-    val cameraSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
-    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log)
+    /** Generic gamepad: an evdev node of its own (guest shim on the qemu engines, the runner on the native arm64 engine). */
+    val gamepadSupported get() = VirtualInputPolicy.gamepadSupported(recoveryMode, nativeUi, LegacyFirmware.isPreRelease(img.release), img.api)
+    val gamepadActive get() = settings.gamepad && gamepadSupported
+    val vrHeadsetSupported get() = !recoveryMode && !nativeUi
+    @Volatile var vrHeadsetConnected: Boolean = settings.vrHeadset
+    @Volatile var vrHeadsetType: VrHeadsetType = VrHeadsetType.byId(settings.vrHeadsetType)
+    val vrHeadsetActive get() = vrHeadsetConnected && vrHeadsetSupported
+    fun setVrHeadsetConnected(connected: Boolean, type: VrHeadsetType = vrHeadsetType) {
+        vrHeadsetConnected = connected
+        vrHeadsetType = type
+        LegacyLogoPatch.provideVrHeadsetState(paths.root, connected, type, ::log)
+        if (connected) {
+            onProp("persist.sys.vr.headset", "1")
+            onProp("sys.vr.headset", "1")
+            onProp("ro.vr.headset", "1")
+            onProp("sys.dock.state", "9")
+            onProp("persist.sys.dock_state", "9")
+            onProp("sys.vr.type", type.id)
+            onProp("persist.sys.vr.type", type.id)
+        } else {
+            onProp("persist.sys.vr.headset", "0")
+            onProp("sys.vr.headset", "0")
+            onProp("sys.dock.state", "0")
+            onProp("persist.sys.dock_state", "0")
+            onProp("sys.vr.type", "none")
+            onProp("persist.sys.vr.type", "none")
+        }
+    }
+    /** Samsung DeX emulation (compatible Samsung devices on API 24+, non-recovery / framework boots). */
+    val dexSupported get() = !recoveryMode && !nativeUi && SamsungDex.isSupported(img)
+    /** The ⋮ menu offers Samsung DeX emulation when enabled in VM settings on a compatible Samsung device. */
+    val dexMenuAvailable get() = settings.dexEmulation && dexSupported
+    @Volatile var dexConnected: Boolean = settings.dexEmulation && settings.dexConnected
+        private set
+    @Volatile var dexConnectionType: DexConnectionType = DexConnectionType.byId(settings.dexConnectionType)
+        private set
+    val dexActive get() = settings.dexEmulation && dexConnected && dexSupported
+    fun setDexState(connected: Boolean, type: DexConnectionType = dexConnectionType) {
+        dexConnected = connected
+        dexConnectionType = type
+        SamsungDex.provideSysfsState(paths.root, connected, type, ::log)
+        SamsungDex.properties(connected, type).forEach { (k, v) -> props.put(k, v) }
+        log("dex: ${if (connected) "connected (${type.label})" else "disconnected"}")
+        if (state == State.RUNNING && !recoveryMode && !nativeUi) {
+            kotlin.concurrent.thread(name = "vm-dex") {
+                runCatching { guestShell(SamsungDex.guestCommand(connected, type), 10_000) }
+                    .onFailure { log("dex: guest command failed: ${it.message}") }
+            }
+        }
+    }
+    /** Android Desktop Mode emulation on guests running Android 16 QPR3 (SDK 36.1) or newer. */
+    val desktopModeSupported get() = !recoveryMode && !nativeUi && DesktopMode.isSupported(img, paths.root)
+    /** The ⋮ menu offers Android desktop mode toggle when enabled in VM settings on SDK 36.1+ guests. */
+    val desktopModeMenuAvailable get() = settings.desktopModeEmulation && desktopModeSupported
+    @Volatile var desktopModeEnabled: Boolean = settings.desktopModeEmulation && settings.desktopModeEnabled
+        private set
+    val desktopModeActive get() = settings.desktopModeEmulation && desktopModeEnabled && desktopModeSupported
+    fun setDesktopModeEnabled(enabled: Boolean) {
+        desktopModeEnabled = enabled
+        DesktopMode.properties(enabled).forEach { (k, v) -> props.put(k, v) }
+        log("desktop_mode: ${if (enabled) "enabled" else "disabled"}")
+        if (state == State.RUNNING && !recoveryMode && !nativeUi) {
+            kotlin.concurrent.thread(name = "vm-desktop-mode") {
+                runCatching { guestShell(DesktopMode.guestCommand(enabled), 10_000) }
+                    .onFailure { log("desktop_mode: guest command failed: ${it.message}") }
+            }
+        }
+    }
+    val cameraSupported get() = CameraSupport.supported(engine, img.api, img.skin) && !recoveryMode && !nativeUi
+    /** Added for AEmulator Plus (2026-12-06): what each guest camera is fed with (phone camera, other phone camera, image, video, test pattern). */
+    val cameraEmu = CameraEmuStore(CameraEmuStore.fileFor(ctx.filesDir, img.id), CameraEmuStore.mediaDirFor(ctx.filesDir, img.id))
+    private val camera = HostCameraBridge(ctx, paths, { settings.camera && cameraSupported }, ::log, { CameraSpec.parse(settings.cameraSpec) }, cameraEmu)
     fun cameraVisible(visible: Boolean) { camera.visible(visible) }
+    /** The ⋮ menu offers the camera manager while the guest has the phone's camera setting on. */
+    val cameraManagerAvailable get() = settings.camera && cameraSupported
+    fun guestCameras() = camera.guestCameras()
+    fun hostCameraLenses() = camera.hostLenses()
+    fun cameraStreaming(index: Int) = camera.streaming(index)
     /** 4.x-прошивки пишут через входной поток нашего HAL; 2.x-движок входной поток не отдаёт. */
     val microphoneSupported get() = engine == Engine.KK && img.api in 14..25 && !recoveryMode && !nativeUi
     private val microphone = MicBridge(ctx, paths, { settings.microphone && microphoneSupported }, ::log)
     fun micVisible(visible: Boolean) { microphone.visible(visible) }
-    val bluetoothSupported get() = engine == Engine.KK && img.api in 9..25 && !recoveryMode && !nativeUi
-    private val bluetooth = BluetoothBridge(ctx, paths, { settings.bluetooth && bluetoothSupported }, ::log)
+    val fingerprint = FingerprintBridge(this, ::log)
+    /** Added for AEmulator Plus (2026-12-09): firmware that runs BlueZ 4 (Android 2.3 - 4.1) uses it as it is: bluetoothd and D-Bus in the guest, the kernel's Bluetooth stack from [BlueZKernel]. */
+    val blueZActive get() = !recoveryMode && !nativeUi && BlueZStack.applies(engine, img.api, img.arch, paths.root)
+    val blueZFlavor get() = BlueZStack.flavor(engine, img.api, img.arch, paths.root)
+    val bluetoothSupported get() = engine == Engine.KK && (img.api in 16..25 || blueZActive) && !recoveryMode && !nativeUi
+    /** Added for AEmulator Plus (2026-12-05): off, the phone's whole adapter, or the emulated adapter with its manager. */
+    fun btMode(): BtMode = when {
+        !bluetoothSupported -> BtMode.OFF
+        // (BlueZ firmware always has Bluetooth: the emulated adapter unless the phone's is asked for)
+        blueZActive -> if (settings.bluetooth && !settings.bluetoothEmulated) BtMode.HOST else BtMode.EMULATED
+        settings.bluetoothEmulated -> BtMode.EMULATED
+        settings.bluetooth -> BtMode.HOST
+        else -> BtMode.OFF
+    }
+    private val btStoreFile get() = BtEmuStore.fileFor(ctx.filesDir, img.id)
+    private val bluetooth = BluetoothBridge(ctx, paths, ::btMode, ::log, { btStoreFile }, slot, { img.name }, { img.skin.equals("Wear", ignoreCase = true) }, { blueZActive })
+    /** The ⋮ menu offers the Bluetooth manager while the emulated adapter is on. */
+    val btManagerAvailable get() = btMode() == BtMode.EMULATED
+    internal val btEmu get() = bluetooth.emulated
+    /** Host Bluetooth permission is needed by the host mode, and by the emulated mode only once phone devices are on its list. */
+    val bluetoothWantsHostPermission get() = when (btMode()) {
+        BtMode.HOST -> true
+        BtMode.EMULATED -> BtEmuStore(btStoreFile).state().exposedHost.isNotEmpty()
+        BtMode.OFF -> false
+    }
+    val nfcSupported get() = NfcEmu.supported(engine, img.api, recoveryMode, nativeUi)
+    val nfcActive get() = settings.nfc && nfcSupported
+    /** The NFC manager's engine (idle unless the setting is on): tags come from the manager in the VM menu. */
+    val nfc = NfcBridge(ctx, paths, { settings.nfc && nfcSupported }, NfcMode.byId(img.settings.nfcMode),
+        { m -> runCatching { ImageStore.update(ctx, img.id) { it.copy(settings = it.settings.copy(nfcMode = m.id)) } } }, ::log)
+    val gpsSupported get() = GpsEmu.supported(engine, img.api, recoveryMode, nativeUi)
+    val gpsActive get() = settings.gps && gpsSupported
+    /** Added for AEmulator Plus (2026-12-13): hardware codec passthrough ([CodecEmu]); the host codecs serve the guest's OMX service at /dev/aemu_codec. */
+    val codecSupported get() = CodecEmu.supported(engine, img.api, recoveryMode, nativeUi)
+    val codecActive get() = settings.hwCodec && codecSupported
+    val codec = CodecBridge(paths, { settings.hwCodec && codecSupported }, ::log)
+    /** The GPS manager's engine (idle unless the setting is on): the position comes from the manager in the VM menu and can change while the VM runs. */
+    val gps = GpsBridge(paths, { settings.gps && gpsSupported }, GpsFix.decode(img.settings.gpsFix) ?: GpsFix.DEFAULT,
+        { f -> runCatching { ImageStore.update(ctx, img.id) { it.copy(settings = it.settings.copy(gpsFix = f.encode())) } } }, ::log)
     val wifiSupported get() = WifiEmu.supported(engine, img.api, recoveryMode, nativeUi)
     // 2.x пишет в /dev/eac через AudioHardwareGeneric на 44,1 кГц, HAL 4.x движка — на 48 кГц
     val audio = AudioOut(paths, ::log, if (img.api < 14) 44100 else AudioOut.RATE,
         if (TreeFixer.isMtkAudio(paths.root)) "dev/aemu_pcm" else "dev/eac")
     /** CDMA modem or GSM, decided once per start: the modem and the guest's telephony properties must agree */
     private val cdmaPlan = CdmaMode.plan(img.settings, img.api, paths)
-    val ril = RilStub(paths, ::log, img.settings.imei.ifBlank { VmSettings.DEFAULT_IMEI }, img.api,
+    private fun newRil(sim: SimCard, slot: Int) = RilStub(
+        paths, ::log, img.settings.imei.ifBlank { VmSettings.DEFAULT_IMEI }, img.api,
         VmSettings.cleanBaseband(img.settings.baseband).ifBlank { VmSettings.defaultBaseband(img.api) },
-        img.settings.networkType, img.settings.sim, cdmaPlan.cdma, cdmaPlan.lteOnCdma)
+        img.settings.networkType, sim, cdmaPlan.cdma, cdmaPlan.lteOnCdma,
+        // the HIDL radio HAL's second instance (API 26+) speaks the same version as the first: both phones talk to one HAL generation
+        modernHal = (slot == 0 || img.api >= 26) && NetworkType.modernHalAvailable(ctx, img) && !isPure32Tree(paths.root),
+        slot = slot
+    )
+    val ril = newRil(img.settings.sim, 0)
+    // Modified for AEmulator Plus (2026-12-07): the second slot used to exist on Android 4.4-7.1 only (a second RIL socket), so on
+    // 8-13 "dual SIM" changed nothing: one IRadio/slot1, one Phone, "Creating Phone with type = 1 sub = 0" and no second SIM in Settings.
+    // From 8 on the second modem is a second instance of the radio HAL service (IRadio/slot2, see TreeFixer.installRadioHal).
+    private val secondaryRil = if (img.settings.dualSim && settingsRadioHalDual()) newRil(img.settings.sim2, 1) else null
+    private fun settingsRadioHalDual(): Boolean = RilStub.secondSlotSupported(img.api) && (img.api < 26 ||
+        (img.settings.radio && !isPure32Tree(paths.root) && !img.arch.foreign))
+
+    val wfdPeers = ConcurrentHashMap<Int, InterVmPeer>()
+    val interVm: InterVmMesh = InterVmMesh(
+        slot = slot,
+        vmId = img.id,
+        label = img.name.ifBlank { img.id },
+        phoneNum = img.settings.sim.number.ifBlank { "+1000000000$slot" },
+        autoRouteEnabled = img.settings.autoRouteInterVm,
+        meshNames = { "aemu.intervm.${ctx.packageName}.$it" },
+        handler = object : InterVmHandler {
+            override fun onCall(srcSlot: Int, callerNum: String): Boolean {
+                log("intervm: incoming call from slot $srcSlot ($callerNum)")
+                return ril.ring(callerNum)
+            }
+            override fun onSms(srcSlot: Int, fromNum: String, body: String): Boolean {
+                log("intervm: incoming SMS from slot $srcSlot ($fromNum)")
+                if (ril.deliverSms(fromNum, body)) return true
+                val t0 = System.currentTimeMillis()
+                SmsStore.ensureStored(paths.root, fromNum, body, t0, ::log)
+                return true
+            }
+            override fun onNfcTag(srcSlot: Int, uid: ByteArray, ndef: ByteArray) {
+                log("intervm: incoming NFC tag from slot $srcSlot")
+                val tagSrc = VirtualTag(VirtualKind.NTAG, uid, if (ndef.isNotEmpty()) ndef else null, ApduScript(""))
+                nfc.tap(tagSrc)
+            }
+            override fun onNfcBeam(srcSlot: Int, ndef: ByteArray) {
+                log("intervm: incoming NFC Beam from slot $srcSlot")
+                nfc.beamReceive(ndef)
+            }
+            override fun onWfdPeerAnnounce(srcSlot: Int, peer: InterVmPeer) {
+                log("intervm: Wi-Fi Direct peer slot $srcSlot (${peer.p2pName}) announced")
+                wfdPeers[srcSlot] = peer
+            }
+        },
+        log = ::log
+    )
+
+    init {
+        if (img.settings.autoRouteInterVm) {
+            ril.onOutgoingCall = { number ->
+                log("intervm: routing outgoing call to $number")
+                interVm.routeOutgoingCall(number)
+            }
+            ril.onOutgoingSms = { dest, body ->
+                log("intervm: routing outgoing SMS to $dest")
+                interVm.routeOutgoingSms(dest, body)
+            }
+        }
+    }
     // vold speaks the 6.0 volume protocol when the tree is 6.0 inside, whatever API a preview build reports
-    val vold = VoldStub(paths, img.sdcardPath, ::log, others = img.volumes, api = BionicProbe.ruleApi(paths.root, img.api), onStorageState = ::setStorageState)
+    // Added for AEmulator Plus (2026-11-30): MountService 4.x looks every volume vold reports up in the firmware's storage_list.xml and
+    // calls volume.getPath() on the result without a null check (NPE in updatePublicVolumeState, "FATAL EXCEPTION IN SYSTEM PROCESS:
+    // MountService#onDaemonConnected", zygote exit 137). The Rockchip RCT6103W46 list has /storage/sdcard0 (primary), /mnt/external_sd and
+    // /mnt/usb_storage, but its image had been stored with sdcardPath=/mnt/sdcard and no volumes, so vold announced "/mnt/sdcard", which
+    // MountService does not know. The list is read from the tree on every start, so an image profile made before this is corrected
+    // without a re-import. The guest sees the same shared folder under every one of these paths (Sdcard.GUEST_PATHS).
+    private val fwStorage = runCatching { app.aemu.importer.StorageList.read(paths.root) }.getOrDefault(emptyList())
+    private val xmlPrimary: String = fwStorage.firstOrNull { it.primary && !it.emulated }?.mountPoint ?: img.sdcardPath
+    // Added for AEmulator Plus (2026-11-30): Rockchip firmware (RCA RCT6103W46) exports EXTERNAL_STORAGE_USE_DATA (/storage/sdcard0, "used for
+    // external_storage when not flash partition") next to EXTERNAL_STORAGE (/mnt/sdcard). Its MountService then registers the primary volume
+    // from the first, whatever storage_list.xml says ("got storage path: /storage/sdcard0 ... primary: true" in the guest log), and dies with
+    // an NPE on the /mnt/sdcard that vold announces. vold announces the path MountService registered.
+    private val voldPrimary: String = img.exports["EXTERNAL_STORAGE_USE_DATA"]
+        ?.takeIf { img.api in 14..22 && it.startsWith("/") && !it.startsWith("/storage/emulated") && fwStorage.none { v -> v.mountPoint == it } }
+        ?: xmlPrimary
+    private val voldOthers: List<String> = fwStorage.filter { !it.emulated }.map { if (it.mountPoint == xmlPrimary) voldPrimary else it.mountPoint }.ifEmpty { img.volumes }
+    init {
+        if (voldPrimary != img.sdcardPath || voldOthers != img.volumes)
+            log("vold: volumes from the firmware's storage_list.xml: primary $voldPrimary, listed ${voldOthers.joinToString().ifEmpty { "-" }} (the image profile says ${img.sdcardPath}, ${img.volumes.joinToString().ifEmpty { "-" }})")
+    }
+    /** Added for AEmulator Plus (2026-12-19): stands in for Huawei's oeminfo_nvm_server, which cannot run here; answers the Bluetooth address (NV "MACBT") the factory-data HAL asks for */
+    private val oeminfoNvm = OeminfoNvmStub(paths, ::log) { "" }
+    /** a service of the plan that runs: the ones InitPlan never starts, and the firmware's oeminfo server while [oeminfoNvm] answers its socket */
+    private fun startable(s: GuestService) = s.name !in InitPlan.NEVER_START && !(oeminfoNvm.serving && OeminfoNvmStub.isServerProgram(s.argv.first()))
+    val vold = VoldStub(paths, voldPrimary, ::log, others = voldOthers, api = BionicProbe.ruleApi(paths.root, img.api), onStorageState = ::setStorageState)
     /** Android 1.0-2.1 take the card state from this property (Settings > Storage shows "unknown" without it) */
     private fun setStorageState(v: String) { if (img.api in 1..7) props.put(VoldStub.STATE_PROP, v) }
     var onFrame: (() -> Unit)? = null
+    @Volatile var screenTiming: (() -> String)? = null
+    private val bootDisplayW get() = if (engine == Engine.GB) 480 else settings.width
+    private val bootDisplayH get() = if (engine == Engine.GB) 800 else settings.height
+    private val displayListeners = CopyOnWriteArrayList<(ActiveDisplayState) -> Unit>()
+    fun onDisplayChange(l: (ActiveDisplayState) -> Unit) { displayListeners.add(l) }
+    fun removeOnDisplayChange(l: (ActiveDisplayState) -> Unit) { displayListeners.remove(l) }
+    @Volatile private var displayMonitor: DisplayResolutionMonitor? = null
+    @Volatile var currentDisplay: ActiveDisplayState = DisplayResolutionPolicy.bootDefault(
+        if (img.engine == Engine.GB) 480 else settings.width,
+        if (img.engine == Engine.GB) 800 else settings.height,
+        settings.density,
+    )
+        private set
+    val currentWidth: Int get() = currentDisplay.logicalWidth
+    val currentHeight: Int get() = currentDisplay.logicalHeight
+    val currentDensity: Int get() = currentDisplay.densityDpi
+    fun notifyGlDisplayViewport() { displayMonitor?.onGlViewportChanged() }
     val frames = FrameBell(paths, ::log) { onFrame?.invoke() }
     private val events = EventsSink(paths, ::log)
     private val logd = LogdSink(paths, ::log)
@@ -257,6 +629,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     val net = NetProxy(ctx, paths, ::log)
     /** the HTTP debugger of this VM (see app.aemu.netdebug); only started when the setting is on */
     val netDebug = app.aemu.netdebug.NetDebugger(File(paths.dir, "netdebug"), File(ctx.filesDir, "netdebug-ca"), ::log)
+    /** the gateway of this VM's connection redirect (SOCKS5 proxy, HTTP debugger and VPN apps together); only while one of those needs it */
+    private var netGw: app.aemu.socks.NetGateway? = null
     private val dns = DnsProxy(paths, img.api, ::log, img.engine == Engine.N64 && Kernel64.forApi(img.api).dnsLayoutProbe)
     /** Cupcake/Donut (API <= 4) have no multitouch: their EventHub only accepts ABS_X/ABS_Y/ABS_PRESSURE + BTN_TOUCH. */
     private fun singleTouchWanted(s: VmSettings) = s.mtMode == 4 || img.api <= 4
@@ -364,6 +738,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
     }
 
+    /**
+     * Added 2026-12-19. Stand-in for Unisoc's ummd (/system_ext/bin/ummd, socket "ummd"), the memory-management daemon of
+     * itel/Tecno/Infinix Android 15 firmware. system_server (UFwProcessListImpl.setOomAdj -> UmmdConnection.waitForConnection)
+     * waits for a connection to it INSIDE ActivityManagerService's lock, so while the socket is dead every binder thread and
+     * the main thread queue behind that lock and no system app finishes starting. The real program cannot run here: it arms a
+     * kernel PSI trigger (/proc/pressure/memory) and exits at once ("libpsi: No kernel psi monitor support (errno=13)"), and a
+     * service plan that starts it leaves a socket with nobody listening ("Connection refused"). The host listens instead and
+     * reads what system_server sends (oom_adj updates) until it hangs up. The socket is a SEQPACKET one: a stream
+     * socket here gave "Protocol wrong type for socket" and the same hang; the guest's own lmkd (GuestLmk) does the killing.
+     */
+    private val ummdStub by lazy {
+        UnixServer(paths.socket("ummd"), "ummd", android.net.LocalSocket.SOCKET_SEQPACKET) { c ->
+            val buf = ByteArray(512)
+            while (c.inputStream.read(buf) >= 0) { /* nothing to answer */ }
+        }
+    }
+
     /** What the compat zygote reports as its ABIs: all of the guest's, so any ABI the caller matches against is there. */
     private fun compatAbiList(): String {
         fun prop(k: String) = props.get(k)?.trim()?.takeIf { it.isNotEmpty() }
@@ -389,10 +780,15 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         stopping = false
         wifiStubRestarted = false
         failure = null
+        splashDone = false
         setAdbd(false)
         setState(State.PREPARING)
         try {
-            if (recoveryMode) doRecovery() else if (lowPowerBoot) doCharging() else if (nativeBoot) doMmi() else doBoot()
+            runnerRef?.chainsDdSu = null
+            runnerRef?.superSuQemu = false
+            activeRootMethod = ImageStore.get(ctx, img.id)?.settings?.rootMethod ?: settings.rootMethod
+            if (recoveryMode || lowPowerBoot || nativeBoot) activeRootMethod = RootMethod.NONE
+            if (recoveryMode) doRecovery() else if (lowPowerBoot) doCharging() else if (ubuntuTouch) doUbuntuTouch() else if (nativeBoot && castOs) doCastOs() else if (nativeBoot && kaiOs) doKaiOs() else if (nativeBoot) doMmi() else doBoot()
         } catch (t: Throwable) {
             vibration.stop()
             battery.stop()
@@ -437,6 +833,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         input.mtMode = effectiveMtMode(settings)
         input.legacyMouseButton = LegacyFirmware.isPreRelease(img.release)
         input.touchEnabled = !LegacyFirmware.isPreRelease(img.release)
+        input.astoria = HyperVGraphics.isTree(paths.root)   // 2026-11-30: Project A takes input over its UserInput channels
         input.serve()
         frames.serve()
         power.writeText("")
@@ -469,14 +866,21 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     private fun doMmi() {
         paths.bin.mkdirs()
         runCatching { logFile.writeText("") }
-        log("image \"${img.name}\": ${img.displayVersion}, native MMI/FTM boot (no Android framework)")
-        val service = MmiBoot.service(paths.root) ?: error("no MMI/FTM test program found in this firmware")
+        log("image \"${img.name}\": ${img.displayVersion}, native ${if (firefoxOs) "Firefox OS (Gecko)" else "MMI/FTM"} boot (no Android framework)")
+        val service = (if (firefoxOs) FirefoxOs.service(paths.root) else MmiBoot.service(paths.root))
+            ?: error(if (firefoxOs) "no Gecko launcher (system/bin/b2g.sh or system/b2g/b2g) found in this firmware" else "no MMI/FTM test program found in this firmware")
         val qemu = paths.nativeBin(img.arch.translator(engine))
         if (!qemu.canExecute()) error(translatorMissing(qemu.name))
-        val others = MmiBoot.controllable(paths.root)
+        // (Firefox OS starts nothing through ctl.start that the host could stand in for: its Wi-Fi and radio daemons need hardware)
+        val others: Map<String, GuestService> = if (firefoxOs) emptyMap() else MmiBoot.controllable(paths.root)
         killLeftovers()
         HostNative.limitStackSafe()
         TreeFixer(ctx, paths, img, ::log).fixup()
+        // Added for AEmulator Plus (2026-12-13): Firefox OS prefs for this emulator (apps in the main process), see FirefoxOs.pinPrefs
+        if (firefoxOs) runCatching {
+            val keep = File(paths.bin, "oop.keep").exists()
+            if (FirefoxOs.pinPrefs(paths.root, keep)) log("Gecko prefs: ${if (keep) "vendor settings kept (run/oop.keep)" else "apps run in the main process, no spare content process"}")
+        }.onFailure { log("Gecko prefs not written: ${it.message}") }
         File(paths.root, "dev/tty0").delete() // minui cannot use host VT ioctls (KDSETMODE)
         val sysLink = File(paths.bin, "sys")
         if (!java.nio.file.Files.exists(sysLink.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
@@ -488,8 +892,14 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 runCatching { android.system.Os.symlink(File(paths.root, n).path, l.path) }
         }
         val serial = VmSettings.cleanSerial(settings.serial).ifBlank { VmSettings.DEFAULT_SERIAL }
-        val overrides = LinkedHashMap(MmiBoot.properties)
+        // (a factory-mode boot says so in its properties; Gecko must see a normal one)
+        val overrides = LinkedHashMap(if (firefoxOs) emptyMap<String, String>() else MmiBoot.properties)
         overrides["ro.aemu.host"] = "qemu-user"
+        // Added for AEmulator Plus (2026-12-13): the VM's density (the ZTE build.prop has ro.sf.lcd_density commented out); Gaia and
+        // the vendor's libraries read it, Gecko itself takes its DPI from fb0 (FirefoxOs.displayEnv)
+        if (firefoxOs) overrides["ro.sf.lcd_density"] = settings.density.toString()
+        // Added for AEmulator Plus (2026-12-16): the modem has one SIM slot; a dual-SIM Gecko (ro.moz.ril.numclients=2) would wait for a second RIL client
+        if (firefoxOs && settings.radio && GeckoQuirks.fromTree(paths.root).numClients > 1) overrides["ro.moz.ril.numclients"] = "1"
         overrides["ro.serialno"] = serial
         overrides["ro.boot.serialno"] = serial
         VmSettings.cleanBaseband(settings.baseband).takeIf { it.isNotEmpty() }?.let { overrides["gsm.version.baseband"] = it }
@@ -513,10 +923,21 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         props.serve()
         input.rateHz = settings.touchHz
         // factory test code is written for the device's kernel touch driver: MT type B (mode 5) unless a mode was chosen explicitly
-        input.mtMode = if (settings.mtMode == 0 || settings.mtMode == 4) 5 else settings.mtMode
-        input.multiPerPid = true // the factory test opens event0 twice (minui + touch probe); the second connection must not evict the first
+        input.mtMode = if (firefoxOs) effectiveMtMode(settings) else if (settings.mtMode == 0 || settings.mtMode == 4) 5 else settings.mtMode
+        if (!firefoxOs) input.multiPerPid = true // the factory test opens event0 twice (minui + touch probe); the second connection must not evict the first
+        // Added for AEmulator Plus (2026-12-13): the 4.0 liblog turns all logging off when /dev/log/events cannot be opened,
+        // which left Gecko's logcat empty. Create it as doBoot does.
+        if (firefoxOs) { GuestLog.clear(paths.root); events.start() }
         input.serve()
         frames.serve()
+        // Added for AEmulator Plus (2026-12-13): Gecko composites with GLES. TreeFixer has put the open GPU bridge into the tree,
+        // so its host renderer must listen before b2g starts (as doBoot does); without it the screen stays on the boot splash.
+        if (firefoxOs && settings.gpu && openBridge && File(paths.root, OpenGl.driverPath(img.api)).isFile) {
+            paths.socket("aemu_gl").parentFile?.mkdirs()
+            val r = GlHost.start(paths.socket("aemu_gl").absolutePath)
+            log("GPU bridge (Firefox OS, open bridge): $r")
+            surface?.let { GlHost.surface(it) }
+        }
         runCatching { power.writeText(""); power.setWritable(true, false) }
         Keeper.hold(ctx, img.name)
         bootAt = System.currentTimeMillis()
@@ -535,7 +956,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // The "Versions" page (mmi_product.so) calls modem_api_init()/modem_read_nv() from libmodemapi, which speak QMI to a
         // modem that does not exist here: libqmi_cci dereferences a bad client handle (SIGSEGV in the page's worker thread)
         // or the page waits forever and the UI never gets its text or its Back key. These three are all mmi_product imports.
-        runCatching {
+        if (!firefoxOs) runCatching {
             val modemapi = File(paths.root, "system/lib/libmodemapi.so")
             if (modemapi.isFile) {
                 val n = ElfPatch.returnZero(modemapi, setOf("modem_api_init", "modem_api_release", "modem_read_nv"))
@@ -549,9 +970,43 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (File(paths.bin, "strace.keep").exists()) flag.createNewFile() else flag.delete()
             paths.log(service.name).delete() // one run per log, not tens of megabytes of old ones
         }
+        // Added for AEmulator Plus (2026-12-15): Firefox OS has no system_server to register the "permission" service, so mediaserver's
+        // permission checks (MODIFY_AUDIO_SETTINGS) wait for it forever and Gecko blocks on the reply: a black screen. init.b2g.rc starts
+        // fakeperm for that; it needs servicemanager (up above) and must be there before mediaserver gets its first call, see FirefoxOs.fakeperm
+        if (firefoxOs) FirefoxOs.fakeperm(paths.root)?.let { fp ->
+            startService(fp)
+            Thread.sleep(500)
+            log("fakeperm started: the permission service answers for mediaserver")
+        }
+        // Firefox OS: Gecko's audio manager needs AudioFlinger, which libmedia waits for until it is up; init.b2g.rc starts mediaserver with it
+        if (firefoxOs) FirefoxOs.mediaserver(paths.root)?.let { ms ->
+            startService(ms)
+            Thread.sleep(1500)
+        }
+        // Added for AEmulator Plus (2026-12-15): the Spreadtrum Gaia launches the home screen only after engmoded (HTTP, 127.0.0.1:1380)
+        // has answered `getprop ro.engtest`; without it the boot never leaves the OS logo, see FirefoxOs.engmoded
+        if (firefoxOs) {
+            val daemon = FirefoxOs.engmoded(paths.root)
+            // (only a tree that ships the daemon has a Gaia that asks it; plain Gaia never does)
+            if (daemon != null) {
+                startService(daemon)
+                var engmodeOk = FirefoxOs.waitListening(FirefoxOs.ENGMODE_PORT, 3_000)
+                if (engmodeOk) engmodeOk = FirefoxOs.engmodeAnswers(FirefoxOs.ENGMODE_PORT)
+                if (engmodeOk) log("engmoded: answers on port ${FirefoxOs.ENGMODE_PORT}")
+                else {
+                    // listening but silent (or not listening at all): stop it and answer on its port from here
+                    synchronized(procs) { procs.remove(daemon.name) }?.destroyForcibly()
+                    Thread.sleep(300)
+                    val stub = FirefoxOs.EngmodeStub({ k -> props.get(k) }, ::log)
+                    if (stub.start()) { engmodeStub = stub; log("engmoded did not answer, a stand-in answers on port ${FirefoxOs.ENGMODE_PORT}") }
+                }
+            }
+        }
+        if (firefoxOs) startGeckoRadio()
         startService(service)
         setState(State.RUNNING)
-        log("MMI started: ${service.argv.joinToString(" ")}; Android framework not started")
+        log("${if (firefoxOs) "Firefox OS" else "MMI"} started: ${service.argv.joinToString(" ")}; Android framework not started")
+        var geckoRestarts = 0
         Thread({
             while (!stopping) {
                 Thread.sleep(500)
@@ -559,12 +1014,406 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 val dead = synchronized(procs) { procs[service.name]?.isAlive != true }
                 if (dead && !stopping && !powerHandled) {
                     val code = synchronized(procs) { procs[service.name] }?.let { runCatching { it.exitValue() }.getOrNull() }
+                    // init starts Gecko again when it crashes (the service is not oneshot); a Gecko that keeps dying is a failed boot
+                    if (firefoxOs && geckoRestarts < 3) {
+                        geckoRestarts++
+                        log("Gecko (b2g) exited (code ${code ?: "?"}), starting it again ($geckoRestarts/3)")
+                        dumpMmiLog(service.name)
+                        runCatching { startService(service) }
+                        continue
+                    }
                     failure = Msg("MMI program ${service.argv.first()} exited (code ${code ?: "?"}). See the ${service.name} log in the VM log folder; missing vendor hardware is expected, a crash is not.",
                         R.string.vmfail_mmi_program_exited, service.argv.first(), code ?: "?", service.name)
                     log("✖ $failure"); dumpMmiLog(service.name); setState(State.FAILED); break
                 }
             }
         }, "mmi-watchdog").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-21): KaiOS 3 (Gecko 84 on a Treble Android 10 userland, see [KaiOs]). The recipe is doMmi's (no
+     * zygote, no SurfaceFlinger, fb0 and input from the host, Gecko as the program) with what a Treble userland needs on top of it, taken
+     * from doBoot:
+     *  - the three binder daemons (binderd, hwbinderd, vndbinderd: startBinder starts the last two for a Treble kernel) and their sockets;
+     *  - the plan of the tree's own init (service managers, the HALs its vendor manifest lists, netd, audioserver), through startService, which
+     *    puts the engine's composer / allocator in place of the board's, as for an Android 10 phone; zygote and SurfaceFlinger are left out and
+     *    KaiOS's own helpers (fakeappops, gonkservices, gonksched, api-daemon) and Gecko come last, see [KaiOs.plan];
+     *  - the host's graphics renderer (Gecko composites with GLES; it is the open bridge's, as for Firefox OS) and the host battery.
+     * Not built or run here, see docs/kaios.md.
+     */
+    private fun doKaiOs() {
+        paths.bin.mkdirs()
+        runCatching { logFile.writeText("") }
+        log("image \"${img.name}\": ${img.displayVersion}, KaiOS (Gecko ${KaiOs.geckoMilestone(paths.root) ?: "?"}), native Treble boot (no Android framework)")
+        val service = KaiOs.service(paths.root) ?: error("no Gecko launcher (system/bin/b2g.sh or system/b2g/b2g) found in this firmware")
+        // the same translator checks as doBoot: a 32-bit-only firmware on the native engine runs every program in qemu-arm
+        if (engine == Engine.N64 && isPure32Tree(paths.root)) {
+            if (!paths.nativeBin(KaiOs.TRANSLATOR).canExecute()) error("this firmware is 32-bit only and the native engine has no translator (${KaiOs.TRANSLATOR}) in this build")
+            log("· 32-bit firmware: translated by ${KaiOs.TRANSLATOR} on the native engine")
+        } else {
+            val qemu = paths.nativeBin(if (engine == Engine.N64) kernel.runner else img.arch.translator(engine))
+            if (!qemu.canExecute()) error(translatorMissing(qemu.name))
+        }
+        killLeftovers()
+        HostNative.limitStackSafe()
+        TreeFixer(ctx, paths, img, ::log).fixup()
+        // Added 2026-12-21: api-daemon aborts when it sets the clock without it, see KaiOs.installRtcNode
+        runCatching { if (!KaiOs.installRtcNode(paths.root)) log("time: /dev/rtc0 not created") }
+            .onFailure { log("time: /dev/rtc0 not created: ${it.message}") }
+        // Added 2026-12-21: before hwservicemanager reads the manifests, see KaiOs.dropWifiHals
+        runCatching { val n = KaiOs.dropWifiHals(paths.root); if (n > 0) log("wifi: HAL entries taken out of $n manifest file(s), Wi-Fi is not emulated") }
+            .onFailure { log("wifi: manifests not changed: ${it.message}") }
+        // Added 2026-12-21 (log 48hh3v, seventh): frames must be read back into the buffers' memory, see KaiOs.plainGralloc.
+        // A "keepgralloc" file in the image directory keeps the engine's gralloc.
+        if (File(paths.dir, KaiOs.KEEP_GRALLOC).isFile) log("gralloc: the engine's stays (keepgralloc)")
+        else runCatching {
+            log(if (KaiOs.plainGralloc(paths.root)) "gralloc: the plain AOSP module (no host-frame notes), frames are read back into the buffers"
+                else "gralloc: ${KaiOs.PLAIN_GRALLOC} not in the tree, the engine's stays")
+        }.onFailure { log("gralloc: plain module not installed: ${it.message}") }
+        runCatching { val n = KaiOs.installKeyLayout(paths.root); if (n > 0) log("input: KaiOS key layout written ($n file(s)): soft keys, call / end, D-pad, centre key") }
+            .onFailure { log("input: KaiOS key layout not written: ${it.message}") }
+        runCatching {
+            val stub = File(paths.root, KaiOs.STUB_PATH)
+            EngineAssets.open(ctx, KaiOs.STUB_ASSET).use { src -> stub.outputStream().use { src.copyTo(it) } }
+            stub.setReadable(true, false); stub.setExecutable(true, false)
+        }.onFailure { log("the binder service stand-in was not installed: ${it.message}") }
+        battery.start()
+        GuestLog.clear(paths.root)
+        File(paths.root, "dev/tty0").delete()
+        val sysLink = File(paths.bin, "sys")
+        if (!java.nio.file.Files.exists(sysLink.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            android.system.Os.symlink(File(paths.root, "sys").path, sysLink.path)
+        // Added 2026-12-21: /proc/uptime for api-daemon, there before it starts, see KaiOs.writeUptime
+        runCatching { if (!KaiOs.writeUptime(paths.root, SystemClock.elapsedRealtime())) log("procfs: /proc/uptime not written") }
+            .onFailure { log("procfs: /proc/uptime not written: ${it.message}") }
+        val serial = VmSettings.cleanSerial(settings.serial).ifBlank { VmSettings.DEFAULT_SERIAL }
+        val overrides = LinkedHashMap<String, String>()
+        // Gecko composites with GLES: the host renderer must listen before it starts (as for Firefox OS and doBoot)
+        // Fixed 2026-12-21 (log 48hh3v: "aemu-gl: no host renderer at /dev/socket/aemu_gl (errno 2)" over and over, while libEGL had loaded the
+        // tree's libGLES_aemu.so): `openBridge` is only true for the 32-bit KK / GB engines, so on the native engine (where a 32-bit KaiOS runs in
+        // qemu-arm) the host renderer was never started and Gecko fell back to software. The native engine's bridge (supportsNativeGpuBridge,
+        // as in doBoot) serves it: same GlHost, same socket, frames go to the screen surface (VmActivity.direct).
+        val bridgeLib = File(paths.root, "${kernel.eglDir32}/libGLES_aemu.so").isFile
+        val keBridge = openBridge && (File(paths.root, OpenGl.driverPath(img.api)).isFile || bridgeLib)
+        val nativeBridge = engine == Engine.N64 && supportsNativeGpuBridge && bridgeLib
+        if (settings.gpu && (keBridge || nativeBridge)) {
+            paths.socket("aemu_gl").parentFile?.mkdirs()
+            val r = GlHost.start(paths.socket("aemu_gl").absolutePath)
+            log("GPU bridge (KaiOS, ${if (nativeBridge) "native engine" else "open bridge"}): $r")
+            if (!r.startsWith("ok")) log("GPU bridge: the host renderer did not start; Gecko draws in software")
+            surface?.let { GlHost.surface(it) }
+            // Fixed 2026-12-21 (second log, 48hh3v: the guest presented frames but the host got none, gpu_frames_submitted 0 and
+            // framebuffer_updates 0): doBoot hands the guest's bridge its mode and GL version through properties, doKaiOs set none.
+            // Gecko's context is a program's own: mode 2 (as doBoot for a 32-bit tree whose hwcomposer only copies guest memory)
+            // reads its frames back on swap so the composer's copy to fb0 shows them; mode 3 (the compositor on the GPU, shown
+            // through the host's frame) only where the tree's hwcomposer knows it.
+            if (r.startsWith("ok")) {
+                // Fixed 2026-12-21 (third log, 48hh3v: debug.aemu.gl=3, hwc2fb "blit: fd=.. size=155648" on every frame, gpu_frames_submitted 0,
+                // fb0 all 000000ff): hwcomposer.default.so has the string "debug.aemu.gl", so pure32HwcShowsGpuFrames said yes, but direct mode
+                // also needs the AEMU_META gralloc to leave the bridge's note in each buffer. A KaiOS tree keeps the firmware's own allocator
+                // ("the firmware's own service is kept (32-bit firmware)"), direct_present() finds no note, and the composer copies guest memory
+                // that mode 3 never writes. Mode 2 reads Gecko's frames back on swap, which the copy to fb0 needs. A "glmode" file in the image directory
+                // can still ask for another mode.
+                overrides["debug.aemu.gl"] = File(paths.dir, "glmode").takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: "2"
+                overrides["ro.hardware.egl"] = "aemu"
+                overrides["ro.opengles.version"] = if (r.contains("ES 3.1 to the guest")) "196609" else "196608"
+                log("GPU (KaiOS): debug.aemu.gl=${overrides["debug.aemu.gl"]}")
+            }
+        } else log("GPU bridge: ${if (!settings.gpu) "off in the VM settings" else if (!bridgeLib) "no bridge library in this tree" else "not supported by this engine / kernel profile"}, Gecko draws in software")
+        // Added for AEmulator Plus (2026-12-21, log 48hh3v): no bpfloader runs here, so Android 10's netd waited for bpf.progs_loaded for
+        // ever and never served /dev/socket/dnsproxyd; Gecko hung on the gethostbyname("localhost") of its profile lock. API level 27
+        // makes netd leave eBPF alone, as in the kernel profiles of the newer engines.
+        overrides["bpf.progs_loaded"] = "1"
+        overrides["ro.product.first_api_level"] = "27"
+        overrides["ro.aemu.host"] = "qemu-user"
+        overrides.putAll(KaiOs.propertyOverrides(settings.density))
+        overrides["ro.serialno"] = serial
+        overrides["ro.boot.serialno"] = serial
+        VmSettings.cleanBaseband(settings.baseband).takeIf { it.isNotEmpty() }?.let { overrides["gsm.version.baseband"] = it }
+        overrides["persist.sys.timezone"] = gmtZone()
+        File(paths.bin, "props.extra").takeIf { it.isFile }?.readLines()?.forEach { l ->
+            val k = l.substringBefore('=').trim()
+            if (k.isNotEmpty() && !k.startsWith("#") && l.contains('=')) overrides[k] = l.substringAfter('=').trim()
+        }
+        // Added 2026-12-21 (first KaiOS log, 48hh3v: "library libmozglue.so / libandroidicu.so / android.hardware.bluetooth.a2dp@1.0.so not
+        // found" for every program): Android 10's linker picks /system/etc/ld.config.<ro.vndk.version>.txt by these properties, and without it
+        // it knows no runtime / VNDK namespace. doBoot reads them from the same files and the kernel profile (see its `later` map).
+        val later = LinkedHashMap<String, String>()
+        for (n in listOf("system/etc/prop.default", "vendor/default.prop", "vendor/build.prop", "system/vendor/build.prop")) runCatching {
+            File(paths.root, n).takeIf { it.isFile }?.let { f -> PropArea.parseProps(f.readText()).forEach { (k, v) -> later.putIfAbsent(k, v) } }
+        }
+        if (engine == Engine.N64) kernel.propDefaults.forEach { (k, v) -> later.putIfAbsent(k, v) }
+        log("props: ${later.size} defaults from the firmware's prop.default / vendor files and the kernel profile, ro.vndk.version=${later["ro.vndk.version"] ?: "unset"}")
+        val areaSize = if (engine == Engine.N64) kernel.propAreaSize else PropArea.SIZE
+        if (!props.prepare(overrides, later, areaSize)) error("property area not ready")
+        // b2g.sh puts itself into this cgroup; init.b2g.rc makes the directories at `boot`
+        for (d in listOf("b2g/fg", "b2g/bg/try_to_keep", "b2g/default")) File(paths.root, "dev/memcg/$d").mkdirs()
+        runCatching { File(paths.root, "dev/memcg/b2g/default/cgroup.procs").createNewFile() }
+        props.onSet = { k, v -> if (k == "sys.powerctl") powerRequest(v) }
+        input.rateHz = settings.touchHz
+        input.mtMode = effectiveMtMode(settings)
+        events.start()
+        // Added for AEmulator Plus (2026-12-21): the receiver of /dev/socket/logdw. Without it everything Gecko logs is lost.
+        logd.start()
+        input.serve()
+        frames.serve()
+        // Added for AEmulator Plus (2026-12-21): the modem, as doBoot sets it up (configuration file and host socket of the radio HAL).
+        // hidl11: Gecko's RIL worker asks for android.hardware.radio@1.1 and waits for it.
+        if (settings.radio) {
+            val v11 = "hidl11=1\n"
+            TreeFixer(ctx, paths, img, ::log).writeRadioHalConfig(secondaryRil?.let { r -> { r.halConfig(false) + v11 } }) { ril.halConfig(it, secondaryRil) + v11 }
+            ril.serve()
+            secondaryRil?.serve()
+        } else log("radio: emulation disabled in settings")
+        runCatching { power.writeText(""); power.setWritable(true, false) }
+        Keeper.hold(ctx, img.name)
+        bootAt = System.currentTimeMillis()
+        bootDoneAt = 0
+        setState(State.BOOTING)
+
+        // binder, hwbinder and vndbinder: HAL services and Gecko's helpers are all reached through them
+        paths.binderSock.delete(); paths.hwbinderSock.delete(); paths.vndbinderSock.delete()
+        paths.creds.let { d -> d.listFiles()?.forEach { it.delete() }; d.mkdirs() }
+        startBinder()
+        if (!waitFor("binder socket", 15_000) { paths.binderSock.exists() }) error("binderd failed to start")
+        if (engine == Engine.N64 && kernel.treble) {
+            waitFor("hwbinder socket", 5_000) { paths.hwbinderSock.exists() }
+            waitFor("vndbinder socket", 5_000) { paths.vndbinderSock.exists() }
+        }
+        runCatching {
+            val flag = File(paths.bin, "strace.${service.name}")
+            if (File(paths.bin, "strace.keep").exists()) flag.createNewFile() else flag.delete()
+            paths.log(service.name).delete()
+        }
+        // the plan of the tree's init, without zygote and SurfaceFlinger, with KaiOS's helpers and Gecko last
+        val initPlan = servicePlan().filter { startable(it) }
+        val audioHal = InitPlan.audioHalFallback(initPlan, paths.root, img.api)
+        val withAudio = if (audioHal == null) initPlan else {
+            log("audio: no audio HAL in the boot plan, starting the firmware's own (${audioHal.argv.first()})")
+            initPlan.toMutableList().apply { val at = indexOfFirst { it.name == "audioserver" }; add(if (at < 0) size else at, audioHal) }
+        }
+        val plan = KaiOs.plan(paths.root, withAudio)
+        log("KaiOS plan: " + plan.filter { !it.onDemand }.joinToString(" ") { it.name })
+        // a service the guest asks for with ctl.start (a lazy HAL, the audio HAL its client restarts) is started from the plan
+        props.onCtl = { start, name, _ ->
+            val def = plan.firstOrNull { it.name == name }
+            if (def == null) log("ctl.${if (start) "start" else "stop"} $name: not started (not in the KaiOS plan)")
+            else if (start && !stopping) Thread { runCatching { synchronized(procs) { procs.remove(name) }?.destroyForcibly(); startService(def) } }.start()
+            else synchronized(procs) { procs.remove(name) }?.destroyForcibly()
+        }
+        props.serve()
+        for (svc in plan) {
+            if (stopping) return
+            if (svc.onDemand) { props.put("init.svc.${svc.name}", "stopped"); continue }
+            runCatching { startService(svc) }.onFailure { log("✖ ${svc.name}: ${it.message}") }
+            svc.waitSocket?.let { sock -> waitFor("${svc.name} socket", 5_000) { paths.socket(sock).exists() } }
+            if (svc.delayMs > 0) Thread.sleep(svc.delayMs)
+        }
+        if (state != State.RUNNING) setState(State.RUNNING)
+        log("KaiOS started: ${service.argv.joinToString(" ")}; Android framework not started")
+        var geckoRestarts = 0
+        var daemonRestarts = 0
+        val apiDaemon = plan.firstOrNull { it.name == KaiOs.API_DAEMON }
+        Thread({
+            while (!stopping) {
+                Thread.sleep(500)
+                runCatching { KaiOs.writeUptime(paths.root, SystemClock.elapsedRealtime()) }
+                if (power.length() > 0) { val request = power.readText().trim(); power.writeText(""); powerRequest(request) }
+                // init restarts api-daemon too; without it Gecko has no settings, time or power services
+                val daemonDied = synchronized(procs) { procs[KaiOs.API_DAEMON]?.isAlive == false }
+                if (daemonDied && apiDaemon != null && daemonRestarts < 3 && !stopping && !powerHandled) {
+                    daemonRestarts++
+                    log("api-daemon exited, starting it again ($daemonRestarts/3)")
+                    runCatching { startService(apiDaemon) }.onFailure { log("✖ api-daemon: ${it.message}") }
+                }
+                val dead = synchronized(procs) { procs[service.name]?.isAlive != true }
+                if (dead && !stopping && !powerHandled) {
+                    val code = synchronized(procs) { procs[service.name] }?.let { runCatching { it.exitValue() }.getOrNull() }
+                    // init starts Gecko again when it crashes (the service is not oneshot); a Gecko that keeps dying is a failed boot
+                    if (geckoRestarts < 3) {
+                        geckoRestarts++
+                        log("Gecko (b2g) exited (code ${code ?: "?"}), starting it again ($geckoRestarts/3)")
+                        dumpMmiLog(service.name)
+                        runCatching { startService(service) }
+                        continue
+                    }
+                    failure = Msg("KaiOS: Gecko (${service.argv.first()}) exited (code ${code ?: "?"}). See the ${service.name} log in the VM log folder.",
+                        R.string.vmfail_mmi_program_exited, service.argv.first(), code ?: "?", service.name)
+                    log("✖ $failure"); dumpMmiLog(service.name); setState(State.FAILED); break
+                }
+            }
+        }, "kaios-watchdog").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * Second stage: the Android container (libhybris loads its libraries) is unpacked from the rootfs's var/lib/lxc/android/system.img with the
+     * importer's ext4 reader, its Qualcomm display HALs are replaced by the project's hwcomposer and the gralloc of native/ubuntutouch, and the
+     * Qt sensors plugin that would block the shell is taken out. Run as a series of steps on a PC (tools/ubuntu-touch-unity8-pc-demo.sh); not here.
+     */
+    private fun prepareUbuntuTouchContainer() {
+        if (!UbuntuTouch.containerReady(paths.root)) {
+            val image = UbuntuTouch.androidContainerImage(paths.root) ?: throw LocalizedIOException(
+                "This Ubuntu Touch image has no Android container (var/lib/lxc/android/system.img), which the shell needs.",
+                R.string.vmfail_ubuntutouch_no_container,
+            )
+            log("unpacking the Android container (${image.length() shr 20} MB)")
+            UbuntuTouchContainer.extract(image, File(paths.root, UbuntuTouch.CONTAINER_DIR)) { stopping }
+        }
+        UbuntuTouch.installContainerHals(
+            paths.root, EngineAssets.open(ctx, UbuntuTouch.HWC_ASSET), EngineAssets.open(ctx, UbuntuTouch.GRALLOC_ASSET),
+        )
+        if (UbuntuTouch.disableSensorsPlugin(paths.root)) log("Qt sensors plugin of Ubuntu Touch taken out (no sensor service)")
+        UbuntuTouch.prepareUnity8Dirs(paths.root)
+    }
+
+    /**
+     * Ubuntu Touch, first stage (experimental): the armhf rootfs becomes the guest root and a Qt session on Ubuntu Touch's own toolkit is run
+     * through the ARM translator on Qt's eglfs platform, which draws through the CastOS GL bridge (castgl: a window surface is the whole of fb0).
+     * No systemd, Mir or Unity8: see docs/ubuntu-touch.md. The pieces (UbuntuTouch.kt) were run on a PC with the real Fairphone 2 rootfs; this
+     * method, the phone's side of it, was not run.
+     */
+    private fun doUbuntuTouch() {
+        paths.bin.mkdirs()
+        runCatching { logFile.writeText("") }
+        log("image \"${img.name}\": ${img.displayVersion}, experimental: Unity8 on Mir when the rootfs has it, else a Qt session on the toolkit")
+        UbuntuTouch.channel(paths.root)?.let { log("channel: $it") }
+        val abi = UbuntuTouch.abi(paths.root)
+        if (abi != "armeabi-v7a") {
+            log("rootfs ABI: ${abi ?: "unknown"}")
+            throw LocalizedIOException(
+                "Ubuntu Touch is recognised, but only 32-bit (armhf) images, such as the 16.04 ones, can be started so far.",
+                R.string.vmfail_ubuntutouch_unsupported,
+            )
+        }
+        if (UbuntuTouch.hoistRootfs(paths.root)) log("rootfs moved from system/ to the tree root (the initramfs files in the way are in .halium-initramfs)")
+        UbuntuTouch.relinkAbsoluteSymlinks(paths.root).let { if (it > 0) log("$it absolute symlinks made relative (they would lead to the phone's own files)") }
+        if (!File(paths.root, UbuntuTouch.QMLSCENE.removePrefix("/")).isFile) {
+            throw LocalizedIOException(
+                "This Ubuntu Touch image has no Qt (qmlscene), which the first stage needs.",
+                R.string.vmfail_ubuntutouch_no_qt,
+            )
+        }
+        val qemu = paths.nativeBin(img.arch.translator(engine))
+        if (!qemu.canExecute()) error(translatorMissing(qemu.name))
+        killLeftovers()
+        HostNative.limitStackSafe()
+        // second stage (Unity8 on Mir) when the rootfs has Unity8, else the first (a Qt session on the toolkit)
+        val unity8 = UbuntuTouch.hasUnity8(paths.root)
+        val mainService = if (unity8) UbuntuTouch.UNITY8_SERVICE else UbuntuTouch.SERVICE
+        UbuntuTouch.installGraphics(paths.root, EngineAssets.open(ctx, CastOs.GL_ASSET))
+        if (unity8) prepareUbuntuTouchContainer() else UbuntuTouch.writeSession(paths.root, UbuntuTouch.release(paths.root))
+        paths.socket("aemu_gl").parentFile?.mkdirs()
+        log("GPU bridge (Ubuntu Touch): ${GlHost.start(paths.socket("aemu_gl").absolutePath)}")
+        if (!props.prepare(linkedMapOf("ro.aemu.host" to "qemu-user", "ro.hardware" to "ubuntu-touch"), emptyMap())) error("property area not ready")
+        props.serve()
+        frames.serve()
+        Keeper.hold(ctx, img.name)
+        bootAt = System.currentTimeMillis()
+        bootDoneAt = 0
+        setState(State.BOOTING)
+        if (unity8) {
+            // instead of systemd and upstart: the buses, accounts-daemon, then the shell, each given time to be ready for the next
+            for (svc in UbuntuTouch.unity8Services()) {
+                log("starting ${svc.name}")
+                startService(svc)
+                Thread.sleep(when (svc.name) { "ut_sessionbus" -> 3000L; "ut_accounts" -> 4000L; else -> 500L })
+            }
+        } else startService(UbuntuTouch.service())
+        setState(State.RUNNING)
+        Thread({
+            while (!stopping) {
+                Thread.sleep(500)
+                val program = synchronized(procs) { procs[mainService] }
+                if (program != null && !program.isAlive && !stopping) {
+                    val code = runCatching { program.exitValue() }.getOrDefault(-1)
+                    dumpMmiLog(mainService)
+                    if (code != 0) {
+                        failure = Msg("The Ubuntu Touch session (qmlscene) failed (code $code). See its log in the VM log folder.",
+                            R.string.vmfail_ubuntutouch_program_exited, code)
+                        log("✖ $failure"); setState(State.FAILED)
+                    } else log("the Ubuntu Touch session exited")
+                    break
+                }
+            }
+        }, "ubuntutouch-watchdog").apply { isDaemon = true; start() }
+    }
+
+    /**
+     * CastOS: its boot animation on fb0, shown through the same view as the other framework-less builds, then the Cast UI
+     * (cast_shell) drawing through the GL bridge's glibc build. UNTESTED in the app: the pieces were run under desktop qemu-arm.
+     */
+    private fun doCastOs() {
+        paths.bin.mkdirs()
+        runCatching { logFile.writeText("") }
+        log("image \"${img.name}\": ${img.displayVersion}, boot animation, then the Cast UI (cast_shell, experimental)")
+        val service = CastOs.animationService(paths.root)
+        val qemu = paths.nativeBin(img.arch.translator(engine))
+        if (!qemu.canExecute()) error(translatorMissing(qemu.name))
+        killLeftovers()
+        HostNative.limitStackSafe()
+        TreeFixer(ctx, paths, img, ::log).fixup()
+        val shim = File(paths.root, CastOs.SHIM.removePrefix("/"))
+        shim.parentFile?.mkdirs()
+        EngineAssets.open(ctx, CastOs.SHIM_ASSET).use { src -> shim.outputStream().use { src.copyTo(it) } }
+        shim.setExecutable(true, false)
+        CastOs.installGraphics(ctx, paths.root)
+        paths.socket("aemu_gl").parentFile?.mkdirs()
+        log("GPU bridge (CastOS): ${GlHost.start(paths.socket("aemu_gl").absolutePath)}")
+        castConfig?.close()
+        castConfig = CastConfigServer(paths.root) { log(it) }.also { it.start() }
+        if (!props.prepare(linkedMapOf("ro.aemu.host" to "qemu-user", "ro.hardware" to "eureka-b3"), CastOs.setupDefaults())) error("property area not ready")
+        props.serve()
+        frames.serve()
+        runCatching { power.writeText(""); power.setWritable(true, false) }
+        Keeper.hold(ctx, img.name)
+        bootAt = System.currentTimeMillis()
+        bootDoneAt = 0
+        setState(State.BOOTING)
+        if (CastOs.animationNeedsAmp(paths.root)) log("the image's boot animation needs Marvell's AMP server (it drives the SoC): playing its frames with our own player")
+        startService(service)
+        setState(State.RUNNING)
+        Thread({
+            var reported = false
+            var shell = false
+            var multiProcess = true
+            var shellAt = 0L
+            while (!stopping) {
+                Thread.sleep(500)
+                if (power.length() > 0) { val request = power.readText().trim(); power.writeText(""); powerRequest(request) }
+                val program = synchronized(procs) { procs[if (shell) CastOs.shellService().name else service.name] }
+                if (!reported && program != null && !program.isAlive && !stopping) {
+                    if (!shell) {
+                        // the animation is over (or failed: it is only decoration): the Cast UI comes next (cast_shell, on the GL bridge)
+                        val animation = runCatching { program.exitValue() }.getOrDefault(-1)
+                        if (animation != 0) dumpMmiLog(service.name)
+                        log(if (animation == 0) "boot animation finished, starting cast_shell"
+                            else "boot animation ended with code $animation (decoration only), starting cast_shell")
+                        shell = true
+                        shellAt = System.currentTimeMillis()
+                        startService(CastOs.shellService(castConfig?.port ?: 0, multiProcess))
+                        continue
+                    }
+                    if (shell && multiProcess && runCatching { program.exitValue() }.getOrDefault(-1) != 0 && System.currentTimeMillis() - shellAt < 90_000) {
+                        log("cast_shell with several processes ended early; starting it as one process (the Cast UI shows, casting apps cannot work)")
+                        dumpMmiLog(CastOs.shellService().name)
+                        multiProcess = false
+                        shellAt = System.currentTimeMillis()
+                        startService(CastOs.shellService(castConfig?.port ?: 0, false))
+                        continue
+                    }
+                    reported = true
+                    val code = runCatching { program.exitValue() }.getOrDefault(-1)
+                    dumpMmiLog(if (shell) CastOs.shellService().name else service.name)
+                    if (code != 0) {
+                        failure = Msg("CastOS ${if (shell) "cast_shell" else "boot animation"} failed (code $code). See the boot_animation log in the VM log folder.",
+                            R.string.vmfail_castos_program_exited, code)
+                        log("✖ $failure"); setState(State.FAILED); break
+                    }
+                    log("cast_shell exited")
+                }
+            }
+        }, "castos-watchdog").apply { isDaemon = true; start() }
     }
 
     /** Copies the interesting part of the MMI program's own log into the VM log, which the app can show. */
@@ -592,11 +1441,16 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         log("image \"${img.name}\": recovery mode")
         if (!RecoveryImage.installed(paths)) error("this firmware has no recovery installed")
         val is64 = RecoveryImage.isElf64(paths)
-        val qemu = paths.nativeBin(if (is64) kernel.runner else img.arch.translator(Engine.KK))
-        if (!is64 && !(img.arch == GuestArch.ARM && img.settings.native32 && CpuInfo.hasAArch32) && !qemu.canExecute()) error(translatorMissing(qemu.name))
+        // a recovery newer than the firmware needs the runner of its own release
+        val program = RecoveryImage.programPath(RecoveryImage.dir(paths))
+        val runnerKernel = if (program == RecoveryImage.SYSTEM_PROGRAM)
+            Kernel64.forApi(maxOf(img.api, RecoveryImage.sdk(RecoveryImage.dir(paths)))) else kernel
+        val qemu = paths.nativeBin(if (is64) runnerKernel.runner else img.arch.translator(Engine.KK))
+        if (!is64 && !qemu.canExecute()) error(translatorMissing(qemu.name))
         killLeftovers()
         HostNative.limitStackSafe()
-        TreeFixer(ctx, paths, img, ::log).fixup()   // framebuffer, input node
+        val fixer = TreeFixer(ctx, paths, img, ::log)
+        fixer.fixup()   // framebuffer, input node
         battery.start()
         val sd = Sdcard.setup(ctx, paths, img, ::log)
         folderShare = sd?.let {
@@ -607,28 +1461,39 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         val prep = RecoveryImage.prepare(paths, sd, ::log, img.api, settings)
         input.sinkProtocolB = prep.touchProtocolB
-        prep.format?.let { recoveryFormat = it; log("recovery framebuffer: ${when (it) { 0 -> "RGB565"; 2 -> "BGRA_8888"; else -> "32-bit RGBX" }}") }
+        // Modified for AEmulator Plus (2026-12-14): a 64-bit recovery runs on the native engine, whose fb_ioctl (guest64/*/run64.c)
+        // always reports 32 bpp RGBX and writes no recovery.fbinfo. Without this the screen view kept its RGB565 default.
+        (prep.format ?: if (is64) 1 else null)?.let { recoveryFormat = it; log("recovery framebuffer: ${when (it) { 0 -> "RGB565"; 2 -> "BGRA_8888"; else -> "32-bit RGBX" }}") }
         input.rateHz = settings.touchHz
-        input.mtMode = settings.mtMode
-        input.trackballEnabled = false // recovery does not load the Android evdev shim
+        input.mtMode = when {
+            is64 -> 0
+            prep.preloadedTouchProtocolB -> 5
+            else -> settings.mtMode
+        }
+        input.wide = is64
+        input.trackballEnabled = false
         input.serve()
-        // recovery's minui opens /dev/input/event* through openat():
-        // a FIFO there gets the raw input_event stream straight from InputService
         runCatching {
-            val ev = File(RecoveryImage.dir(paths), "dev/input/event0")
-            ev.delete()
-            android.system.Os.mkfifo(ev.path, "600".toInt(8))
-            val fd = android.system.Os.open(ev.path, android.system.OsConstants.O_RDWR or android.system.OsConstants.O_NONBLOCK, 0)
-            input.sink = java.io.FileOutputStream(fd)
-            for (alt in listOf("event1", "event2", "event3")) {
-                val f = File(RecoveryImage.dir(paths), "dev/input/$alt")
-                f.delete()
-                runCatching { android.system.Os.symlink(ev.path, f.path) }
+            val recoveryInput = File(RecoveryImage.dir(paths), "dev/input")
+            val ev = File(recoveryInput, "event0")
+
+            for (name in listOf("event0", "event1", "event2", "event3")) {
+                java.nio.file.Files.deleteIfExists(File(recoveryInput, name).toPath())
+            }
+            if (is64) {
+                check(ev.createNewFile()) { "Cannot create the recovery input node" }
+            } else {
+                input.openRecoveryFifo(ev)
             }
         }.onFailure { log("recovery: no input channel: ${it.message}") }
         val (w, h) = runCatching { File(paths.root, "dhd.fbgeom").readText().trim().split(Regex("\\s+")).map { it.toInt() } }
             .getOrNull()?.takeIf { it.size >= 2 }?.let { it[0] to it[1] } ?: (settings.width to settings.height)
         val r = RecoveryImage.dir(paths)
+        input.recoveryTouch = RecoveryTouch.of(
+            runCatching { File(r, "default.prop").readText() }.getOrDefault(""),
+            RecoveryImage.kind(paths) == RecoveryImage.Kind.TWRP,
+            runCatching { File(paths.bin, "recovery.touch").readText() }.getOrNull(),
+        )?.let { log("recovery: touch adapted to the build's own transform ($it)"); Triple(it, w, h) }
         runCatching { File(r, "tmp/recovery.log").delete() }
         runCatching { File(paths.bin, "recovery.trace").delete() }
         // debugging: run/recovery.strace traces the guest's system calls into run/recovery.trace
@@ -636,11 +1501,62 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             log("recovery: tracing system calls into run/recovery.trace")
             listOf("-strace", "-D", File(paths.bin, "recovery.trace").absolutePath)
         } else emptyList()
-        val cmd = when {
-            img.arch == GuestArch.ARM && img.settings.native32 && CpuInfo.hasAArch32 && !is64 -> listOf(File(r, "sbin/recovery").absolutePath)
-            is64 -> listOf(qemu.absolutePath, "/sbin/recovery", File(r, "sbin/recovery").absolutePath)
-            else -> listOf(qemu.absolutePath, "-L", r.absolutePath, "-0", "/sbin/recovery") + trace + File(r, "sbin/recovery").absolutePath
+        val staged = RecoveryFailStaging.consumeRecoveryArgs(paths.bin)
+        if (staged.isNotEmpty()) log("recovery: staged arguments: ${staged.joinToString(" ")}")
+        // Added 2026-12-14: a stock recovery with no command shows "No command" and waits for a key combination that some
+        // builds (Android 5-6 C++ ui, ProcessKey without a TOGGLE case) never act on. It is started with --show_text so
+        // the menu is there at once. Not when arguments are staged (a failure screen is wanted as the firmware draws it),
+        // and only when the binary has the option; an older one (no show_text) keeps the key combination, see InputService.enterStockRecoveryMenu.
+        val showText = staged.isEmpty() && RecoveryImage.kind(paths) == RecoveryImage.Kind.STOCK && RecoveryImage.supportsShowText(paths)
+        if (showText) log("recovery: stock recovery, started with --show_text")
+        val recArgs = if (showText) listOf("--show_text") else staged
+        var wrappedByRunner = false
+        var cmd = when {
+            is64 -> listOf(qemu.absolutePath, "/$program", File(r, program).absolutePath) + recArgs
+            else -> listOf(qemu.absolutePath, "-L", r.absolutePath, "-0", "/sbin/recovery") + trace + File(r, "sbin/recovery").absolutePath + recArgs
         }
+        // Added 2026-12-13 (Acer B1-730HD, static i386 recovery): the recovery's own bionic reads the system properties
+        // (__system_property_find) and, with no property area mapped, dereferences NULL + 0x80 (SIGSEGV, CR2=0x90, right after
+        // the UI came up). A normal guest process gets the area as fd 30 + ANDROID_PROPERTY_WORKSPACE from dhdrun
+        // (GuestRunner.cmdline); the recovery never did. It gets its own copy: the image's template plus the ramdisk's default.prop.
+        // Modified 2026-12-14 (LG L34C, static ARM KitKat recovery, exit 139 / PC at ldr r3,[r6,#16] with r6 = 0x80): a static ARM
+        // recovery under the translator has the same libc and the same crash, so it gets the area too (RecoveryImage.needsPropertyArea).
+        if (RecoveryImage.needsPropertyArea(File(r, "sbin/recovery"), img.arch, is64)) {
+            runCatching {
+                val runner = paths.nativeBin(Engine.KK.runner)
+                val tpl = paths.propsTemplate.takeIf { it.isFile } ?: paths.props.takeIf { it.isFile }
+                if (tpl == null || !runner.canExecute()) {
+                    log("recovery: no property area for the guest (template ${tpl?.name ?: "missing"}, runner ${if (runner.canExecute()) "ok" else "missing"}); property_get will crash")
+                } else {
+                    // This libc opens /dev/__properties__ first and only falls back to the fd in ANDROID_PROPERTY_WORKSPACE when that
+                    // open fails with ENOENT. Inside the recovery root the file did not exist, qemu fell through to the HOST's
+                    // /dev/__properties__ and the app sandbox answered EACCES, so the libc gave up (area stayed NULL, same SIGSEGV).
+                    // The area therefore lives at <recovery root>/dev/__properties__ itself; the fd stays as a second way in.
+                    val rp = File(r, "dev/__properties__")
+                    rp.parentFile?.mkdirs()
+                    java.nio.file.Files.deleteIfExists(rp.toPath())
+                    tpl.copyTo(rp, overwrite = true)
+                    rp.setReadable(true, false)   // stays owner-writable: PropArea maps it read-write below (libc only rejects group/other-writable)
+                    PropArea.open(rp)?.use { a ->
+                        File(r, "default.prop").takeIf { it.isFile }?.let { f ->
+                            PropArea.parseProps(f.readText()).forEach { (k, v) -> if (a.get(k) == null) a.put(k, v) }
+                        }
+                        a.put("ro.aemu.recovery", "1")
+                        log("recovery: property area ${a.count} entries (/dev/__properties__ and fd 30)")
+                    } ?: log("recovery: property area not recognized, running without it")
+                    // libc refuses an area not owned by root; the translator shows our own files as root, and the owners table pins this one
+                    runCatching {
+                        val st = android.system.Os.lstat(rp.absolutePath)
+                        paths.owners.appendText(String.format("%016x %016x %08x %08x\n", st.st_dev, st.st_ino, 0, 0))
+                    }
+                    if (rp.isFile) { cmd = listOf(runner.absolutePath, rp.absolutePath, "30") + cmd; wrappedByRunner = true }
+                }
+            }.onFailure { log("recovery: property area failed: ${it.message}") }
+        }
+        // Added 2026-12-16 (OrangeFox R12, 64-bit): its MTP / GUI start runs libbinder's ProcessState, which abort()s when
+        // /dev/binder cannot be opened ("Binder driver '/dev/binder' could not be opened.  Terminating.", exit 134, about a second
+        // after the UI came up). A recovery has no kernel binder here, so it is given the same binder daemon a booted system gets.
+        val recoveryBinder = if (is64) startRecoveryBinder(r, runnerKernel) else false
         val pb = ProcessBuilder(cmd)
             .directory(r).redirectErrorStream(true).redirectOutput(File(paths.bin, "recovery.out"))
         pb.environment().clear()
@@ -651,12 +1567,96 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             "DHD_FB_W" to "$w", "DHD_FB_H" to "$h", "DHD_IN_W" to "$w", "DHD_IN_H" to "$h",
             "DHD_INPUT" to paths.inputSock.absolutePath,
         ))
+        // Added for AEmulator Plus (2026-12-13): see RecoveryImage.translatorEnv
+        if (!is64) pb.environment().putAll(RecoveryImage.translatorEnv(img.arch, w, h,
+            fbInfo = RecoveryImage.fbInfo(paths), inputInfo = RecoveryImage.inputInfo(paths), protocolB = true, fb32 = prep.fb32))
+        // Added for AEmulator Plus (2026-12-15): a dynamic recovery gets the chip's cpuinfo too, always with a "Serial" line
+        // (see RecoveryImage.cpuinfoWithSerial).
+        if (!is64) runCatching {
+            val soc = fixer.soc
+            val text = if (soc.id == SocProfiles.HOST) File("/proc/cpuinfo").readText() else soc.cpuinfo
+            val file = RecoveryImage.writeCpuinfo(paths, text, img.id)
+            pb.environment()["AEMU_CPUINFO"] = RecoveryImage.CPUINFO_PATH
+        }.onFailure { log("recovery: cannot write cpuinfo: ${it.message}") }
+        // dhdrun is a host program: the Android linker would apply LD_PRELOAD=/sbin/librecshim.so to it ("CANNOT LINK EXECUTABLE",
+        // exit 1). The shims are for dynamic recoveries only; the static x86 one that needs the runner cannot use them.
+        if (wrappedByRunner) pb.environment().remove("LD_PRELOAD")
+        if (is64) {
+            val env = pb.environment()
+
+            env.remove("LD_PRELOAD")
+            env["AEMU64_ROOT"] = r.absolutePath
+            env["AEMU64_INPUT"] = paths.inputSock.absolutePath
+            // Modified for AEmulator Plus (2026-12-14): /cache is a link out of the recovery root; let the engine write there
+            env["AEMU64_CACHE"] = File(paths.root, "cache").absolutePath
+            // Added for AEmulator Plus (2026-12-15): a 64-bit recovery (TWRP 3.7 on a 64-bit tree) that crashed left only "exit code 139 after
+            // 0.17 s" and the log up to its last line: the guest's own signal handler wants tombstoned, which is not running in the
+            // recovery, so nothing was written. The runner reports the fatal signal itself with this (pc / lr and their mappings, the
+            // registers, the stack) into <recovery root>/dev/aemu_crash.log, which the log export already collects. The same as for
+            // SurfaceFlinger and the audio HAL in GuestRunner.
+            env["AEMU64_CRASH"] = "1"
+            // Added 2026-12-16 (OrangeFox R12: "resetprop: __system_properties_init error", "Using old property service protocol",
+            // every `resetprop` it runs ends with ERROR 2). A booted guest gets AEMU64_PROPS from GuestRunner; the recovery never did,
+            // so neither its libc nor the resetprop / getprop programs it starts found a property area. It gets a copy of its own,
+            // the image's template plus the ramdisk's default.prop, so nothing the recovery sets reaches the system's area.
+            runCatching {
+                val tpl = paths.propsTemplate.takeIf { it.isFile } ?: paths.props.takeIf { it.isFile }
+                if (tpl == null) { log("recovery: no property area template; resetprop and getprop will fail"); return@runCatching }
+                val rp = File(r, "dev/__properties__")
+                rp.parentFile?.mkdirs()
+                java.nio.file.Files.deleteIfExists(rp.toPath())
+                tpl.copyTo(rp, overwrite = true)
+                rp.setReadable(true, false)   // owner-writable: PropArea maps it read-write, the guest maps it read-only
+                val seeded = PropArea.open(rp)?.use { a ->
+                    for (n in listOf("default.prop", "prop.default", "system/etc/prop.default")) {
+                        File(r, n).takeIf { it.isFile }?.let { f -> PropArea.parseProps(f.readText()).forEach { (k, v) -> if (a.get(k) == null) a.put(k, v) } }
+                    }
+                    a.put("ro.aemu.recovery", "1")
+                    // A/B board (fstab with "slotselect"): without a slot suffix libfs_mgr rejects the whole fstab and the recovery aborts
+                    RecoveryImage.recoveryBootProps(r).forEach { (k, v) ->
+                        if (a.get(k) == null) { a.put(k, v); log("recovery: $k=$v (the fstab has slotselect entries)") }
+                    }
+                    if (a.get("ro.property_service.version") == null) a.put("ro.property_service.version", "2")
+                    a.count
+                }
+                if (seeded == null) { log("recovery: property area not recognized, running without it"); return@runCatching }
+                // libc refuses an area not owned by root; the owners table (see the 32-bit case above) pins this file to root
+                runCatching {
+                    val st = android.system.Os.lstat(rp.absolutePath)
+                    paths.owners.appendText(String.format("%016x %016x %08x %08x\n", st.st_dev, st.st_ino, 0, 0))
+                }
+                env["AEMU64_PROPS"] = rp.absolutePath
+                log("recovery: property area $seeded entries (AEMU64_PROPS, dev/__properties__)")
+            }.onFailure { log("recovery: property area failed: ${it.message}") }
+            if (recoveryBinder) {
+                env["AEMU64_BINDER"] = paths.binderSock.absolutePath
+                if (runnerKernel.treble) {
+                    env["AEMU64_HWBINDER"] = paths.hwbinderSock.absolutePath
+                    env["AEMU64_VNDBINDER"] = paths.vndbinderSock.absolutePath
+                }
+                BinderProtocol.saved(paths.bin)?.let { env[BinderProtocol.GUEST_ENV] = it.toString() }
+            }
+        }
         powerHandled = false
         bootAt = System.currentTimeMillis()
         val p = pb.start()
         synchronized(procs) { procs["recovery"] = p }
         setState(State.RUNNING)
         log("recovery started (${w}x$h)")
+        // what the translator agreed with the recovery (guest_fb.c / guest_input.c info files): the pixel format of its
+        // framebuffer and, for a client that reads ABS_MT_SLOT, multitouch protocol B. Replaces the binary signatures.
+        Thread {
+            val fbi = RecoveryImage.fbInfo(paths); val ini = RecoveryImage.inputInfo(paths)
+            var lastFmt: Int? = null
+            while (p.isAlive && !stopping) {
+                // with fb32 the translator's own BGRA answer is only echoed back by the recovery: it says nothing about its pixels
+                if (!prep.fb32) RecoveryImage.readFbInfo(fbi)?.let { f ->
+                    if (f != lastFmt) { lastFmt = f; recoveryFormat = f; log("recovery framebuffer negotiated: ${when (f) { 0 -> "RGB565"; 2 -> "BGRA_8888"; else -> "32-bit RGBX" }}") }
+                }
+                if (!input.sinkProtocolB && RecoveryImage.readInputProtocolB(ini)) { input.sinkProtocolB = true; log("recovery reads multitouch protocol B") }
+                Thread.sleep(250)
+            }
+        }.apply { isDaemon = true; start() }
         // pixel format the recovery draws in, from its own log ("Pixel format: BGRA_8888", TWRP)
         Thread {
             val rlog = File(r, "tmp/recovery.log")
@@ -693,14 +1693,45 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             powerHandled = true
             // 159 = 128 + SIGSYS: Android's app sandbox killed the translator inside a system call it does not allow, and says
             // nothing. Trace the next try so the log names the call (run/recovery.trace, also in the saved recovery log).
-            if (code == 159) runCatching {
+            // Added 2026-12-15: 139 = SIGSEGV. A translator crash report without a stack trace does not say what led there.
+            if (code == 159 || (code == 139 && !is64)) runCatching {
                 File(paths.bin, "recovery.strace").createNewFile()
-                log("recovery: killed by the sandbox (SIGSYS); the next try traces its system calls")
+                log("recovery: ${if (code == 159) "killed by the sandbox (SIGSYS)" else "crashed (SIGSEGV)"}; the next try traces its system calls")
             }
             // do not fall through to the system: keep the evidence and let the person choose (retry recovery / boot system)
             recoveryEnded("recovery process exited by itself (code $code) after ${(System.currentTimeMillis() - bootAt) / 1000.0} s",
                 "exit code $code")
         }.start()
+    }
+
+    /**
+     * Starts the binder daemon(s) for a 64-bit recovery and makes the device nodes it opens exist in the recovery root.
+     * No SELinux daemon and no servicemanager: libbinder's ProcessState only needs a driver that answers its version and
+     * mmap, and a recovery that wants a service gets "not found" like on a device without one. False when it cannot start
+     * (the recovery then runs as before and may abort in ProcessState).
+     */
+    private fun startRecoveryBinder(r: File, kernel: Kernel64): Boolean {
+        val bin = paths.nativeBin(kernel.binderd)
+        if (!bin.canExecute()) { log("recovery: binder daemon ${bin.name} missing, /dev/binder will not open"); return false }
+        return runCatching {
+            for (n in listOf("binder", "hwbinder", "vndbinder")) {
+                val node = File(r, "dev/$n")
+                if (node.isDirectory) ImageStore.wipe(node)
+                if (!node.exists()) { node.parentFile?.mkdirs(); node.createNewFile() }
+                node.setReadable(true, false); node.setWritable(true, false)
+            }
+            paths.binderSock.delete(); paths.hwbinderSock.delete(); paths.vndbinderSock.delete()
+            val env = LinkedHashMap<String, String>()
+            BinderProtocol.saved(paths.bin)?.let { env[BinderProtocol.ENV] = it.toString() }
+            spawn("binderd", listOf(bin.absolutePath, paths.binderSock.absolutePath), env)
+            if (kernel.treble) {
+                spawn("hwbinderd", listOf(bin.absolutePath, paths.hwbinderSock.absolutePath), env)
+                spawn("vndbinderd", listOf(bin.absolutePath, paths.vndbinderSock.absolutePath), env)
+            }
+            if (!waitFor("binder socket", 10_000) { paths.binderSock.exists() }) { log("recovery: binderd did not start (see run/binderd.log)"); return@runCatching false }
+            log("recovery: binder daemon started (/dev/binder${if (kernel.treble) ", hwbinder, vndbinder" else ""})")
+            true
+        }.getOrElse { log("recovery: binder daemon failed: ${it.message}"); false }
     }
 
     /** A recovery that quits (or asks to reboot) right after it started is a failure, not a reboot request. */
@@ -753,13 +1784,14 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     private fun doBoot() {
         paths.bin.mkdirs()
+        RecoveryFailStaging.cleanupOnNormalBoot(paths.root, paths.bin)
         x86Proto8AtBoot = BinderProtocol.x86Learned8(paths.bin)
         runCatching { logFile.writeText("") }
         log("image \"${img.name}\": ${img.displayVersion}, ${img.skin}, engine ${engine.title}")
         if (img.arch != GuestArch.ARM && engine == Engine.N64)
             log("· guest architecture ${img.arch.id} on the native engine: translators ${img.arch.n64Translators.joinToString(" + ")}, the engine's arm64 guest files are not installed, GPU off")
         else if (img.arch != GuestArch.ARM) log("· guest architecture ${img.arch.id}: translator ${img.arch.qemuLib}, no helper shims until the ${img.arch.id} builds are in assets/engines/*${img.arch.assetSuffix}")
-        else if (QemuFallback.enabled(paths)) log("translator: ${engine.qemuXperiaPlay} (patched guest mmap base)")
+        else if (QemuFallback.enabled(paths)) log("translator: ${engine.qemu} (guest mmap base ${QemuFallback.MMAP_BASE})")
         // pre-1.0 firmware keeps its Java libraries in system/javalib and links its programs against /android: make both names
         // resolve first (a tree imported without them is repaired here), then look for the framework
         LegacyFirmware.ensureLayout(paths.root, ::log)
@@ -801,9 +1833,24 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         killLeftovers()
         HostNative.limitStackSafe()
 
-        // 1. дерево
-        val fixer = TreeFixer(ctx, paths, img, ::log)
+        LegacyRootPackage.entries.forEach { it.deactivate(paths.root) }
+        if (!magiskOn && MagiskCore.leftovers(paths.root)) MagiskCore.deactivate(paths.root, ::log)
+
+        // (a line of TreeFixer's log that came more than 150 ms after the one before it says so: the step that wrote it was the slow one)
+        var fixLogAt = SystemClock.uptimeMillis()
+        val fixer = TreeFixer(ctx, paths, img) { m ->
+            val now = SystemClock.uptimeMillis(); val d = now - fixLogAt; fixLogAt = now
+            log(if (d >= 150) "$m (+$d ms)" else m)
+        }
+        // Added for AEmulator Plus (2026-12-18): bootAt is set after this, so the "★ ... in N s" line did not count the host's
+        // own preparation. It is logged on its own now, to see where a slow start spends its time.
+        val fixupT0 = SystemClock.uptimeMillis()
         fixer.fixup()
+        log("boot: host tree preparation took ${SystemClock.uptimeMillis() - fixupT0} ms")
+        if (settings.radio && !legacyFw) {
+            ril.ensureDataApn()
+            secondaryRil?.ensureDataApn()
+        }
         // Added for AEmulator Plus (2026-11-19): the GPU names of the chip this boot reports, for the qemu engines' GL servers (glUp)
         gpuVendor = fixer.soc.gpuVendor; gpuRenderer = fixer.soc.gpuRenderer; gpuLogged = false
         battery.start()
@@ -811,6 +1858,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         if (File(paths.root, "system/.aemu-parked/system#lib#hw#audio_policy.default.so").isFile) swapAudioPolicy()
         GuestLog.clear(paths.root)
         val sd = Sdcard.setup(ctx, paths, img, ::log)
+        // Added for AEmulator Plus (2026-12-13): the card is the phone's folder, which the guest's installd does not clean on an uninstall
+        sd?.let { card ->
+            runCatching { SdcardCleanup.sweep(paths.root, card, ::log) }
+            SdcardCleanup.watch(paths.root, card, ::log) { stopping }
+        }
         folderShare = sd?.let {
             FolderShare(it, File(paths.bin, "folder-share.state"), ::log).also { f ->
                 f.setEnabled(settings.folderShare && FolderShare.access(ctx))
@@ -821,8 +1873,12 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // 2. свойства
         val s = settings
         val overrides = LinkedHashMap<String, String>()
-        // 2.3: ro.kernel.qemu=1 включает в фреймворке режим эмулятора — ставим его только mediaserver
-        overrides["ro.kernel.qemu"] = if (engine == Engine.GB) "0" else "1"
+        // what the guest's init is told on the kernel command line; the daemon is the kernel's SELinux (see startSelinux)
+        SelinuxMode.parse(settings.selinuxMode).bootArg?.takeIf { SelinuxDaemon.wanted(img, paths) }?.let { overrides["ro.boot.selinux"] = it }
+        // ro.kernel.qemu=1 включает в фреймворке режим эмулятора, и ROM-ы и приложения по нему узнают эмулятор.
+        // Modified for AEmulator Plus (2026-12-08): 0 for every engine (it was 0 only for 2.3 before); the mediaserver alone gets 1,
+        // in its own copy of the property area (see startService: the emulator's audio output)
+        overrides["ro.kernel.qemu"] = "0"
         overrides["ro.kernel.qemu.gles"] = if (s.gpu && (s.hwui || engine == Engine.GB)) "1" else "0"
         overrides["qemu.gles"] = if (s.gpu) "1" else "0"
         if (engine == Engine.N64) {             // SwiftShader (GLES 2/3 on the CPU) where the engine has it for this release
@@ -840,14 +1896,34 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         var glBridge = false
         var glInfo = ""
-        // Added for AEmulator Plus (2026-11-02): a 32-bit-only firmware has no lib64; its bridge is the armv7 build that
-        // TreeFixer.installPure32GpuBridge put next to the 32-bit SwiftShader
         // (VM settings > Record GL calls: the host renderer keeps its recent calls for the log export; set before any start below)
         if (!GlHost.trace(s.gpu && s.glTrace) && s.gpu && s.glTrace) log("GL call recording: not applied, libaemugl.so predates it (rebuild it: sh native/glbridge/build.sh)")
-        val pure32Gpu = engine == Engine.N64 && isPure32Tree(paths.root) && File(paths.root, "${kernel.eglDir32}/libGLES_aemu.so").isFile
-        if (engine == Engine.N64 && kernel.gpuBridge64 && s.gpu &&
+        val pure32Firmware = engine == Engine.N64 && isPure32Tree(paths.root)
+        val pure32Gpu = pure32Firmware && File(paths.root, "${kernel.eglDir32}/libGLES_aemu.so").isFile
+        val legacyFramebufferGpu = engine == Engine.N64 && img.arch == GuestArch.ARM && img.api in 22..25 &&
+            !pure32Firmware && listOf("system/lib64/hw", "vendor/lib64/hw", "system/vendor/lib64/hw").none { dir ->
+                File(paths.root, dir).listFiles().orEmpty().any { it.isFile && it.name.startsWith("hwcomposer.") && it.name.endsWith(".so") }
+            }
+        if (engine == Engine.N64 && supportsNativeGpuBridge && s.gpu &&
             (pure32Gpu || File(paths.root, "${kernel.eglDir}/libGLES_aemu.so").isFile)) {
-            // Added for AEmulator Plus (2026-11-19): the chip the VM reports also names its GPU (blank = the phone's real GPU strings)
+            // Added for AEmulator Plus (2026-11-30): Rockchip firmware (RCA RCT6103W46 and other rk30 tablets). libperformance_runtime.so
+        // (com.android.server.am.DevicePerformanceTool's JNI library) opens the "gpu" hardware module while system_server starts the
+        // activity manager; without the module its getGpuLevels() hands its jobject to String16(const char*) and system_server dies
+        // in strlen. libhardware names the module by ro.hardware (gpu.rk30board.so), and here that does not come out as the board
+        // name, so the module was never found. The variant is taken from the file name, the same way hyperv is above. A value typed
+        // in the settings still wins, and so does hyperv.
+        if (s.hardware.isBlank() && !overrides.containsKey("ro.hardware") &&
+            listOf("system/lib", "vendor/lib", "system/vendor/lib").any { File(paths.root, "$it/libperformance_runtime.so").isFile }) {
+            val gpuHal = listOf("system/lib/hw", "vendor/lib/hw", "system/vendor/lib/hw")
+                .flatMap { File(paths.root, it).listFiles().orEmpty().toList() }
+                .firstOrNull { it.isFile && Regex("gpu\\.[A-Za-z0-9_]+\\.so").matches(it.name) && !it.name.startsWith("gpu.default.") }
+            gpuHal?.let {
+                val variant = it.name.removePrefix("gpu.").removeSuffix(".so")
+                overrides["ro.hardware"] = variant
+                log("props: ro.hardware=$variant (libperformance_runtime.so opens the firmware's own ${it.name}, which this names)")
+            }
+        }
+        // Added for AEmulator Plus (2026-11-19): the chip the VM reports also names its GPU (blank = the phone's real GPU strings)
             val gpuSpoof = GlHost.identity(fixer.soc.gpuVendor, fixer.soc.gpuRenderer)
             if (fixer.soc.gpuRenderer.isNotBlank()) log("GPU bridge: guest sees ${fixer.soc.gpuVendor} / ${fixer.soc.gpuRenderer}" + when {
                 gpuSpoof -> ""
@@ -871,7 +1947,10 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         // Added for AEmulator Plus (2026-11-20): x86-32 firmware on the KK engine. The i386 bridge (TreeFixer.eglConfig put it under every
         // name libEGL looks for) is the whole EGL of the guest ("solo" mode): every context, SurfaceFlinger's too, goes to the host renderer.
-        if (s.gpu && openBridge && File(paths.root, if (img.arch == GuestArch.ARM) OpenGl.driverPath(img.api) else "system/lib/egl/libGLES_aemu.so").isFile) {
+        // Added for AEmulator Plus (2026-11-30): Windows 10 Mobile keeps its Hyper-V EGL; the shim's GLRender channel connects to this renderer
+        // (/dev/socket/aemu_gl), so the host side starts without the bridge library being in the tree.
+        val hypervGpu = s.gpu && openBridge && img.arch == GuestArch.ARM && HyperVGraphics.isTree(paths.root)
+        if (s.gpu && openBridge && (hypervGpu || File(paths.root, if (img.arch == GuestArch.ARM) OpenGl.driverPath(img.api) else "system/lib/egl/libGLES_aemu.so").isFile)) {
             paths.socket("aemu_gl").parentFile?.mkdirs()
             GlHost.identity(fixer.soc.gpuVendor, fixer.soc.gpuRenderer)
             val r = GlHost.start(paths.socket("aemu_gl").absolutePath)
@@ -882,8 +1961,14 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // composer SurfaceFlinger hands its frame to set(), not to the fb HAL. The engine's closed driver wrote fb0 itself, so set() did
             // nothing; the open bridge only fills the window's buffer, so the composer must post it (fb0 stayed black without this).
             // The closed driver never gets here, which is why the composer reads the property instead of always posting.
-            if (glBridge && engine == Engine.KK && img.arch == GuestArch.ARM) overrides["debug.aemu.fbpost"] = "1"
+            if (glBridge && engine == Engine.KK && img.arch == GuestArch.ARM && !hypervGpu) overrides["debug.aemu.fbpost"] = "1"
+            if (glBridge && hypervGpu) overrides["ro.hardware.egl"] = "hyperv"
+            // 2026-12-17: the Hyper-V GLRender configs have no EGL_SWAP_BEHAVIOR_PRESERVED_BIT. 4.4 HWUI asks for it by default and, as
+            // libEGL_hyperv answers "no match" with EGL_FALSE, every app died in "eglChooseConfig failed EGL_SUCCESS". Full redraws instead.
+            if (glBridge && hypervGpu) overrides["debug.hwui.render_dirty_regions"] = "false"
         }
+        // Added for AEmulator Plus (2026-12-01): the Vulkan bridge (opt in: the "Vulkan renderer" setting), see [VulkanBridge]
+        vkBridge = VulkanBridge.prepare(ctx, img, s.gpu && s.vulkan, paths.root, paths.socket(VulkanBridge.SOCKET), overrides, ::log, fixer.soc.gpuVendor, fixer.soc.gpuRenderer)
         // 7.0+ libEGL ignores egl.cfg and takes the first libGLES_*.so it finds; without the bridge: the software one
         if (img.api >= 24 && !s.gpu) {
             overrides["ro.hardware.egl"] = "android"
@@ -896,7 +1981,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (hw != null) overrides["ro.boot.hardware"] = hw
         }
         overrides["ro.sf.lcd_density"] = s.density.toString()
-        overrides["qemu.sf.lcd_density"] = s.density.toString()
+        // qemu.sf.lcd_density is deliberately never set (and stripped from the firmware's props at import, see Analyzer): it is an
+        // emulator tell, and SurfaceFlinger / the framework fall back to ro.sf.lcd_density (and MIUI's own prop) anyway.
         // MIUI 10 forces the density of the phone's own panel from this one (440 on a 540-pixel screen)
         if (listOf("system/build.prop", "vendor/build.prop").any { runCatching { File(paths.root, it).readText() }.getOrDefault("").contains("persist.miui.density_v2") }) overrides["persist.miui.density_v2"] = s.density.toString()
         // Added for AEmulator Plus (2026-11-19): FunTouch 9's prop files turn ro.build.eyecare.support on, and the
@@ -922,30 +2008,47 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // the resolution they picked, so the rotation only shows up as a UI lying on its side: 1280x720 came up as a
         // sideways portrait UI, 720x1280 as a sideways landscape one. Run the panel unrotated; the UI then follows the
         // framebuffer (wide = landscape, tall = portrait). run/props.extra can still set it back.
+        // Modified for AEmulator Plus (2026-12-19): every file init reads properties from, not system/build.prop alone (see DISPLAY_ROTATION_FILES)
         val hwRot = runCatching {
-            File(paths.root, "system/build.prop").readLines()
-                .firstOrNull { it.trim().startsWith("ro.sf.hwrotation=") }?.substringAfter('=')?.trim()?.toIntOrNull()
+            displayRotationValues("ro.sf.hwrotation").mapNotNull { it.toIntOrNull() }.firstOrNull { it != 0 }
         }.getOrNull()
         if (hwRot != null && hwRot != 0) {
             overrides["ro.sf.hwrotation"] = "0"
             log("display: ignoring the firmware's panel rotation ($hwRot°), the UI follows the framebuffer")
+        }
+        // Added for AEmulator Plus (2026-12-02). MediaTek SurfaceFlinger (RCA RCT6303W87DK, Android 5.0: the firmware
+        // declares ro.sf.hwrotation=180 and ro.sf.uirotation=90) turns the UI inside the framebuffer by "ro.sf.uirotation" as well; its
+        // dump prints the value as "mHwRotation". With only ro.sf.hwrotation zeroed, the logs showed SurfaceFlinger still at
+        // hworient=1 (a 2800x1272 landscape UI rotated 90 degrees into the 1272x2800 framebuffer), i.e. the UI lying on its side.
+        // Same rule as above: the UI follows the framebuffer. Any nonzero value in any of the firmware's property files counts.
+        val uiRot = runCatching {
+            displayRotationValues("ro.sf.uirotation").mapNotNull { it.toIntOrNull() }.firstOrNull { it != 0 }
+        }.getOrNull()
+        if (uiRot != null) {
+            overrides["ro.sf.uirotation"] = "0"
+            log("display: ignoring the firmware's UI rotation ($uiRot°, ro.sf.uirotation), the UI follows the framebuffer")
         }
         // Added for AEmulator Plus (2026-11-04). The same for Android 10+: a panel mounted sideways is declared by
         // ro.surface_flinger.primary_display_orientation (ORIENTATION_90 / _180 / _270; Google Home Display / Smart Display
         // firmware has ORIENTATION_270 on a 540x960 panel), in any partition's build.prop (usually vendor or odm, not
         // system). SurfaceFlinger then turns the UI inside the framebuffer and the user sees it lying on its side (the
         // guest came up as a 960x540 landscape UI on the portrait 540x960 framebuffer). The UI follows the framebuffer here.
+        // Modified for AEmulator Plus (2026-12-19). Samsung's Galaxy Z Fold3 (SM-F926N, One UI 7.0) logged "Display Orientation:
+        // ROTATION_270" on the 2208x1768 framebuffer: SurfaceFlinger drew a 1768x2208 UI turned inside it, the screen lay on its side.
+        // The old lookup read build.prop files only and took the first file's last line; the value can sit in vendor/default.prop or
+        // system/etc/prop.default (files init reads too), and a later file's value wins over an earlier file's ORIENTATION_0. Now every
+        // file counts and any non-zero value turns the override on.
         val sfOrient = runCatching {
-            listOf("system/build.prop", "vendor/build.prop", "system/vendor/build.prop", "odm/etc/build.prop", "odm/build.prop",
-                "product/etc/build.prop", "system/product/etc/build.prop", "system_ext/etc/build.prop", "system/system_ext/etc/build.prop")
-                .asSequence().map { File(paths.root, it) }.filter { it.isFile }
-                .mapNotNull { f -> f.readLines().lastOrNull { it.trim().startsWith("ro.surface_flinger.primary_display_orientation=") } }
-                .map { it.substringAfter('=').trim() }.firstOrNull()
+            displayRotationValues("ro.surface_flinger.primary_display_orientation")
+                .firstOrNull { it != "ORIENTATION_0" && it != "0" && it.isNotEmpty() }
         }.getOrNull()
         if (sfOrient != null && sfOrient != "ORIENTATION_0" && sfOrient != "0") {
             overrides["ro.surface_flinger.primary_display_orientation"] = "ORIENTATION_0"
             log("display: ignoring the firmware's primary display orientation ($sfOrient), the UI follows the framebuffer")
         }
+        // Where the value comes from is not always a file this code can see (a Samsung SurfaceFlinger can have it from its own
+        // sources); without a declaration the default is ORIENTATION_0 anyway, so pinning it costs nothing. run/props.extra still wins.
+        if (engine == Engine.N64 && img.api >= 29 && sfOrient == null) overrides.putIfAbsent("ro.surface_flinger.primary_display_orientation", "ORIENTATION_0")
         // Android 1.0-2.1: Environment.getExternalStorageState() reads this property (the real mountd/vold set it)
         if (img.api in 1..7) overrides[VoldStub.STATE_PROP] = VoldStub.MOUNTED_PROP
         overrides["ro.aemu.host"] = if (engine == Engine.N64) "native" else "qemu-user"
@@ -976,7 +2079,82 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val derived = PropImports.deriveIdentity(imp.props, order)
             for ((k, v) in derived) if (k !in extraBoot) { overrides[k] = v; log("props: $k=$v (derived from the imported partition properties)") }
         }.onFailure { log("props: imports not read: ${it.message ?: it.cause?.message ?: it.javaClass.name}" + (it.cause?.let { c -> " (cause ${c.javaClass.simpleName})" } ?: "")) }
+        // Added for AEmulator Plus (2026-12-19): Huawei (EMUI / HarmonyOS 2) keeps the model, the EMUI version, the marketing name and
+        // the launcher / wallpaper / theme choices in a chain of local.prop files its own init reads after build.prop (system/emui/*,
+        // odm, product, product/hw_oem/<model>, cust/hw/<region>), and exports CUST_POLICY_DIRS for the config lookups. Neither ran
+        // here: "ro.build.version.emui is not defined", the About page named the board, the launcher found no default layout,
+        // wallpaper or icon pack, "env CUST_POLICY_DIRS not set". The settings' boot properties still win.
+        var huaweiPolicyEnv: String? = null
+        val huaweiPersist = LinkedHashMap<String, String>()
+        runCatching {
+            if (HuaweiProps.isEmui(paths.root)) {
+                val tree = LinkedHashMap<String, String>()
+                for (rel in listOf("system/build.prop", "vendor/build.prop", "system/vendor/build.prop", "odm/build.prop", "system/product/build.prop"))
+                    runCatching { File(paths.root, rel).takeIf { it.isFile }?.let { f -> PropArea.parseProps(f.readText()).forEach { (k, v) -> tree.putIfAbsent(k, v) } } }
+                val hw = HuaweiProps.resolve(paths.root, extraBoot, tree, listOf(img.sourceName, img.name))
+                hw.notes.forEach { log("props: huawei: $it") }
+                var n = 0
+                // persist.* are defaults only: a value the guest saved (/data/property) stays
+                for ((k, v) in hw.props) if (k !in extraBoot) { if (k.startsWith("persist.")) huaweiPersist[k] = v else { overrides[k] = v; n++ } }
+                if (n > 0) log("props: huawei: $n properties from the local.prop chain (model ${overrides["ro.product.model"] ?: "-"}, emui ${overrides["ro.build.version.emui"] ?: "-"})")
+                huaweiPolicyEnv = hw.policyEnv.takeIf { it.isNotEmpty() }
+            }
+        }.onFailure { log("props: huawei local.prop chain not read: ${it.message ?: it.javaClass.name}") }
+        val avbState = AvbState.fromId(s.avbState)
+        RecoveryFailStaging.applyAvbProcCmdline(paths.root, paths.bin, avbState, img.api)
+        if (avbState.isSet && img.api >= AvbState.MIN_API) {
+            val avbProps = LinkedHashMap(avbState.bootProperties(img.api, isSamsungDevice()))
+            if (img.api >= AvbState.AVB2_API) {
+                avbProps["ro.boot.vbmeta.digest"] = BootAttestation.identity(File(paths.bin, "boot-identity")).digest
+                avbProps["ro.boot.vbmeta.hash_alg"] = "sha256"
+            }
+            for ((k, v) in avbProps) if (k !in extraBoot) overrides[k] = v
+            log("avb: verified boot state ${avbState.id} (${avbProps.entries.joinToString { "${it.key}=${it.value}" }})")
+        }
         overrides.putAll(extraBoot)
+        // Added for AEmulator Plus (2026-12-20): Flyme 7 (Meizu M6T). DisplayPowerController's constructor looks the panel colour
+        // (ro.meizu.tptype, set by a vendor init script that does not run here) up in a map and unboxes the result: empty -> NullPointerException,
+        // no display power controller, and the first wake lock kills system_server (the zygote then exits with 137). See MeizuProps.
+        runCatching {
+            val fix = MeizuProps.defaults(MeizuProps.treeProps(paths.root), overrides)
+            for ((k, v) in fix) { overrides[k] = v; log("props: meizu: $k=$v (the firmware's display code needs a panel colour it cannot read here)") }
+        }.onFailure { log("props: meizu panel colour not set: ${it.message ?: it.javaClass.name}") }
+        // Added for AEmulator Plus (2026-12-02): ro.crypto.state. On a phone init's mount_all sets it ("unencrypted" / "encrypted")
+        // when it mounts /data; nothing here runs mount_all, so the property stayed unset. MediaTek's /system/bin/bootanimation
+        // (RCA RCT6303W87DK, 5.0) reads it in initAudioPath, right after it has made its EGL context: while vold.encryption.type is
+        // "-1" and ro.crypto.state is not "unencrypted" it sleeps and polls both properties for ever (no log line, no frame, never
+        // reaches the loop that looks at service.bootanim.exit), so the animation never drew and never left; the only way out was
+        // the host killing it after 60 s. A firmware that sets the property in its own prop files, or the settings, keeps its value.
+        if (img.api >= 11 && "ro.crypto.state" !in overrides) {
+            val own = listOf("default.prop", "system/build.prop", "vendor/build.prop", "prop.default").any { rel ->
+                runCatching { PropArea.parseProps(File(paths.root, rel).readText()).containsKey("ro.crypto.state") }.getOrDefault(false)
+            }
+            if (!own) overrides["ro.crypto.state"] = "unencrypted"
+        }
+        // Modified for AEmulator Plus (2026-12-04): privileged-permission allowlists. system_server throws "Signature|privileged
+        // permissions not in privileged permission allowlist" in PermissionService.onSystemReady (-> "Failure starting system
+        // services", zygote killed, code 137) when ro.control_privapp_permissions is "enforce" and a priv-app asks for a privileged
+        // permission that no allowlist file grants it. A HyperOS 4 / Android 17 tree (Redmi 15C "dew", imported from the recovery
+        // package) has no product allowlist for ~30 of the /product/priv-app packages (Phonesky, MiuiHome, SecurityCenter ...), and
+        // the files it does have are short for others (com.google.android.as, com.xiaomi.finddevice). Why - the firmware never had
+        // them, or the import lost them - is not known from a log (the original image was gone), so this only takes the check back
+        // to "log": the violations stay in the guest logcat (AppIdPermissionPolicy) and nothing is thrown. What the firmware itself
+        // says is written to the log, so the next log answers whether the phone enforces. A firmware that already says "log" or
+        // "disable", or an explicit override, is left alone.
+        if (img.api >= 26 && "ro.control_privapp_permissions" !in overrides) {
+            val fw = listOf("default.prop", "system/build.prop", "vendor/build.prop", "prop.default", "product/etc/build.prop",
+                "system_ext/etc/build.prop", "odm/etc/build.prop", "vendor/odm/etc/build.prop").firstNotNullOfOrNull { rel ->
+                runCatching { PropArea.parseProps(File(paths.root, rel).readText())["ro.control_privapp_permissions"] }.getOrNull()
+                    ?.takeIf { it.isNotEmpty() }?.let { rel to it }
+            }
+            if (fw?.second == "log" || fw?.second == "disable") {
+                log("props: ro.control_privapp_permissions = ${fw.second} (${fw.first}), kept")
+            } else {
+                overrides["ro.control_privapp_permissions"] = "log"
+                log("props: ro.control_privapp_permissions: the firmware says ${fw?.let { "${it.second} (${it.first})" } ?: "nothing"}, set to log" +
+                    " (priv-apps without an allowlist entry are logged, not fatal)")
+            }
+        }
         // baseband from the settings; the RIL stub answers the same string
         VmSettings.cleanBaseband(s.baseband).takeIf { it.isNotEmpty() }?.let { overrides["gsm.version.baseband"] = it }
         // ro.hardware from the settings (blank = the firmware's own value); the guest picks HAL libraries by it
@@ -984,15 +2162,61 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             overrides["ro.hardware"] = it
             log("props: ro.hardware=$it (from settings)")
         }
+        // Added for AEmulator Plus (2026-11-30): Windows 10 Mobile (Astoria) keeps its own hwcomposer.hyperv.so (TreeFixer.hypervComposerKept).
+        // libhardware names a module by ro.hardware, ro.product.board, ro.board.platform, ro.arch and "default", and the firmware's
+        // ro.hardware here comes out as the device name ("ArcadiaArm"), so hwcomposer.hyperv.so was never tried and SurfaceFlinger
+        // aborted with "hwcomposer module not found". A value typed in the settings still wins.
+        if (s.hardware.isBlank() && File(paths.root, "system/lib/hw/hwcomposer.hyperv.so").isFile &&
+            File(paths.root, "system/lib/libOpenglSystemCommonHyperv.so").isFile) {
+            overrides["ro.hardware"] = "hyperv"
+            log("props: ro.hardware=hyperv (the firmware's own hwcomposer.hyperv.so is named by it)")
+        }
         // Added for AEmulator Plus (2026-11-19): the chip the VM reports (VM settings > SoC). ro.board.platform on every release,
         // ro.soc.model / ro.soc.manufacturer from Android 12; the same record gives /proc/cpuinfo and /sys/devices/soc0 (TreeFixer).
         // Before run/props.extra below, so a debug line there still wins.
-        fixer.soc.props.forEach { (k, v) -> overrides[k] = v }
-        StorageSpoof.props(StorageType.parse(s.storageType)).forEach { (k, v) -> overrides[k] = v }
-        RamSpoof.props(RamType.parse(s.ramType)).forEach { (k, v) -> overrides[k] = v }
+        // Fixed 2026-12-12: the chip's ro.hardware.vulkan ("adreno", "mali", ...) must not replace the bridge's "default". The loader opens
+        // vulkan.<ro.hardware.vulkan>.so, and the bridge installs vulkan.default.so only, so hwui got "vulkan.adreno.so not found",
+        // 0 GPUs and "Assertion failed: !gpuCount" (zygote / every app killed, the VM never boots).
+        fixer.soc.props.forEach { (k, v) -> if (!(vkBridge && k == "ro.hardware.vulkan")) overrides[k] = v }
+        StorageSpoof.props(StorageType.parse(s.storageType), s.storageGb).forEach { (k, v) -> overrides[k] = v }
+        RamSpoof.props(RamType.parse(s.ramType), RamChoice.resolve(s.ramMb)).forEach { (k, v) -> overrides[k] = v }
+        // Added for AEmulator Plus (2026-12-03): the memory type, the battery and the screen are spoofed, not emulated: a value the
+        // guest's init scripts or apps set again would give the real one back, so these are pinned (see PropService.pinned)
+        props.pinned = props.pinned + RamSpoof.props(RamType.parse(s.ramType), RamChoice.resolve(s.ramMb)).keys +
+            StorageSpoof.props(StorageType.parse(s.storageType), s.storageGb).keys
+        DisplaySpoof.props(s.width, s.height, s.screenDiagonal10, HdrSupport.parse(s.hdr), img.api, s.density).also { display ->
+            display.forEach { (k, v) -> overrides[k] = v }
+            if (display.isNotEmpty()) {
+                props.pinned = props.pinned + display.keys
+                log("display: spoofing ${display.entries.joinToString(", ") { "${it.key}=${it.value}" }}")
+            }
+        }
+        TrebleSpoof.sarProps(img.api, s.spoofSar).forEach { (k, v) -> overrides[k] = v; log("props: $k=$v (system-as-root spoof)") }
         log("props: SoC ${fixer.soc.label}" + fixer.soc.props.entries.joinToString("") { ", ${it.key}=${it.value}" })
-        if (s.camera && cameraSupported) overrides["ro.hardware.camera"] = "aemu_host"
-        if (img.api in 9..25 && engine != Engine.N64) overrides["ro.hardware.sensors"] = "aemu_host"
+        if (s.camera && cameraSupported) overrides["ro.hardware.camera"] = HalNames.VARIANT      // (HalNames: camera.oem.so)
+        if (img.api in 9..25 && engine != Engine.N64) overrides["ro.hardware.sensors"] = HalNames.VARIANT
+        if (vrHeadsetActive) {
+            overrides["persist.sys.vr.headset"] = "1"
+            overrides["sys.vr.headset"] = "1"
+            overrides["ro.vr.headset"] = "1"
+            overrides["sys.dock.state"] = "9"
+            overrides["persist.sys.dock_state"] = "9"
+            overrides["ro.aemu.vr_headset"] = "1"
+            overrides["sys.vr.type"] = vrHeadsetType.id
+            overrides["persist.sys.vr.type"] = vrHeadsetType.id
+            props.pinned = props.pinned + setOf("persist.sys.vr.headset", "sys.vr.headset", "ro.vr.headset", "sys.dock.state", "persist.sys.dock_state", "ro.aemu.vr_headset", "sys.vr.type", "persist.sys.vr.type")
+            log("vr: headset connected properties active (type=${vrHeadsetType.id})")
+        }
+        if (dexMenuAvailable) {
+            overrides["ro.aemu.dex"] = "1"
+            SamsungDex.properties(dexConnected, dexConnectionType).forEach { (k, v) -> overrides[k] = v }
+            log("dex: emulation enabled (connected=$dexConnected, type=${dexConnectionType.id})")
+        }
+        if (desktopModeMenuAvailable) {
+            overrides["ro.aemu.desktop_mode"] = "1"
+            DesktopMode.properties(desktopModeEnabled).forEach { (k, v) -> overrides[k] = v }
+            log("desktop_mode: emulation enabled (active=$desktopModeEnabled)")
+        }
         if (engine == Engine.N64) {
             // the phone runs arm64 code only: the 32-bit zygote and its apps go through qemu-arm when it is there
             if (isPure32Tree(paths.root)) {
@@ -1016,7 +2240,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 overrides["ro.product.cpu.abilist64"] = abis.abilist64
                 overrides["ro.product.cpu.abilist32"] = abis.abilist32
                 if (img.arch.foreign) log("props: ${img.arch.id} firmware, ro.product.cpu.abilist=${abis.abilist}")
-                NativeAbiLists.translatedIsaProps(img.arch, has32, img.api).forEach { (k, v) ->
+                val vivo = runCatching { NativeAbiLists.isVivo(File(paths.root, "system/build.prop").readText()) }.getOrDefault(false)
+                NativeAbiLists.translatedIsaProps(img.arch, has32, img.api, vivo).forEach { (k, v) ->
                     overrides[k] = v
                     log("props: $k=$v (the 32-bit side runs in qemu-arm: not a natively supported ABI for multiArch apps)")
                 }
@@ -1036,26 +2261,88 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         if (s.lowRam || chosenRamMb in 1..768) overrides["ro.config.low_ram"] = "true"
         if (chosenRamMb > 0) {
             // Dalvik heap sized from the guest RAM budget (like a real device of that class)
-            val heap = (chosenRamMb / 4).coerceIn(32, 512)
+            // Modified for AEmulator Plus (2026-12-09): the app heap limit also follows the screen. A 1272x2800 guest crashed SystemUI
+            // with OutOfMemoryError in Bitmap.nativeCreate (the lock screen's wallpaper resize: a 1908x4200 bitmap is 31 MB, and it
+            // makes copies) while the RAM rule gave a 64 MB limit. About eight screens of 32-bit pixels plus 24 MB is what a launcher,
+            // SystemUI and a game need, up to 256 MB.
+            val screenMb = (s.width.toLong() * s.height * 4 shr 20).toInt()
+            val minGrowth = (24 + 8 * screenMb).coerceIn(24, 256)
+            val growth = maxOf((chosenRamMb / 4).coerceIn(32, 512) / 2, minGrowth, 24)
+            val heap = maxOf((chosenRamMb / 4).coerceIn(32, 512), growth * 2).coerceAtMost(512)
             overrides["dalvik.vm.heapsize"] = "${heap}m"
-            overrides["dalvik.vm.heapgrowthlimit"] = "${(heap / 2).coerceAtLeast(24)}m"
+            overrides["dalvik.vm.heapgrowthlimit"] = "${growth}m"
+            if (growth > (chosenRamMb / 4).coerceIn(32, 512) / 2) log("props: heapgrowthlimit ${growth}m for a ${s.width}x${s.height} screen")
         }
+        // Added for AEmulator Plus (2026-12-19): SystemUI's ScreenDecorations returns from start() with this property set, so the
+        // phone firmware's rounded corners and black camera-cutout fill (made for its own panel, not scaled to this screen) are not
+        // drawn; a device skin brings its own. The window insets of the cutout stay as they are. Nothing in the firmware is patched.
+        if (img.api >= 31) overrides["debug.disable_screen_decorations"] = "true"
         // Cupcake..Froyo PhoneFactory.makeDefaultPhones(): SystemProperties.get("ro.radio.noril", "").equals("") -> real gsm.RIL
         // (our RilStub on /dev/socket/rild), ANY other value -> SimulatedCommands. The importer writes "false", which is not
         // empty, so the framework always took the built-in fake modem (SC< logs, "El Telco Loco", sendSMS answered with a
         // RuntimeException that SMSDispatcher.handleSendComplete casts to CommandException -> com.android.phone dies).
         if (!s.radio) overrides["ro.radio.noril"] = "true"
         else if (img.api <= 8) overrides["ro.radio.noril"] = ""
+        // Added for AEmulator Plus (2026-12-19): MediaTek's RadioManager (telephony-common 5.x / 6.0) powers the radio only after
+        // rild has published the card's ICCID in ril.iccid.sim1 / ril.iccid.sim2 ("N/A" for an empty slot). Our RilStub answered
+        // every request but never wrote that property, so with a READY SIM the log looped "ICCID for phone 0 is  / ICC read not
+        // ready / RILD initialize not completed, wait for 200ms", RIL_REQUEST_RADIO_POWER was never sent, the radio stayed
+        // RADIO_OFF and the service state stayed POWER_OFF (3). The properties mean nothing to other firmwares.
+        if (s.radio) {
+            overrides["ril.iccid.sim1"] = if (s.sim.present) ril.simIccid else "N/A"
+            secondaryRil?.let { overrides["ril.iccid.sim2"] = if (s.sim2.present) it.simIccid else "N/A" }
+        }
+        if (s.radio && (!s.dualSim || secondaryRil != null)) {
+            val dualSim = s.dualSim && secondaryRil != null
+            overrides["persist.radio.multisim.config"] = if (dualSim) "dsds" else ""
+            overrides["ro.multisim.simslotcount"] = if (dualSim) "2" else "1"
+            props.pinned = props.pinned + "persist.radio.multisim.config"
+            if (img.api >= 29) {
+                // one value for all four: the phone's SIM slot count (2 in dual SIM mode, or the framework builds one Phone only)
+                val slots = if (dualSim) "2" else "1"
+                overrides["ro.telephony.max.active.modems"] = slots
+                overrides["telephony.active_modems.max_count"] = slots
+                overrides["ro.telephony.sim.count"] = slots
+                overrides["ro.telephony.sim_slots.count"] = slots
+            }
+            // Added for AEmulator Plus (2026-12-20): a dual SIM firmware before 10 (Meizu M6T, Flyme 7.0: ro.telephony.sim.count=2) keeps
+            // claiming two slots while the guest has one RIL and one SIM. Flyme's TeleUsageDataService then indexes a one-element
+            // subscription array with 1 ("ArrayIndexOutOfBoundsException: length=1; index=1" in onCreate) and crash-loops. The slot count
+            // follows the real number of modems, as it does on 10+. Only this property: the older frameworks read nothing else of the four.
+            else overrides["ro.telephony.sim.count"] = if (dualSim) "2" else "1"
+        }
+        if (s.radio && ril.modernHal) overrides["ro.telephony.default_network"] = NetworkType.preferredMode(NetworkType.NR_NSA).toString()
         // CDMA off: lteOnCdmaDevice stays 0 even if a guest init script sets it
         props.pinned = props.pinned + CdmaMode.pinnedProps(cdmaPlan, img.api)
         overrides.putAll(CdmaMode.propOverrides(cdmaPlan, img.api, ril.operatorNumeric, ril.operatorName) { CdmaMode.firmwareProp(paths, it) })
+        if (s.radio && cdmaPlan.firmwareLteOnCdma && !cdmaPlan.cdma) {
+            val mode = NetworkType.preferredMode(ril.networkType).toString()
+            overrides["ro.telephony.default_network"] = if (secondaryRil != null) "$mode,$mode" else mode
+        }
         // Modified for AEmulator Plus (2026-11-10): on 10+ the 64-bit engine ALWAYS gets Skia over GL, with the hardware UI
         // option on or off ("skia" is not a name the Android 17 hwui knows: it falls back to its default, Vulkan), and
         // ro.hwui.use_vulkan=false removes that default. The property is pinned: a firmware's init script or system
         // service can setprop over a debug.* name (only ro.* is protected), which put SystemUI's RenderThread back on
         // Vulkan: "Assertion failed: !gpuCount" in VulkanManager::initialize(), SystemUI aborts in a loop and the
         // launcher never gets a window.
-        if (engine == Engine.N64 && img.api >= 29) {
+        // Added for AEmulator Plus (2026-12-01): with the Vulkan bridge up (the "Vulkan renderer" setting, and the bridge really listening) and an Android that
+        // has Skia's Vulkan pipeline, hwui draws through Vulkan too: "skiavk" and ro.hwui.use_vulkan=true. See VulkanBridge.hwuiVulkan. A test switch: a file
+        // named "hwui-gl" in the VM's folder keeps Skia over GL even then (a firmware whose hwui cannot start on the bridge's Vulkan 1.0 driver crash-loops SystemUI).
+        val vkDriver = if (vkBridge) VulkanDriverConfig.load(paths.dir, img.api) else null
+        if (vkDriver != null) {
+            overrides.putAll(vkDriver.props())
+            log("Vulkan driver editor: Vulkan ${VulkanDriverConfig.label(vkDriver.api)}, ${vkDriver.off.size} extensions switched off" +
+                if (vkDriver.hwuiNeedsGl && img.api >= VulkanBridge.MIN_API_HWUI) " (hwui runs via GL: it needs 1.1 and all its extensions)" else "")
+        }
+        // (a driver set to 1.0 in the editor, or with something hwui needs switched off: hwui aborts on it, so it gets the GL override below)
+        val hwuiVk = engine == Engine.N64 && VulkanBridge.hwuiVulkan(img.api, vkBridge) && vkDriver?.hwuiNeedsGl != true && !File(paths.dir, "hwui-gl").isFile
+        if (hwuiVk) {
+            overrides["debug.hwui.renderer"] = "skiavk"
+            overrides["ro.hwui.use_vulkan"] = "true"
+            props.pinned = props.pinned + "debug.hwui.renderer"
+            log("hwui: Skia over Vulkan (the Vulkan bridge is up, Android API ${img.api})")
+        }
+        else if (engine == Engine.N64 && img.api >= 29) {
             overrides["debug.hwui.renderer"] = "skiagl"
             overrides["ro.hwui.use_vulkan"] = "false"
             props.pinned = props.pinned + "debug.hwui.renderer"
@@ -1073,6 +2360,16 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 log("MIUI/HyperOS: background blur off and the Rust runtime not used (${hy.size} properties pinned), SystemUI and the launcher start through zygote")
             }
         }
+        // Added for AEmulator Plus (2026-12-10): the HyperOS launcher is a Flutter (Impeller) app. The firmware leaves debug.flutter.renderer
+        // at "impelleropengl", which beats the engine's own --impeller-backend=vulkan: the icon shaders are then not drawn even with the
+        // Vulkan bridge up. With the bridge, the property is set to Vulkan and pinned. A file named "flutter-gl" in the VM's folder keeps GLES.
+        HyperOsCompat.flutterOverrides(paths.root, img.api, engine == Engine.N64, hwuiVk && !File(paths.dir, "flutter-gl").isFile).let { fl ->
+            if (fl.isNotEmpty()) {
+                overrides.putAll(fl)
+                props.pinned = props.pinned + fl.keys
+                log("MIUI/HyperOS: the launcher's Flutter engine goes over Vulkan (${HyperOsCompat.FLUTTER_RENDERER_PROP}=${HyperOsCompat.FLUTTER_RENDERER_VULKAN}, pinned)")
+            }
+        }
         // PBO для текстур шрифтов (hwui 4.4+ на GLES3) ломают часть драйверов (Mali) — грузим текстуры напрямую
         if (HostInfo.gpu().contains("mali")) overrides["ro.hwui.use_gpu_pixel_buffers"] = "false"
         if (img.api in 19..20 && !isLpw39 && !isLPreviewArt) overrides["persist.sys.dalvik.vm.lib"] = "libdvm.so"
@@ -1083,6 +2380,28 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // зигота 4.4+ заранее открывает EGL; дети после fork наследуют соединение моста, и гостевая
         // библиотека моста уходит в бесконечную рекурсию (падение по стеку в каждом приложении)
         if (img.api >= 19) overrides["ro.zygote.disable_gl_preload"] = "1"
+        // Added for AEmulator Plus (2026-12-18): boot speed on Android 10+ (every one of these is a property the framework reads at
+        // start-up; a firmware that does not read it ignores it).
+        //  - the USAP pool pre-forks spare app processes in the background right after zygote starts: under the translator that is
+        //    CPU taken from system_server while it boots, for processes nobody asked for yet;
+        //  - the background dexopt job (idle + charging, a guest is both) compiles apps behind the user's back;
+        //  - system_server's own jars and SystemUI are compiled by installd at the first start with the firmware's filter (speed /
+        //    speed-profile): under qemu this is the longest single step of a first boot and what Dex2oatSkip works around for a
+        //    patched services.jar. "extract" only unpacks the dex, like pm.dexopt.* above; "full compilation" in the settings keeps the
+        //    firmware's own filters.
+        if (img.api >= 29) {
+            overrides["dalvik.vm.usap_pool_enabled"] = "false"
+            // 2026-12-22: ZygoteProcess reads the device_config property first and dalvik.vm's only as its fallback, so a firmware
+            // that says true there (EMUI 10.1) kept the pool on: system_server recorded wrong pids, no app attached, and boot
+            // failed on the PermissionController timeout. Pinned: system_server can set device_config properties again.
+            overrides["persist.device_config.runtime_native.usap_pool_enabled"] = "false"
+            props.pinned = props.pinned + "persist.device_config.runtime_native.usap_pool_enabled"
+            overrides["pm.dexopt.disable_bg_dexopt"] = "true"
+            if (!s.fullDexopt && !s.disableDex2oat) {
+                overrides["dalvik.vm.systemservercompilerfilter"] = "extract"
+                overrides["dalvik.vm.systemuicompilerfilter"] = "extract"
+            }
+        }
         // Added for AEmulator Plus (2026-11-21): Samsung 6.0 firmware (S6 / Note 5) leaves config.disable_renderscript=1 in the
         // property area. android.renderscript.RenderScript then never initialises (sInitialized=false) and every
         // RenderScript.create() logs "called when disabled; someone is likely to crash" and returns null; the apps
@@ -1093,23 +2412,42 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             overrides["config.disable_renderscript"] = "0"
             props.pinned = props.pinned + "config.disable_renderscript"
         }
-        if (engine == Engine.N64) overrides.putAll(kernel.props)
+        if (engine == Engine.N64) {
+            overrides.putAll(kernel.props)
+            keepFirmwareFirstApiLevelForKnoxGuard(overrides)
+        }
         // Added for AEmulator Plus (2026-11-20): the guest's screen refresh rate. The engine's composers (native/hwchal, native/hwcomposer)
         // report ro.aemu.refresh_hz as the display mode's vsync period and tick their vsync at ro.aemu.refresh_tick_hz: the chosen rate,
         // or the phone's maximum when the chosen one is above it. Only with the GPU bridge: SwiftShader cannot draw frames that fast.
         run {
             val rr = RefreshRate.resolve(s.fbHz, RefreshRate.hostHz(ctx), glBridge)
+
             overrides["ro.aemu.refresh_hz"] = rr.reported.toString()
             overrides["ro.aemu.refresh_tick_hz"] = rr.tick.toString()
-            if (rr.reported != RefreshRate.DEFAULT_HZ || rr.tick != RefreshRate.DEFAULT_HZ)
+            if (legacyFramebufferGpu && rr.tick != RefreshRate.DEFAULT_HZ && s.width > 0 && s.height > 0) {
+                val pixelsPerSecond = s.width.toLong() * s.height * rr.tick
+                val pixelClock = (1_000_000_000_000L + pixelsPerSecond / 2) / pixelsPerSecond
+
+                File(paths.root, "dhd.fbgeom").writeText("${s.width} ${s.height} $pixelClock\n")
+                log("display: framebuffer refresh target ${rr.tick} Hz")
+            } else if (rr.reported != RefreshRate.DEFAULT_HZ || rr.tick != RefreshRate.DEFAULT_HZ)
                 log("display: reports ${rr.reported} Hz, vsync ticks at ${rr.tick} Hz" + if (rr.capped) " (the phone's display tops out there)" else "")
         }
         if (glBridge) {
-            overrides["ro.hardware.egl"] = "aemu"
+            // Changed for AEmulator Plus (2026-12-08): not "aemu" but the name of a phone's GPU driver, the spoofed SoC's or else the host's
+            // own (HalNames). libEGL (8.1+) loads libGLES_<that>.so, so the bridge gets a copy under the name; with no copy (or no usable name)
+            // the guest keeps "aemu" and nothing changes. 5.x - 8.0 pick the driver by egl.cfg / qemu.gles and only read the property.
+            overrides["ro.hardware.egl"] = if (hypervGpu) "hyperv" else {
+                val neutral = HalNames.eglName(fixer.soc.props["ro.hardware.egl"], HostInfo.gpu())
+                if (neutral != null && HalNames.installEglAlias(paths.root, neutral)) neutral.also { log("GL: ro.hardware.egl=$it (libGLES_$it.so is the bridge)") }
+                else "aemu"
+            }
             if (kernel.bridgeAsEmulation) {
                 overrides["ro.kernel.qemu.gles"] = "1"; overrides["qemu.gles"] = "1"
+        interVm.start()
                 // (a 32-bit-only firmware: the copy under that name was made by the tree fixer, next to its own bridge)
-                if (!pure32Gpu) File(paths.root, "${kernel.eglDir}/libGLES_aemu.so").copyTo(File(paths.root, "${kernel.emulationDir ?: kernel.eglDir}/libGLES_emulation.so"), overwrite = true)
+                // (the 32-bit engines too: their guest has no lib64 bridge, and the tree fixer installs libGLES_emulation.so for them)
+                if (engine == Engine.N64 && !pure32Gpu) File(paths.root, "${kernel.eglDir}/libGLES_aemu.so").copyTo(File(paths.root, "${kernel.emulationDir ?: kernel.eglDir}/libGLES_emulation.so"), overwrite = true)
             }
             // which contexts go to the GPU (native/glbridge/guest.c, policy): 3 - everything, the compositor
             // included; a file "glmode" in the image's directory sets another for a test (0: none, 1: programs' own
@@ -1131,7 +2469,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 // engine's HWC2 module shows the host's frame (direct mode, OP_PRESENT) instead of copying guest memory - which nothing wrote
                 // to - into fb0 (fb0 held only 000000ff pixels, the screen stayed black). Mode 1 (the old value here) cannot work without
                 // SwiftShader: the compositor was on the GPU all the same, with no note to carry its frame to the screen.
-                else kernel.gpuBridgeMode
+                else if (legacyFramebufferGpu) "3" else kernel.gpuBridgeMode
+            if (legacyFramebufferGpu && overrides["debug.aemu.gl"] == "3") {
+                overrides["ro.aemu.gl_fb_direct"] = "1"
+                log("GPU bridge: direct framebuffer presentation requested")
+            }
             if (pure32Gpu && overrides["debug.aemu.gl"] == "2" && !pure32HwcShowsGpuFrames(paths.root))
                 log("GPU (32-bit firmware): this tree's hwcomposer only copies guest memory to fb0 (no direct mode), compositor stays on SwiftShader")
             if (pure32Gpu) log("GPU (32-bit firmware): debug.aemu.gl=${overrides["debug.aemu.gl"]}" + when (overrides["debug.aemu.gl"]) {
@@ -1143,6 +2485,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // GLES 3.0, or 3.1 when the phone's contexts have it (the renderer says "ES 3.1 to the guest")
             overrides["ro.opengles.version"] = if (glInfo.contains("ES 3.1 to the guest")) "196609" else "196608"
         }
+        fixer.restoreLegacyGpuGralloc()
         // ART first boot compiles every app with dex2oat under qemu (minutes, single-threaded): by default only
         // skip it (verify-none: ART verifies classes lazily when an app runs) and use several threads; "full compilation" in the settings keeps machine code
         // Modified for AEmulator Plus (2026-11-17): our own "disable dex2oat" stub is put aside first, so that the wrappers
@@ -1182,7 +2525,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // runtime is told to start without an image, see [runWithoutBootImage].
         // building a boot image needs the guest's dex2oat, so it is not attempted while dex2oat is disabled
         val bootImageOn = img.api >= 34 && s.useArtBootImage && !disableD2o
-        if (img.api >= 34 && !bootImageOn) runWithoutBootImage { k, v -> overrides[k] = v }
+        if (img.api >= 34 && !bootImageOn) runWithoutBootImage({ overrides[it] }) { k, v -> overrides[k] = v }
         val ccRebuild = bootImageOn && CcBootImage.pending(paths.root, img.api)
         if (ccRebuild) log("art: boot image has no read barrier: it will be rebuilt for CC before the guest starts")
         else if (bootImageOn && CcBootImage.needed(paths.root, img.api)) {
@@ -1210,7 +2553,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 overrides["dalvik.vm.image-dex2oat-flags"] = "--image-classes-zip=/system/framework/aemu-imgclasses.zip --image-classes=preloaded-classes"
             }
         }
-        if (disableD2o && Dex2oatDisable.install(paths.root))
+        if (disableD2o && Dex2oatDisable.install(paths.root, img.api))
             log("dex2oat: disabled by the VM setting (every dex2oat run fails at once; this can cause crashes, glitches and other unintended behavior)")
         // порты MIUI правят framework на smali так, что Dalvik-верификатор отвергает классы ядра
         // (зигота падает на VerifyError) — на телефонах они живут с выключенной проверкой байткода
@@ -1220,6 +2563,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         else if (img.runtime == "dalvik" && !s.fullDexopt) overrides["dalvik.vm.dexopt-flags"] = "v=n,o=a"
         // MediaTek: звук, камера, радио ждут «NVRAM готов» от nvram_daemon, которого у нас нет
         if (TreeFixer.isMtkAudio(paths.root) || File(paths.root, "system/bin/nvram_daemon").isFile) overrides["nvram_init"] = "Ready"
+        if (File(paths.root, "vendor/bin/hw").list().orEmpty().any { it.startsWith(InitPlan.LAZY_NVRAM_PREFIX) }) {
+            // An A/B MediaTek firmware marks its fstab entries "slotselect". With no slot suffix libfs_mgr rejects the whole fstab
+            // ("Error updating for slotselect"), libnvram finds no partition paths ("NVM_Init fail") and every NVRAM read comes back empty.
+            if (File(paths.root, "vendor/etc").listFiles().orEmpty().any { f ->
+                    f.name.startsWith("fstab.") && runCatching { f.readText().contains("slotselect") }.getOrDefault(false) })
+                overrides["ro.boot.slot_suffix"] = "_a"
+            // libnvram keeps PRODUCT_INFO on the raw "proinfo" partition. A blank one (3 MiB) stands for factory data never written;
+            // an existing file is left alone, so what the guest writes there stays.
+            runCatching {
+                val proinfo = File(paths.root, "dev/block/platform/bootdevice/by-name/proinfo")
+                if (!proinfo.exists()) {
+                    proinfo.parentFile?.mkdirs()
+                    java.io.RandomAccessFile(proinfo, "rw").use { it.setLength(3L shl 20) }
+                    log("nvram: blank proinfo partition created")
+                }
+            }.onFailure { log("nvram: proinfo partition not created: ${it.message}") }
+        }
         // TouchWiz 4.1+: TvOutService and Samsung EDS look for HDMI/MHL hardware and keep crashing or blocking boot
         if (img.api >= 16 && (img.skin.contains("TouchWiz", true) || img.skin.contains("One UI", true))) {
             overrides["ro.tvout.enable"] = "false"
@@ -1229,7 +2589,14 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // Modified for AEmulator Plus (2026-10-31): "Enable navigation bar/taskbar" (VM setting, yes/no; set to yes at import for desktop builds)
         // keeps the guest's own bar: without it the Android 17 desktop launcher destroys its taskbar at once
         // ("No taskbar due to SYSUI_STATE_NAVIGATION_BAR_DISABLED").
-        overrides["qemu.hw.mainkeys"] = if (s.guestNavBar || !(s.showNavBar && !(engine == Engine.N64 && kernel.navBarRequired))) "0" else "1"
+        overrides["qemu.hw.mainkeys"] = if (s.guestNavBar || desktopModeMenuAvailable || !(s.showNavBar && !(engine == Engine.N64 && kernel.navBarRequired))) "0" else "1"
+        // Added for AEmulator Plus (2026-12-18): RescueParty is off from the first instruction of boot, in the property area itself
+        // (stopCrashLoopReboot sets it only once the system is up, too late for images whose system_server crash-loops early: the
+        // watchdog counts those crashes and escalates to a reboot / "reset to factory defaults" before that shell ever runs).
+        // persist.sys.disable_rescue is what RescueParty.isDisabled() reads on 8.1+; the device_config one is the older (10/11) switch.
+        // props.extra below can still override both.
+        overrides["persist.sys.disable_rescue"] = "true"
+        overrides["persist.device_config.configuration.disable_rescue_party"] = "true"
         // отладка: run/props.extra — строки ключ=значение поверх всего остального
         File(paths.bin, "props.extra").takeIf { it.isFile }?.readLines()?.forEach { l ->
             val k = l.substringBefore('=').trim()
@@ -1255,6 +2622,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         for (f in fileLists) runCatching {
             if (f.isFile) PropArea.parseProps(f.readText()).forEach { (k, v) -> later.putIfAbsent(k, v) }
         }
+        for ((k, v) in huaweiPersist) later.putIfAbsent(k, v)
         if (vendorProps.isNotEmpty() && !File(paths.root, "vendor/build.prop").isFile) log("props: vendor properties read from ${vendorProps.first().relativeTo(paths.root).path}")
         // A firmware's own vendor built without VNDK (15+: no ro.vndk.version, the system has the unversioned LLNDK
         // list) must keep it unset - linkerconfig then gives the vendor the current LLNDK set; with the engine's
@@ -1296,6 +2664,14 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         if (engine == Engine.N64) kernel.propDefaults.forEach { (k, v) ->
             if (k == "ro.vndk.version") {
                 if (vndkLessVendor) return@forEach
+                // A stock Android 9 system without a vendor side may carry VNDK 28 only: with "27" the linker configuration names
+                // vndk-27 directories that are not there (camera.device@1.0.so, mapper@2.0.so "not found", SurfaceFlinger aborts).
+                if (img.api == 28 && v == "27" && File(paths.root, "system/lib64/vndk-sp-28").isDirectory &&
+                    !File(paths.root, "system/lib64/vndk-sp-27").isDirectory) {
+                    log("vndk: no VNDK 27 in the tree, ro.vndk.version = 28")
+                    later.putIfAbsent(k, "28")
+                    return@forEach
+                }
                 if (vndkPackages != null) {
                     val want = v.toIntOrNull()
                     if (want != null && want !in vndkPackages) {
@@ -1333,6 +2709,42 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 overrides["ro.vendor.build.fingerprint"] = fp; overrides["ro.bootimage.build.fingerprint"] = fp
             }
         }
+        // Added for AEmulator Plus (2026-12-16): disable Samsung Pageboost / vramdisk in system_server
+        // (DelayedInitPageboost -> getFileMapFromCmd throws ArrayIndexOutOfBoundsException without kernel support)
+        val isSamsungSkin = img.skin.contains("TouchWiz", true) || img.skin.contains("One UI", true)
+        samsungPageboostOverrides(paths.root, later, samsungSkin = isSamsungSkin).forEach { (k, v) -> overrides.putIfAbsent(k, v) }
+        // Added for AEmulator Plus (2026-12-16): when the engine replaced vendor/etc/media_codecs.xml with its Google
+        // software codec list, clear ro.media.xml_variant.codecs* so MediaCodecsXmlParser does not redirect to
+        // Qualcomm's board media_codecs_vendor.xml (whose oversized hardware codec list overflows INLINE_MAX in IOmxStore)
+        if (File(paths.root, "system/.aemu-parked/vendor#etc#media_codecs.xml").isFile) {
+            overrides.putIfAbsent("ro.media.xml_variant.codecs", "")
+            overrides.putIfAbsent("ro.media.xml_variant.codecs_performance", "")
+        }
+        // Added for AEmulator Plus (2026-12-18). The import writes ro.setupwizard.mode=DISABLED into the property template for every image
+        // (Analyzer.writePropsTemplate; "first wins" for ro.*, so even the firmware's own value lost), and Google's setup wizard then
+        // exits at once ("Provisioning is disabled, exiting early", provisioningMode=DISABLED) and marks the device set up: the
+        // "Skip setup wizard" VM setting (off by default) had no say. The setting decides again, on every start, so images that were
+        // imported before this change are covered too: on, DISABLED; off, the mode the firmware names, REQUIRED (Google's default) if none.
+        if (img.api >= 16) {
+            val fwMode = (listOf("system/build.prop", "system/system/build.prop", "system/product/etc/build.prop", "product/etc/build.prop",
+                "system/system_ext/etc/build.prop", "system_ext/etc/build.prop", "vendor/build.prop", "system/vendor/build.prop",
+                "odm/etc/build.prop", "system/odm/etc/build.prop")
+                .firstNotNullOfOrNull { n -> runCatching { PropArea.parseProps(File(paths.root, n).readText())["ro.setupwizard.mode"] }.getOrNull()?.takeIf { it.isNotEmpty() } }
+                ?: later["ro.setupwizard.mode"]?.takeIf { it.isNotEmpty() })
+            val mode = if (s.skipSetupWizard) "DISABLED" else (fwMode ?: "REQUIRED")
+            overrides["ro.setupwizard.mode"] = mode
+            log("props: ro.setupwizard.mode = $mode (${if (s.skipSetupWizard) "skip setup wizard is on" else if (fwMode != null) "the firmware's own" else "the firmware names none"})")
+        }
+        synchronized(this) { trebleOriginals = emptyMap() }
+        // Added for AEmulator Plus (2026-12-19): one 128 KiB area holds every property of the guest. A Huawei tree puts ~310 properties
+        // from its local.prop chain on top of build.prop (632 entries at start), and the guest's own init scripts and services then set
+        // some hundreds more (persist.sys.iaware.*, sys.iaware.cpuset.*, sys.thermal.*): 68 setprops were refused "out of space" in one
+        // run, sys.boot_completed and dev.bootcomplete among them. Android 8/9 libc maps the file whole (st_size), so a larger area is
+        // safe; the 10+ kernels already use 512 KiB.
+        val areaSize = (if (engine == Engine.N64) kernel.propAreaSize else PropArea.SIZE).let { base ->
+            if (img.api >= 26 && (huaweiPolicyEnv != null || overrides.size + later.size > 400)) maxOf(base, 512 * 1024) else base
+        }
+        if (areaSize != PropArea.SIZE) log("props: property area $areaSize bytes (${overrides.size + later.size} properties to set before the guest starts)")
         // Personal patch, 2026-11-24: the selected device identity wins over the firmware's own product/build
         // properties. It is applied last, after oneFingerprint, so every partition's fingerprint is the profile's.
         // DeviceProfile.props() only carries identity keys; sdk, abi, zygote, hardware and init properties stay the
@@ -1341,7 +2753,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             overrides.putAll(profile.props())
             log("device profile: ${profile.label} (${profile.fingerprint})")
         }
-        if (!props.prepare(overrides, later, if (engine == Engine.N64) kernel.propAreaSize else PropArea.SIZE)) error("property area not ready")
+        if (!props.prepare(overrides, later, areaSize)) error("property area not ready")
         // Added for AEmulator Plus (2026-11-15): a pre-1.0 runtime picks its virtual machine with runtime.vm (JamVM or Dalvik).
         // The property comes from the tree's own build.prop; it is put into the area again here so that an image imported
         // before JamVM was recognised (template written without it) and a tree with no build.prop value (class-file jars and
@@ -1395,7 +2807,16 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 File(paths.root, "data/system/aemu-setup-skip.properties").isFile))
             fixer.restoreSonySetupFlow()
         fixer.noScreenSleep()
+        // Added for AEmulator Plus (2026-12-19): before the system starts, not after it booted (SystemUI dies within seconds)
+        fixer.disableSharedConnectivityService()
         if (s.skipSetupWizard) fixer.provisionBeforeBoot()
+        // Added for AEmulator Plus (2026-12-10): no forced screen size from an earlier run or the firmware, see [DisplayOverrideRepair]
+        if (!props.get("ro.config.size_override").isNullOrEmpty()) props.put("ro.config.size_override", "")
+        runCatching { DisplayOverrideRepair.repair(File(paths.root, "data/system/users/0"), s.density) }
+            .onSuccess { if (it != null) log("display: removed the forced screen size $it before boot") }
+            .onFailure { log("display: could not check the forced screen size: ${it.message}") }
+        fixer.prepareGps(s.gps && gpsSupported)
+        fixer.prepareCodec(s.hwCodec && codecSupported, if (s.hwCodec && codecSupported) codec.probeNow() else emptyList())
         InitPlan.forgetLazyAidl()
         ctlPlan = null; zygotePlanCache = null; zygoteCtlStopped = false
         props.onSet = { k, v -> onProp(k, v) }
@@ -1413,23 +2834,54 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         input.keyboardEnabled = keyboardActive
         input.spenEnabled = spenActive
         input.xperiaPlayEnabled = xperiaPlayActive
+        input.gamepadEnabled = gamepadActive
         input.api = img.api
         // 64-bit firmware on the native engine reads 24-byte events; a 32-bit-only one (qemu-arm) reads 16-byte ones
+        LegacyLogoPatch.provideVrHeadsetState(paths.root, vrHeadsetActive, vrHeadsetType, ::log)
         input.wide = InputService.wideFor(engine, isPure32Tree(paths.root))
+        if (dexSupported) SamsungDex.provideSysfsState(paths.root, dexActive, dexConnectionType, ::log)
         input.serve()
         if (engine != Engine.N64) vibration.serve()   // 64-bit guests get vibration through Sensors
         motion.serve()
         if (s.camera && cameraSupported) camera.serve()
         if (s.microphone && microphoneSupported) microphone.serve()
-        if (s.bluetooth && bluetoothSupported) bluetooth.serve()
+        if (btMode() != BtMode.OFF) bluetooth.serve()
+        if (s.nfc && nfcSupported) nfc.serve()
+        if (s.gps && gpsSupported) gps.serve()
+        if (s.hwCodec && codecSupported) codec.serve()
         frames.serve()
+        displayMonitor?.stop()
+        displayMonitor = null
+        currentDisplay = DisplayResolutionPolicy.bootDefault(bootDisplayW, bootDisplayH, s.density)
+        if (engine != Engine.GB && !recoveryMode && !nativeUi && !LegacyFirmware.isPreRelease(img.release)) {
+            displayMonitor = DisplayResolutionMonitor(
+                root = paths.root,
+                bootWidth = bootDisplayW,
+                bootHeight = bootDisplayH,
+                bootDensity = s.density,
+                screenDiagonal10 = s.screenDiagonal10,
+                isBooted = { everBooted && state == State.RUNNING && !stopping && !recoveryMode && !nativeUi },
+                isStopping = { stopping },
+                guestShell = { cmd, timeout -> guestShell(cmd, timeout) },
+                setProp = { k, v -> props.put(k, v) },
+                log = ::log,
+                onChange = { next ->
+                    currentDisplay = next
+                    displayListeners.forEach { runCatching { it(next) } }
+                },
+            ).also { it.start() }
+        }
         if (s.radio) {
             if (cdmaPlan.cdma) log("radio: CDMA emulation on (" + (if (cdmaPlan.lteOnCdma) "firmware is LTE on CDMA" else "CDMA-only phone") + ")")
             else if (cdmaPlan.firmwareLteOnCdma) log("radio: firmware declares LTE on CDMA, CDMA emulation is off in settings: telephony.lteOnCdmaDevice cleared, GSM phone")
-            if (img.api >= 26) TreeFixer(ctx, paths, img, ::log).writeRadioHalConfig { ril.halConfig(it) }
+            if (img.api >= 26) TreeFixer(ctx, paths, img, ::log).writeRadioHalConfig(secondaryRil?.let { r -> { r.halConfig(false) } }) { ril.halConfig(it, secondaryRil) }
             ril.serve()
+            secondaryRil?.serve()
         } else log("radio: emulation disabled in settings")
         vold.serve()
+        // Huawei: the firmware's oeminfo_nvm_server aborts under the translator and its NV / oeminfo partitions are not here; the factory-data HAL
+        // (hwfactoryinterface) would then report no Bluetooth address and EMUI would switch the setup wizard off. Served from here instead.
+        if (listOf("vendor/bin", "system/vendor/bin", "system/bin").any { File(paths.root, "$it/oeminfo_nvm_server").exists() }) oeminfoNvm.serve()
         // 1.0-1.5: the framework talks to mountd, not vold; the real daemon is not started (InitPlan.SKIP)
         if (img.api in 1..3) VoldStub(paths, img.sdcardPath, ::log, "mountd", api = img.api, onStorageState = ::setStorageState)
             .also { it.serve(); extraStubs.add(it) }
@@ -1461,8 +2913,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             log("audio: MediaTek, emulator HAL via /dev/aemu_pcm")
         } else { audio.makeFifo(); audio.start() }
         events.start()
-        // LPW39 (L preview, API 20) already logs through logd's /dev/socket/logdw; without the host receiver every ART message is lost
-        if (img.api >= 21 || isLpw39) logd.start()
+        // the L previews (LPW39, LPV79, ...) already log through logd's /dev/socket/logdw; without the host receiver every ART message is lost
+        if (img.api >= 21 || isLPreviewArt) logd.start()
         lights.start()
         if (engine == Engine.N64) { sensors.start(); mic.start(); cameraFeed.start() }
         if (img.api >= 14) runCatching { dns.ensure() }
@@ -1473,8 +2925,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         // the disk size the guest reports (the free space is the phone's own, see StorageSpoof)
         if (engine == Engine.N64) StorageSpoof.writeNode(paths.root, s.storageGb)
+        // the SD card's size and paths for the 64-bit engines (Added for AEmulator Plus, 2026-12-07)
+        if (engine == Engine.N64) SdCardSpoof.writeNode(paths.root, SdCardSpoof.config(s), img)
         lmk = GuestLmk(paths.root, s.lowRam, ::log, RamChoice.resolve(s.ramMb), MemoryMode.parse(s.memoryMode)).also { it.start() }
-        val netCfg = startNetDebug(s) ?: if (s.netProxy) net.start() else GuestRunner.NetConfig()
+        val gw = prepareGateway(s)
+        val netCfg = startNetDebug(s, gw) ?: gw?.let { startGateway(it) } ?: if (s.netProxy) net.start() else GuestRunner.NetConfig()
         runner.sdcardHost = sd
         val r = GuestRunner(paths, img.copy(settings = settings), netCfg.copy(glPath = if (s.gpu) "/dev/socket/gl" else null)).also {
             it.sdcardHost = sd
@@ -1482,6 +2937,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // отладка: файл run/binder.verbose включает полную трассировку binder в binder-warn.log
             it.binderVerbose = File(paths.bin, "binder.verbose").exists()
             it.userQemuArgs = s.qemuArgs
+            huaweiPolicyEnv?.let { d -> it.extraExports = mapOf("CUST_POLICY_DIRS" to d) }
         }
         runnerRef = r
         Keeper.hold(ctx, img.name)
@@ -1489,11 +2945,9 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         watchFb0()
         bootAt = System.currentTimeMillis()
         bootDoneAt = 0
-        everBooted = false; zygoteRestarts = 0; imeRetried = false; heapAbortRetries = 0
+        everBooted = false; zygoteRestarts = 0; imeRetried = false; heapAbortRetries = 0; geofenceRetried = false
         bootAnimCheckRunning.set(false); bootAnimFixes = 0; peripheralClaimReleased = false
         touchWizMediaStarted = false
-        noteBoot.interrupted()
-        pendingNote = ImageStore.get(ctx, img.id)?.oneTimeNote ?: img.oneTimeNote
         screenUpAt = 0; zygoteCrashes.clear()
         setState(State.BOOTING)
 
@@ -1546,7 +3000,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val baklavaJars = baklavaClasspathJars()
             val fixed = if (baklavaJars.isEmpty()) 0 else patchBaklavaFragments()
             log("derive_classpath: sdk=${props.get("ro.build.version.sdk")} codename=${props.get("ro.build.version.codename")}, " +
-                "${baklavaJars.size} jar(s) required Baklava in the fragments, $fixed requirement(s) rewritten")
+                "${baklavaJars.size} jar(s) with a pre-release min_sdk_version (Baklava / DEV) in the fragments, $fixed requirement(s) rewritten")
             val (code, msg) = r.run(listOf("/apex/com.android.sdkext/bin/derive_classpath", "/data/system/environ/classpath"), 30_000)
             if (code != 0 || !out.isFile) log("derive_classpath: exit $code ${msg.trim().takeLast(300)}")
             else r.derivedExports = out.readLines().mapNotNull { l -> l.trim().split(' ', limit = 3).takeIf { it.size == 3 && it[0] == "export" }?.let { it[1] to it[2] } }.toMap()
@@ -1577,14 +3031,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 // (the same way the setting's "off" does it: an image that could not be made must not be left for zygote to
                 // compile in memory and fail on)
                 log("art: no boot image (${res.note}); the guest runs without one")
-                runWithoutBootImage { k, v -> props.put(k, v) }
+                runWithoutBootImage({ props.get(it) }) { k, v -> props.put(k, v) }
             }
         }
 
         // 5. службы гостя по плану из init.rc прошивки
-        val basePlan = servicePlan().filter { it.name !in InitPlan.NEVER_START }.ifEmpty { InitPlan.fallback(img, paths.root) }
+        val initPlan = servicePlan().filter { startable(it) }.ifEmpty { InitPlan.fallback(img, paths.root) }
+        val audioHal = InitPlan.audioHalFallback(initPlan, paths.root, img.api)
+        val basePlan = if (audioHal == null) initPlan else {
+            log("audio: no audio HAL in the boot plan, starting the firmware's own (${audioHal.argv.first()})")
+            // ahead of audioserver, which waits for it
+            val at = initPlan.indexOfFirst { it.name == "audioserver" || it.name == "surfaceflinger" || it.name == "zygote" }
+            initPlan.toMutableList().apply { add(if (at < 0) size else at, audioHal) }
+        }
         // Samsung 2.x boot logo + PowerOn sound (playlogos1); images imported earlier have no such entry in their saved plan
-        val logoPlan = if (File(paths.bin, BootMediaServices.LEGACY_LOGO_OFF).exists()) basePlan
+        // a custom boot animation zip is shown by the standard program: playlogos1 is not run (an older saved plan may still hold it)
+        val logoPlan = if (CustomBootAnimation.active(paths.root)) basePlan.filter { it.name !in BootMediaServices.LEGACY_LOGOS }
+                       else if (File(paths.bin, BootMediaServices.LEGACY_LOGO_OFF).exists()) basePlan
                        else BootMediaServices.withLegacyLogo(basePlan, paths.root, img.api)
         // Added for AEmulator Plus (2026-11-14): an x86 / x86-64 firmware with no keymaster HAL service of its own (a system-only
         // image such as the Android 10 SDK one: /vendor has no HAL at all, and the engine's keymaster services are ARM programs that
@@ -1597,21 +3060,29 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // Modified for AEmulator Plus (2026-11-23): a 32-bit-only firmware is the same case. The engine has no 32-bit software keymaster
         // for 8.0 ("keymaster: the engine has no 32-bit software keymaster for this release") and the board's QSEE one is set aside,
         // so the keystore daemon exited with code 255 in every start (restarted 12 times) while aemu-keystore already answered.
-        val plan = if (engine == Engine.N64 && (img.arch.foreign || isPure32Tree(paths.root)) && img.api in 23..32 && logoPlan.any { it.name == "keystore" } &&
+        val planBase = if (engine == Engine.N64 && (img.arch.foreign || isPure32Tree(paths.root)) && img.api in 23..32 && logoPlan.any { it.name == "keystore" } &&
             logoPlan.none { s -> isKeymasterHal(s.name) || isKeymasterHal(s.argv.firstOrNull().orEmpty()) }) {
             log("keymaster: the firmware has no keymaster HAL service, so the keystore daemon is not started (it would exit in every start); the stand-in serves \"android.security.keystore\"")
             logoPlan.filter { it.name != "keystore" }
         } else logoPlan
-        if (plan.any { it.name == BootMediaServices.LEGACY_LOGO }) log("boot logo: playlogos1 will run (Samsung 2.x boot animation and sound)")
+        val plan = zygoteEarlier(planBase)
+        plan.firstOrNull { it.name in BootMediaServices.LEGACY_LOGOS }?.let { log("boot logo: ${it.name} will run (Samsung 2.x boot animation)") }
+        if (CustomBootAnimation.active(paths.root)) log("boot animation: custom zip, the standard bootanimation program runs (samsungani / playlogos1 are ignored)")
         var glDone = false
         val wifiOn = settings.wifi && wifiSupported && File(paths.root, WifiEmu.JAR_PATH).isFile
         if (settings.wifi && wifiSupported && !wifiOn) log("wifi: ${WifiEmu.JAR_NAME} is not installed (build guest-wifi/build.sh), the guest keeps its normal network")
-        WifiEmu.write(paths.root, settings, wifiOn)
+        WifiEmu.write(paths.root, settings, wifiOn, img.api)
+        // TCL (TCT) Android 12+: the firmware's default hotspot config throws on an empty passphrase and takes system_server (and zygote) down
+        runCatching { if (SoftApSeed.seed(paths.root, img.api)) log("wifi: hotspot config seeded (TCT firmware would crash system_server building its default)") }
+            .onFailure { log("wifi: hotspot config seed failed: ${it.message}") }
         if (wifiOn) log("wifi: emulated network \"${settings.wifiSsid}\" (${if (WifiEmu.secured(settings)) settings.wifiSecurity.id else "open"})")
         // (debugging, see Kernel64.syncLog: only the first N services are started, then the guest is left as it is)
         val stopAfter = if (engine == Engine.N64 && kernel.syncLog) runCatching { File(paths.root, "dev/.aemu-stop-after").readText().trim().toInt() }.getOrNull() else null
         if (stopAfter != null) log("stop-after $stopAfter of: " + plan.filter { !it.onDemand }.mapIndexed { i, s -> "$i ${s.name}" }.joinToString())
         var started = 0
+        var gapTotalMs = 0L
+        val planT0 = SystemClock.uptimeMillis()
+        if (!stopping) LegacyRootPackage.forMethod(activeRootMethod)?.let { startLegacyRoot(it, r) }
         // The guest's adbd is initialized here: binder is up, the linker config and class paths are written, the runner exists,
         // so `sh` and everything it execs start. Real init starts adbd at this point (before zygote); from now on the shell is
         // offered, however the rest of the boot goes.
@@ -1620,7 +3091,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (adb.savedEnabled()) { log("adb: network ADB was on for this VM, starting it"); adb.start() }
             log("★ adbd initialized ${(System.currentTimeMillis() - bootAt) / 1000} s after start: adb shell is available before the system finishes booting")
         }
-        // Magisk (VmSettings.magisk): init's post-fs-data stage, run by the host before the first service starts - except that real
+        // Magisk post-fs-data stage, run by the host before the first service starts - except that real
         // init has servicemanager running by then (it is started in `on init`, post-fs-data comes later). A module daemon started
         // from a post-fs-data script (LSPosed's lspd) talks to servicemanager at once; with none yet, every transaction on its
         // handle 0 failed with DeadObjectException for good ("error in addService", "service package is not started, wait 1s",
@@ -1629,8 +3100,16 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         var magiskStageDone = false
         fun magiskStage() { if (!magiskStageDone) { magiskStageDone = true; if (!stopping) magiskPostFsData() } }
         if (plan.none { !it.onDemand && it.name == "servicemanager" }) magiskStage()
+        prepareAttestation()
         for (svc in plan) {
             if (stopping) return
+            if (activeRootMethod == RootMethod.SUPERSU &&
+                svc.argv.firstOrNull()?.substringAfterLast('/') in setOf("su", "daemonsu") &&
+                (svc.name == "su_daemon" || svc.argv.any { it in setOf("--daemon", "--auto-daemon", "-d", "-ad") })) {
+                props.put("init.svc.${svc.name}", "stopped")
+                log("supersu: replaced firmware service ${svc.name}")
+                continue
+            }
             if (svc.onDemand) { props.put("init.svc.${svc.name}", "stopped"); continue }
             if (stopAfter != null && started++ >= stopAfter) {
                 log("stop-after $stopAfter: holding before ${svc.name}")
@@ -1641,6 +3120,22 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // GL-мост должен ждать гостя до SurfaceFlinger/zygote
             if (!glDone && (svc.name == "surfaceflinger" || svc.name == "zygote" || svc.name == "bootanim")) {
                 glUp(); glDone = true
+            }
+            // 5.0-7.x Samsung: SurfaceFlinger looks "Exynos.HWCService", "SveService", "display.qservice" up on start
+            // and libbinder's getService retries 5 times at one second each (or times out/fails). The stand-in must
+            // be up before SurfaceFlinger draws.
+            if (svc.name == "surfaceflinger" && !legacyFw && img.api in 21..25 &&
+                File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
+                val names = standInNames()
+                if (names.isNotEmpty() && synchronized(procs) { procs["aemu-standin"]?.isAlive } != true) {
+                    synchronized(procs) { procs.remove("aemu-standin") }?.let { runCatching { it.destroyForcibly() } }
+                    log("stand-in services before SurfaceFlinger: ${names.joinToString()}")
+                    startStub(GuestService("aemu-standin", listOf(appProcess,
+                        "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.StandIn") + names, optional = true))
+                    // the first ART start of aemu-stubs.jar compiles its dex copy: let it finish before another process loads the jar
+                    val t0 = SystemClock.uptimeMillis()
+                    if (!stubsCompiled()) waitFor("aemu-standin first start", 6_000) { SystemClock.uptimeMillis() - t0 > 3_000 || !alive().contains("aemu-standin") }
+                }
             }
             // (not on API 1, Pre-1.0 and 1.0: the placeholder services crash system_server there, see TreeFixer.installEngineFiles)
             // Samsung: native SensorService/libsensorhub wait for "sensorhubservice" forever; a placeholder binder ends the wait
@@ -1665,25 +3160,40 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (svc.name == "zygote" && engine == Engine.N64 && plan.any { it.name == "apexd" })
                 waitFor("apexd", 15_000) { props.get("apexd.status") == "ready" }
             // 4.2+: заглушка bluetooth_manager до зиготы (system_server с ro.kernel.qemu=1 свою не поднимает)
-            if (svc.name == "zygote" && !legacyFw && img.api >= (if (engine == Engine.N64) 9 else 5) && engine != Engine.GB && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
+            if (svc.name == "zygote" && !legacyFw && !blueZActive && img.api >= (if (engine == Engine.N64) 9 else 5) && engine != Engine.GB && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
                 // 2.0–4.1 look up "bluetooth" instead; without it BluetoothAdapter is null and the vendor's code crashes. On
                 // 2.0/2.1 (API 5-7, Samsung GT-I5500) that is StatusBarService.readQuickPanelSetting, called from systemReady()
                 // in system_server: the NullPointerException kills it and zygote exits with 137.
                 val btName = if (img.api >= 17) "bluetooth_manager" else "bluetooth"
-                // Android 4.4 (API 19, incl. the KKWT Wear image): the real bridge client; everything else keeps the placeholder
-                val bridgeJar = img.api == 19 && File(paths.root, "system/framework/aemu-bt.jar").isFile
+                // 4.4 and 4.4W (API 19-20, incl. Wear): the typed bridge client (classic + BLE). 4.1-4.3 and 5.0-7.1: the generic
+                // client, which reads the guest framework's own interfaces (classic only; 4.1 has no RFCOMM to bridge). It has
+                // the placeholder on its class path and falls back to it if it cannot start. Older versions keep the placeholder.
+                val bridgeJar = img.api in 19..20 && File(paths.root, "system/framework/aemu-bt.jar").isFile
+                val anyJar = !bridgeJar && img.api in 16..25 && File(paths.root, "system/framework/aemu-bt-any.jar").isFile
                 synchronized(procs) { procs.remove("aemu-bt") }?.let { runCatching { it.destroyForcibly() } }
                 startStub(GuestService("aemu-bt", listOf(appProcess,
-                    "-Djava.class.path=/system/framework/${if (bridgeJar) "aemu-bt.jar" else "aemu-stubs.jar"}", "/system/bin",
-                    if (bridgeJar) "app.aemu.stub.BtService" else "app.aemu.stub.BtStub", btName), optional = true))
+                    "-Djava.class.path=/system/framework/${when { bridgeJar -> "aemu-bt.jar"; anyJar -> "aemu-bt-any.jar:/system/framework/aemu-stubs.jar"; else -> "aemu-stubs.jar" }}", "/system/bin",
+                    when { bridgeJar -> "app.aemu.stub.BtService"; anyJar -> "app.aemu.stub.AnyBtService"; else -> "app.aemu.stub.BtStub" }, btName), optional = true))
                 // aemu-bt and aemu-net load the same aemu-stubs.jar. On 5.0+ the first ART start of that jar creates its
                 // compiled copy in dalvik-cache; two processes doing it at once made one of them SIGBUS (exit 135) and the
                 // guest then had no bluetooth_manager (BluetoothAdapter null, Wear home crash-loop). Let the first finish.
-                if (!bridgeJar && img.api >= 21) {
+                if (!bridgeJar && img.api >= 21) {      // (the generic client also compiles a dex copy on its first ART start)
                     val t0 = SystemClock.uptimeMillis()
-                    waitFor("aemu-bt first start", 4_000) { SystemClock.uptimeMillis() - t0 > 2_500 || !alive().contains("aemu-bt") }
+                    if (!stubsCompiled()) waitFor("aemu-bt first start", 4_000) { SystemClock.uptimeMillis() - t0 > 2_500 || !alive().contains("aemu-bt") }
                 }
             }
+            // emulated NFC: the guest's "nfc" service (tags come from the NFC manager, see NfcBridge); the firmware's own NFC app is parked
+            if (svc.name == "zygote" && !legacyFw && nfcActive && File(paths.root, NfcEmu.JAR_PATH).isFile) {
+                synchronized(procs) { procs.remove("aemu-nfc") }?.let { runCatching { it.destroyForcibly() } }
+                startService(GuestService("aemu-nfc", listOf(appProcess,
+                    "-Djava.class.path=/${NfcEmu.JAR_PATH}", "/system/bin", "app.aemu.stub.NfcStub", "nfc"), optional = true))
+            } else if (svc.name == "zygote" && nfcActive) log("nfc: ${NfcEmu.JAR_NAME} is not installed, the guest keeps no NFC")
+            // emulated GPS on Android 1.0 - 2.2: no receiver HAL there, the fixes go in as the "gps" test provider (GpsStub, aemu-wifi.jar)
+            if (svc.name == "zygote" && !legacyFw && gpsActive && GpsEmu.stubApplies(engine, img.api) && File(paths.root, WifiEmu.JAR_PATH).isFile) {
+                synchronized(procs) { procs.remove("aemu-gps") }?.let { runCatching { it.destroyForcibly() } }
+                startService(GuestService("aemu-gps", listOf(appProcess,
+                    "-Djava.class.path=/${WifiEmu.JAR_PATH}", "/system/bin", GpsEmu.STUB_CLASS), optional = true))
+            } else if (svc.name == "zygote" && gpsActive && GpsEmu.stubApplies(engine, img.api)) log("gps: ${WifiEmu.JAR_NAME} is not installed or the firmware has no zygote, the guest keeps no GPS")
             // emulated Wi-Fi: the guest service answers WifiManager as a connected access point and, on 5.0+, registers the
             // Wi-Fi network itself (instead of the Ethernet placeholder below)
             if (svc.name == "zygote" && !legacyFw && wifiOn) {
@@ -1717,13 +3227,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 startService(GuestService("aemu-apex", listOf("/system/bin/app_process",
                     "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.ApexStub"), optional = true))
             }
+            // Samsung Knox Guard trustlet stand-in (ISehKg): the secure world it would talk to is not here, and without an answer
+            // KnoxGuardSeService / kgclient read the state "Error" and lock the phone ("(3010) ... without approval"). Started before
+            // zygote so that it is registered when system_server reaches StartKnoxGuard. TreeFixer.declareKnoxGuardTrustlet() wrote the declaration.
+            if (svc.name == "zygote" && engine == Engine.N64 && File(paths.root, "vendor/etc/vintf/manifest/aemu-kg-trustlet.xml").isFile &&
+                File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
+                synchronized(procs) { procs.remove("aemu-kgta") }?.let { runCatching { it.destroyForcibly() } }
+                startService(GuestService("aemu-kgta", listOf("/system/bin/app_process",
+                    "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.SehKgStub"), optional = true))
+            }
             // services the firmware's programs call unchecked and nothing here registers
             if (svc.name == "zygote" && engine == Engine.N64 && File(paths.root, "system/framework/aemu-stubs.jar").isFile) {
-                val names = Kernel64.forApi(img.api).standInServices.filter { (name, user) ->
-                    runCatching { String(File(paths.root, user.substringBefore('#')).readBytes(), Charsets.ISO_8859_1).contains(user.substringAfter('#', name)) }.getOrDefault(false) }.keys
-                synchronized(procs) { procs.remove("aemu-standin") }?.let { runCatching { it.destroyForcibly() } }
-                if (names.isNotEmpty()) startService(GuestService("aemu-standin", listOf("/system/bin/app_process",
-                    "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.StandIn") + names, optional = true))
+                val names = standInNames()
+                if (names.isNotEmpty() && synchronized(procs) { procs["aemu-standin"]?.isAlive } != true) {
+                    synchronized(procs) { procs.remove("aemu-standin") }?.let { runCatching { it.destroyForcibly() } }
+                    startService(GuestService("aemu-standin", listOf("/system/bin/app_process",
+                        "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.StandIn") + names, optional = true))
+                }
             }
             // 6.0-12: system_server's TrustManagerService calls KeyStore.onUserLockedStateChanged at boot phase 600 without a
             // null check. With no keymaster HAL (a 32-bit Qualcomm firmware: the engine's software keymaster cannot load its
@@ -1733,7 +3253,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // that a real keystore registered is left alone, and a real keystore that comes later replaces the stand-in.
             if (svc.name == "zygote" && engine == Engine.N64 && img.api in 23..32 &&
                 File(paths.root, "system/framework/aemu-stubs.jar").isFile &&
-                synchronized(procs) { procs.filter { (n, _) -> n.startsWith("keymaster") }.none { (_, p) -> p.isAlive } }) {
+                // (the HAL's service name is "vendor.keymaster-3-0" on Treble firmware, "keymaster-3-0" on older ones: match the word, not the start)
+                synchronized(procs) { procs.filter { (n, _) -> isKeymasterHal(n) || "keymint" in n }.none { (_, p) -> p.isAlive } }) {
                 log("keymaster: no keymaster HAL is running, so keystore cannot register; a stand-in answers the \"android.security.keystore\" calls")
                 synchronized(procs) { procs.remove("aemu-keystore") }?.let { runCatching { it.destroyForcibly() } }
                 startService(GuestService("aemu-keystore", listOf("/system/bin/app_process",
@@ -1752,7 +3273,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 startService(GuestService("aemu-battery", listOf("/system/bin/app_process",
                     "-Djava.class.path=/system/framework/aemu-stubs.jar", "/system/bin", "app.aemu.stub.BatteryStub"), optional = true))
             }
-            if (svc.name == BootMediaServices.LEGACY_LOGO) { LegacyLogoPatch.apply(paths.root, ::log); LegacyLogoPatch.provideHeadsetState(paths.root, ::log) }
+            if (svc.name in BootMediaServices.LEGACY_LOGOS) { LegacyLogoPatch.apply(paths.root, svc.name, ::log); LegacyLogoPatch.provideHeadsetState(paths.root, ::log) }
             // Samsung 2.x libaudiopolicy runs the same boot-sound thread inside mediaserver and, when
             // /sys/class/switch/h2w/state cannot be opened, calls fclose(NULL) -> SIGSEGV on every start (mediaserver
             // exit 139, restarted 12 times). playlogos1 may not exist or run on a given firmware, so the headset state
@@ -1762,20 +3283,28 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             startService(svc)
             if (svc.name == "servicemanager") {
                 waitFor("servicemanager", 5_000) { alive().contains("servicemanager") }
-                Thread.sleep(700)           // it has to have taken the context-manager role before a module daemon calls it
+                // it has to have taken the context-manager role before a module daemon calls it (only Magisk modules start one that early;
+                // every other client of servicemanager retries until it answers)
+                Thread.sleep(if (magiskOn || slowStart()) 700 else 250)
                 magiskStage()
             }
             svc.waitSocket?.let { sock -> waitFor("socket $sock", 20_000) { paths.socket(sock).exists() } }
             // The socket file only proves that dhdrun bound it. Do not start zygote (and with it system_server's NetdConnector)
             // until netd itself answers, and give a netd that never does a fresh start: see NetdProbe
-            if (svc.name == "netd" && svc.waitSocket == "netd" && img.api < 29) ensureNetdServing(svc)
-            if (svc.delayMs > 0) Thread.sleep(svc.delayMs)
+            // Added for AEmulator Plus (2026-11-30): Windows 10 Mobile's AoW netd links librat and does not serve until the RunningAppTable
+            // service exists, which system_server registers (com.microsoft.rat); with zygote held back for netd's first answer neither side
+            // moved ("Waiting for service runningapptable..." for ever, the engine's three 15 s attempts killing and restarting netd). A real
+            // init starts both at once, so for such a netd zygote follows the socket, as it does on every phone.
+            if (svc.name == "netd" && svc.waitSocket == "netd" && img.api < 29 && !netdNeedsSystemServer()) ensureNetdServing(svc)
+            else if (svc.name == "netd" && svc.waitSocket == "netd" && img.api < 29) log("netd: needs system_server (RunningAppTable), zygote is not held back for its first answer")
+            if (svc.delayMs > 0) { val gap = startGap(svc); gapTotalMs += gap; Thread.sleep(gap) }
             if (svc.name == "surfaceflinger") startTouchWizBootMedia()
             if (svc.name == "installd") watchUserZeroLink()
         }
         if (!glDone) glUp()
         startTouchWizBootMedia() // no-op if already started above (e.g. a plan without surfaceflinger)
         log("system started: ${alive().joinToString()}")
+        log("boot: the service plan took ${SystemClock.uptimeMillis() - planT0} ms to start, ${gapTotalMs} ms of it pauses between services")
         magiskService()
         watchLegacyBoot()
         if (SetupWizardOption.runHelper(settings.skipSetupWizard,
@@ -1862,7 +3391,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      *    path it takes whenever that compile fails: imageless running ("Attempting to fall back to imageless running").
      * Classes are then loaded from the dex files, which makes start-up slower; the system watchdog setting helps a slow boot.
      */
-    private fun runWithoutBootImage(put: (String, String) -> Unit) {
+    private fun runWithoutBootImage(get: (String) -> String? = { null }, put: (String, String) -> Unit) {
         put("dalvik.vm.boot-image", "/system/framework/aemu-no-boot-image.art")
         put("dalvik.vm.image-dex2oat-flags", "--aemu-no-boot-image")
         // Personal patch, 2026-11-25: without a boot image ART's JIT cannot flush its code cache on this host; the log
@@ -1872,6 +3401,16 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         put("dalvik.vm.usejit", "false")
         log("art: boot image off: the guest runs without one (setting \"Use ART boot image\"); JIT off too " +
             "(its code-cache flush fails in this mode)")
+        log("art: boot image off: the guest runs without one (setting \"Use ART boot image\")")
+        // Added for AEmulator Plus (2026-12-18). Without an image, the boot classpath (framework.jar, services-side libraries, 18,000+ preloaded
+        // classes) has no vdex either, so ART's verifier checks every class the first time it is linked, in zygote and again for what
+        // system_server and each app load afterwards; on the 2026-12-18 log (OriginOS 7) zygote needs ~9 s for its preload alone. The firmware's
+        // classes were verified when it was built, so -Xverify:none (the runtime marks classes verified without checking them) takes
+        // that work out. Not for apps' own vdex (those say they are verified already). Off: create run/keepverify.
+        if (File(paths.bin, "keepverify").exists()) { log("art: run/keepverify is there, the runtime keeps verifying classes"); return }
+        val opts = get("dalvik.vm.extra-opts").orEmpty().split(' ').filter { it.isNotEmpty() }
+        if (opts.none { it.startsWith("-Xverify") }) put("dalvik.vm.extra-opts", (opts + "-Xverify:none").joinToString(" "))
+        log("art: no boot image: the runtime does not verify classes (-Xverify:none; run/keepverify turns it back on)")
     }
 
     /**
@@ -2010,7 +3549,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      * of the store again then). Native engine: the runner sends every outgoing TCP connection to the header door and UDP port 53 to
      * the DNS port. qemu engine: qemu's own redirect of ports 80, 443 and 53, with loopback stand-in addresses for names.
      */
-    private fun startNetDebug(s: VmSettings): GuestRunner.NetConfig? {
+    private fun startNetDebug(s: VmSettings, gw: app.aemu.socks.NetGateway?): GuestRunner.NetConfig? {
+        netDebug.egress = null
         if (!s.netDebug) {
             runCatching { app.aemu.netdebug.GuestTrust.uninstall(paths.root, netDebug.ca) }
             dns.debugger = null
@@ -2018,15 +3558,62 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         return runCatching {
             val qemu = engine != Engine.N64
-            val ports = netDebug.start(qemuNames = qemu, dnsUdp = true)
+            // Added for AEmulator Plus (2026-12-15): with the gateway (proxy and/or VPN on as well) the gateway owns the doors and hands each
+            // connection to the debugger; what the debugger sends on goes where the gateway says (tunnel, proxy or direct)
+            val ports = if (gw != null) {
+                netDebug.egress = gw
+                gw.tap = object : app.aemu.socks.Tap {
+                    override fun serve(c: java.net.Socket, ip: java.net.InetAddress, port: Int) = netDebug.serveRouted(c, ip, port)
+                    override fun answer(name: String): List<java.net.InetAddress>? = netDebug.answer(name)
+                }
+                netDebug.start(qemuNames = false, dnsUdp = true, ownDoors = false)
+            } else netDebug.start(qemuNames = qemu, dnsUdp = true)
             val done = app.aemu.netdebug.GuestTrust.install(paths.root, netDebug.ca, ::log)
             log("netdebug: CA installed in " + (done.joinToString().ifEmpty { "no trust store found" }))
             dns.debugger = netDebug
-            if (qemu) GuestRunner.NetConfig(http80 = ports.http80, https443 = ports.https443, dns53 = ports.dnsUdp)
+            if (gw != null) startGateway(gw)
+            else if (qemu) GuestRunner.NetConfig(http80 = ports.http80, https443 = ports.https443, dns53 = ports.dnsUdp)
             else GuestRunner.NetConfig(netDbg = ports.header, netDns = ports.dnsUdp)
         }.onFailure { log("netdebug: cannot start: $it") }.getOrNull()
     }
 
+    /** whether this VM's guest runner knows AEMU64_NETFRONT (tools/port_netfront.py): only then can the VPN hub share the connection redirect with the debugger / proxy */
+    private val runnerShares: Boolean by lazy {
+        runCatching { paths.nativeBin(kernel.runner).readBytes().let { b -> String(b, Charsets.ISO_8859_1).contains("AEMU64_NETFRONT") } }.getOrDefault(false)
+    }
+
+    /**
+     * The gateway between the guest's connections and where they leave (see app.aemu.socks.NetGateway): needed when the SOCKS5 proxy is on,
+     * or the HTTP debugger is on together with the proxy or the VPN apps setting, or the proxy together with the VPN. Native engine only (the
+     * runner's connect() redirect); null when none of that applies (the debugger alone and the VPN alone keep their own, older wiring).
+     * Not started here: [startNetDebug] hands it the debugger first.
+     */
+    private fun prepareGateway(s: VmSettings): app.aemu.socks.NetGateway? {
+        netGw?.stop(); netGw = null; dns.gateway = null
+        var proxy: app.aemu.socks.ProxyConfig? = null
+        if (s.socks) {
+            if (engine != Engine.N64) log("⚠ proxy is off: it needs the native engine, this VM runs on another one (connections go out directly)")
+            else {
+                val cfg = app.aemu.socks.ProxyConfig(s.socksHost, s.socksPort, s.socksUser, s.socksPass, app.aemu.socks.ProxyType.of(s.proxyType))
+                if (cfg.valid) proxy = cfg else log("⚠ proxy is off: no proxy address set (connections go out directly)")
+            }
+        }
+        val native = engine == Engine.N64
+        val vpn = native && s.vpn && paths.tunActive
+        val others = (native && s.netDebug) || proxy != null
+        val share = vpn && others && runnerShares
+        if (vpn && others && !share) log("⚠ VPN apps cannot be used together with the HTTP debugger / proxy: this build's guest runner does not share its connection redirect (run tools/port_netfront.py, then native/guest64/build-zig.sh for the API levels you use)")
+        if (proxy == null && !(native && s.netDebug && share)) return null
+        return app.aemu.socks.NetGateway(proxy, if (share) app.aemu.socks.TunnelLink(paths.tundFlag, paths.tundPorts) else null, ::log)
+            .also { netGw = it }
+    }
+
+    /** starts the gateway and returns the runner's network settings for it; null (connections go out directly) if it cannot start */
+    private fun startGateway(gw: app.aemu.socks.NetGateway): GuestRunner.NetConfig? = runCatching {
+        val ports = gw.start()
+        dns.gateway = gw
+        GuestRunner.NetConfig(netDbg = ports.header, netDns = ports.dns, front = true)
+    }.onFailure { log("⚠ connection gateway cannot start: $it (connections go out directly)"); netGw = null }.getOrNull()
 
     /**
      * Added for AEmulator Plus (2026-11-28): the emulated TUN hub, so that a VPN app running inside the guest can open /dev/net/tun
@@ -2038,7 +3625,9 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // say why when it is off: a VPN app's "Cannot allocate TUN" is all the guest can tell
         if (!s.vpn) { log("· emulated VPN is off (this VM's settings): a VPN app in the guest cannot create its tunnel"); return }
         if (!paths.tunActive) { log("⚠ emulated VPN is off: libtund64.so is not part of this build"); return }
-        if (s.netDebug) { log("⚠ emulated VPN is off: it uses the same connection redirect as the HTTP debugger, turn the debugger off"); return }
+        // Modified for AEmulator Plus (2026-12-15): it shares the redirect with the HTTP debugger and the SOCKS5 proxy through the gateway (prepareGateway);
+        // only a guest runner that does not know AEMU64_NETFRONT still needs them off
+        if ((s.netDebug || s.socks) && !runnerShares) { log("⚠ emulated VPN is off: it uses the same connection redirect as the HTTP debugger / proxy, and this build's guest runner cannot share it (tools/port_netfront.py)"); return }
         val dns = runCatching { paths.tunDns.readText().trim() }.getOrNull()?.takeIf { Regex("""\d{1,3}(\.\d{1,3}){3}""").matches(it) } ?: "1.1.1.1"
         // an IPv6 literal only (the characters are checked first, so nothing is ever looked up by name)
         val dns6 = runCatching { paths.tunDns6.readText().trim() }.getOrNull()
@@ -2051,7 +3640,39 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         log("· emulated VPN hub started: while a VPN app's tunnel is up, the guest's TCP, UDP and DNS (IPv4 and IPv6, as far as the tunnel has an address) go through it (resolver $dns); ICMP is refused")
     }
 
+    /** the aemuseld of this boot: null when it is not running (SELinux disabled, or the engine ships none) */
+    @Volatile private var selinuxEnv: Map<String, String> = emptyMap()
+
+    /**
+     * Added for AEmulator Plus (2026-12-09): the guest's SELinux. The daemon loads the firmware's policy and is every guest
+     * process's kernel for selinuxfs, attributes and labels (see SelinuxDaemon). The VM setting picks permissive / enforcing /
+     * disabled; disabled starts nothing.
+     */
+    private fun startSelinux() {
+        selinuxEnv = emptyMap()
+        val mode = SelinuxMode.parse(settings.selinuxMode)
+        if (!SelinuxDaemon.wanted(img, paths)) {
+            if (img.api >= 21) log("· SELinux: ${if (mode == SelinuxMode.DISABLED) "disabled" else "this build has no aemuseld, the guest runs without it"}")
+            return
+        }
+        val bin = paths.nativeBin(SelinuxDaemon.BINARY)
+        val sock = paths.selinuxSock
+        sock.delete()
+        // 2026-12-11: images older than Android 10 have no /sys/fs; without the selinuxfs directories libselinux knows no
+        // object class, and servicemanager / hwservicemanager refuse every registration
+        if (engine == Engine.N64) File(paths.root, "sys/fs/selinux").mkdirs()
+        spawn("aemuseld", SelinuxDaemon.command(bin, sock, mode, paths.root, paths.selinuxLabels, paths.log("aemuseld-avc"),
+            tree = if (engine == Engine.N64) File(paths.root, "sys/fs/selinux") else null,
+            kernel = VmSettings.kernelRelease(img.settings, img.api, paths.root)), emptyMap())
+        // 2026-12-11: a split policy is compiled before the daemon listens
+        val compiling = SelinuxDaemon.policyFile(paths.root) == null && SelinuxDaemon.cilFiles(paths.root).isNotEmpty()
+        if (!waitFor("SELinux socket", if (compiling) 60_000 else 5_000) { sock.exists() }) { log("⚠ SELinux: aemuseld did not start (see run/aemuseld.log): this boot has no SELinux"); return }
+        selinuxEnv = SelinuxDaemon.env(sock, mode, engine)
+        log("· SELinux: ${mode.id}" + (SelinuxDaemon.policyFile(paths.root)?.let { ", policy ${it.name}" } ?: if (compiling) ", policy compiled from the firmware's CIL files" else ", no policy file found: the guest loads its own"))
+    }
+
     private fun startBinder() {
+        startSelinux()
         prepareBinderGuard()
         val sock = paths.binderSock.absolutePath
         when (engine) {
@@ -2064,7 +3685,9 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 val bin = paths.nativeBin(kernel.binderd).absolutePath
                 spawn("binderd", listOf(bin, sock), env)
                 if (kernel.treble) {
-                    spawn("hwbinderd", listOf(bin, paths.hwbinderSock.absolutePath), env)
+                    // "hwbinderd" in the setting "Trace system calls of services": its transaction log (run/hwbinderd.log) says why a HAL call failed
+                    val hwEnv = if ("hwbinderd" in VmSettings.straceNames(settings.straceServices)) env + ("AEMU_BINDER_VERBOSE" to "1") else env
+                    spawn("hwbinderd", listOf(bin, paths.hwbinderSock.absolutePath), hwEnv)
                     spawn("vndbinderd", listOf(bin, paths.vndbinderSock.absolutePath), env)
                     log("· Treble hwbinder and vndbinder daemons started")
                 }
@@ -2257,6 +3880,21 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             File(paths.root, "system/lib/libart.so").isFile, File(paths.root, "system/bin/dex2oat").isFile || File(paths.root, "system/bin/dex2oat.real").isFile)
     }
 
+    /**
+     * The stand-in services (Kernel64.standInServices) that this firmware's own files name. The marker file is given for
+     * a 64-bit tree (system/lib64/...); a 32-bit-only tree keeps the same file under system/lib/.
+     */
+    private fun standInNames(): Set<String> = Kernel64.standInServices(img.api).filter { (name, user) ->
+        val fileSpec = user.substringBefore('#')
+        val text = user.substringAfter('#', name)
+        fileSpec.split(',').any { rawFile ->
+            val file = rawFile.trim()
+            listOf(file, file.replace("/lib64/", "/lib/")).distinct().any { f ->
+                runCatching { String(File(paths.root, f).readBytes(), Charsets.ISO_8859_1).contains(text) }.getOrDefault(false)
+            }
+        }
+    }.keys
+
     /** app_process, or app_process32 on firmware that has only that. */
     private val appProcess: String get() = AppProcess.path(paths.root)
 
@@ -2305,9 +3943,77 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             listOf("system/etc/init", "system_ext/etc/init", "system/system_ext/etc/init", "vendor/etc/init").flatMap { d -> File(root, d).listFiles()?.filter { it.name.endsWith(".rc") }?.sortedBy { it.name } ?: emptyList() } +
             // 11+: a module's services are declared inside the module (the software codec service)
             (File(root, "apex").listFiles()?.sortedBy { it.name }?.flatMap { m -> File(m, "etc").listFiles()?.filter { it.isFile && it.name.endsWith(".rc") }?.sortedBy { it.name } ?: emptyList() } ?: emptyList())
-        InitPlan.plan(InitPlan.parse(rcFiles, props), img.api, root).takeIf { p -> p.any { it.name == "zygote" } }
+        InitPlan.plan(InitPlan.parse(rcFiles, props), img.api, root, bluez = blueZActive, btld = blueZActive && blueZFlavor == BlueZStack.Flavor.BRCM).takeIf { p -> p.any { it.name == "zygote" } }
     }.getOrNull() ?: img.services.ifEmpty { InitPlan.fallback(img, paths.root) }).map { InitPlan.normalHealthd(it) }
 
+
+    /** the Pixel's EdgeTPU / Tachyon / Darwinn programs (vendor.google.edgetpu_*, com.google.edgetpu.tachyon-service, android.hardware.neuralnetworks@service-darwinn) */
+    private fun edgeTpuIdentity(svc: GuestService): Boolean {
+        val prog = svc.argv.firstOrNull()?.substringAfterLast('/')?.lowercase() ?: return false
+        return "edgetpu" in prog || "tachyon" in prog || "darwinn" in prog
+    }
+
+    /** Attestation certificates of the guest tree, matching the "Bootloader state" setting. Before the first service. */
+    private fun prepareAttestation() {
+        val set = AvbState.fromId(settings.avbState).isSet && img.api >= 24
+        val marker = File(paths.bin, "attest-certs")
+        if (!set && !marker.isFile) return // Stock and never patched: the tree is not even read
+        runCatching {
+            val pairs = BootAttestation.certificatePairs(set) { name ->
+                ctx.assets.open("${BootAttestation.ASSET_DIR}/$name").use { it.readBytes() }
+            }
+            if (set) marker.writeText("1")
+            val changed = BootAttestation.swapCertificates(paths.root, pairs)
+            if (!set) marker.delete()
+            log("attest: certificates ${if (set) "re-issued" else "restored"} in ${changed.size} file(s): " +
+                changed.joinToString { it.relativeTo(paths.root.canonicalFile).path })
+        }.onFailure { log("attest: certificates not changed: ${it.message}") }
+    }
+
+    private fun addAttestationHook(svc: GuestService, extra: MutableMap<String, String>) {
+        val state = AvbState.fromId(settings.avbState)
+        val program = svc.argv.firstOrNull() ?: return
+        if (!state.isSet || img.api < 24 || !BootAttestation.signs(svc.name, program)) return
+        runCatching {
+            val head = File(paths.root, program.removePrefix("/")).inputStream().use { i -> ByteArray(20).also { i.read(it) } }
+            // e_machine (ELF header offset 18), as an unsigned byte: EM_AARCH64 is 183, and Byte.toInt() of that is -73,
+            // which used to send every 64-bit service (keystore2, the keymaster HAL) to "not an ARM program"
+            val machine = head[18].toInt() and 0xFF
+            val (abi, lib) = when (machine.takeIf { head[0].toInt() == 0x7F && head[1].toInt() == 'E'.code }) {
+                40 -> "arm32" to "lib"
+                183 -> "arm64" to "lib64"
+                else -> return log("attest: ${svc.name} is not an ARM program, no hook for it")
+            }
+            val partition = if (program.startsWith("/vendor/") || program.startsWith("/system/vendor/")) "vendor" else "system"
+            val path = "$partition/$lib/libaemu_attest.so"
+            val target = File(paths.root, path)
+            target.parentFile?.mkdirs()
+            ctx.assets.open("${BootAttestation.ASSET_DIR}/libaemu_attest.$abi.so").use { from -> target.outputStream().use { from.copyTo(it) } }
+            target.setReadable(true, false)
+            target.setExecutable(true, false)
+            extra["LD_PRELOAD"] = listOfNotNull(extra["LD_PRELOAD"], "/$path").joinToString(":")
+            extra["AEMU_ROT"] = BootAttestation.environment(state, BootAttestation.identity(File(paths.bin, "boot-identity")))
+        }.onFailure { log("attest: no hook for ${svc.name}: ${it.message}") }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-19): every file the guest's init reads properties from, in the order init reads them.
+     * The display rotation properties are looked up in all of them (a panel mounted sideways is declared in vendor/default.prop
+     * on Samsung's foldables, not in a build.prop).
+     */
+    private val DISPLAY_ROTATION_FILES = listOf(
+        "system/build.prop", "default.prop", "system/default.prop", "prop.default", "system/etc/prop.default",
+        "system/system_ext/build.prop", "system/system_ext/etc/build.prop", "system_ext/etc/build.prop",
+        "system/product/build.prop", "system/product/etc/build.prop", "product/etc/build.prop",
+        "vendor/default.prop", "system/vendor/default.prop", "vendor/build.prop", "system/vendor/build.prop",
+        "vendor/etc/build.prop", "system/vendor/etc/build.prop", "vendor/odm/etc/build.prop", "odm/etc/build.prop", "odm/build.prop",
+    )
+
+    /** every value [key] has in the firmware's property files (the last line of a file wins within it) */
+    private fun displayRotationValues(key: String): List<String> =
+        DISPLAY_ROTATION_FILES.asSequence().map { File(paths.root, it) }.filter { it.isFile }
+            .mapNotNull { f -> runCatching { f.readLines() }.getOrNull()?.lastOrNull { it.trim().startsWith("$key=") } }
+            .map { it.trim().substringAfter('=').trim() }.toList()
 
     private fun startService(svc0: GuestService, propsFile: File? = null) {
         // The second zygote is of the other word size than the first. A firmware that ships all three zygote rc files
@@ -2316,10 +4022,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         fun is64(path: String?): Boolean = path != null && runCatching {
             File(paths.root, path.removePrefix("/")).inputStream().use { i -> ByteArray(5).also { i.read(it) }[4].toInt() == 2 }
         }.getOrDefault(false)
+        // (here and not in the plan: a restart takes the service list saved at import, which says root)
         val svc = if (svc0.name == "zygote_secondary" && is64(svc0.argv.firstOrNull()) &&
             is64(zygoteServices().firstOrNull { it.name == "zygote" }?.argv?.firstOrNull()) &&
             File(paths.root, "system/bin/app_process32").isFile)
-            svc0.copy(argv = listOf("/system/bin/app_process32") + svc0.argv.drop(1)) else svc0
+            svc0.copy(argv = listOf("/system/bin/app_process32") + svc0.argv.drop(1)) else InitPlan.asInitUser(svc0)
         if (!File(paths.root, svc.argv.first().removePrefix("/")).isFile) {
             log("· ${svc.name}: ${svc.argv.first()} missing, skipping")
             return
@@ -2342,14 +4049,53 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             log("· ${svc.name}: the board's composer, skipped (the engine's composer@2.1 service serves IComposer)")
             return
         }
+        // Qualcomm's display allocator (vendor.qti.hardware.display.allocator@1.0-service) registers IQtiAllocator, which extends
+        // allocator@2.0's IAllocator, so it takes IAllocator/default away from the engine's fb0-backed allocator and every buffer
+        // is then allocated from ion / Adreno, which the guest does not have (black screen, system_server NPE in
+        // ScreenRotationAnimation). Only when the engine's allocator@2.0 service is in the tree; otherwise the board's stays.
+        if (engine == Engine.N64 && kernel.treble && TreeFixer.BOARD_ALLOCATOR_SERVICE.matches(svc.argv.first().substringAfterLast('/')) &&
+            listOf("vendor/bin/hw", "system/vendor/bin/hw").any { File(paths.root, "$it/android.hardware.graphics.allocator@2.0-service").isFile }) {
+            log("· ${svc.name}: the board's display allocator, skipped (the engine's allocator@2.0 service serves IAllocator)")
+            return
+        }
+        // Added for AEmulator Plus (2026-12-17). Huawei's power HAL (vendor.huawei.hardware.power@1.0-service, "power-hw-hal-1-0")
+        // serves vendor.huawei.hardware.power@1.0::IHWPower, which extends android.hardware.power@1.0::IPower: hwservicemanager files it
+        // under IPower/default too and the engine's android.hardware.power@1.0-service ("power-hal-1-0") is replaced, aborts in
+        // Power::~Power (exit 134) and is restarted, and the restarted one registers IPower/default over IHWPower: the entry of
+        // IHWPower/default is gone while the Huawei service is still running. Huawei's PowerManagerService asks for IHWPower for ever
+        // ("Waited one second for vendor.huawei.hardware.power@1.0::IHWPower/default": the boot stays at "waiting for power").
+        // The board's service is the one that serves IPower there, so the engine's plain one is not started.
+        if (engine == Engine.N64 && kernel.treble && svc.argv.first().substringAfterLast('/') == "android.hardware.power@1.0-service" &&
+            listOf("vendor/bin/hw", "system/vendor/bin/hw").any { d -> File(paths.root, "$d/vendor.huawei.hardware.power@1.0-service").isFile }) {
+            log("· ${svc.name}: the engine's plain IPower service, skipped (the firmware's IHWPower service serves IPower)")
+            return
+        }
+        // The board's own graphics allocator (Qualcomm vendor.qti.hardware.display.allocator@1.0-service / -service,
+        // allocator@3.x/4.x) next to the engine's allocator@2.0 service: it starts later, initializes qdgralloc without
+        // /dev/ion and replaces IAllocator/default in hwservicemanager, failing every buffer allocation.
+        if (engine == Engine.N64 && kernel.treble && !img.arch.foreign && !isPure32Tree(paths.root) &&
+            TreeFixer.BOARD_ALLOCATOR_SERVICE.matches(svc.argv.first().substringAfterLast('/')) &&
+            listOf("vendor/bin/hw", "system/vendor/bin/hw").any { File(paths.root, "$it/android.hardware.graphics.allocator@2.0-service").isFile }) {
+            log("· ${svc.name}: the board's graphics allocator, skipped (the engine's allocator@2.0 service serves IAllocator)")
+            return
+        }
+        // The board's TEE-backed keymaster@4.x next to the engine's software keymaster@3.0 service: keymaster@4.x is
+        // not declared in the engine's manifest and spins trying to open /dev/qseecom while keystore uses keymaster@3.0.
+        if (engine == Engine.N64 && kernel.treble && !img.arch.foreign && !isPure32Tree(paths.root) &&
+            TreeFixer.BOARD_KEYMASTER_SERVICE.matches(svc.argv.first().substringAfterLast('/')) &&
+            listOf("vendor/bin/hw", "system/vendor/bin/hw").any { File(paths.root, "$it/android.hardware.keymaster@3.0-service").isFile }) {
+            log("· ${svc.name}: the board's keymaster@4.x, skipped (the engine's keymaster@3.0 service serves IKeymasterDevice)")
+            return
+        }
         // The board's own power HAL (MediaTek mtkpower-service) would replace the engine's IPower/default and then never answer
         // (no binder thread pool): system_server blocks in PowerManagerService for ever. Only when the engine's is in the tree.
         if (engine == Engine.N64 && kernel.treble && TreeFixer.BOARD_POWER_SERVICE.matches(svc.argv.first().substringAfterLast('/')) &&
             listOf("vendor/bin/hw", "system/vendor/bin/hw").any { d ->
-                File(paths.root, "$d/android.hardware.power-service.aemu").isFile || File(paths.root, "$d/android.hardware.power@1.0-service").isFile } &&
+                File(paths.root, "$d/android.hardware.power-service.aemu").isFile || File(paths.root, "$d/android.hardware.power@1.0-service").isFile ||
+                File(paths.root, "$d/aemu-mtkpower").isFile } &&
             svc.argv.first().substringAfterLast('/') != "android.hardware.power-service.aemu" &&
             svc.argv.first().substringAfterLast('/') != "android.hardware.power@1.0-service") {
-            log("· ${svc.name}: the board's power HAL, skipped (the engine's power service serves IPower)")
+            log("· ${svc.name}: the board's power HAL, skipped (the engine's service stands in)")
             return
         }
         // The board's AIDL audio services (MediaTek IMtkAudio, audio_input_service) cannot register here (VINTF declaration error, -3)
@@ -2361,7 +4107,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         // GNSS HAL (android.hardware.gnss-aidl-service-qti, gnss_service): the guest has no GNSS hardware and the service
         // dies at once on its vendor libraries; its manifest entry is dropped too (TreeFixer.dropGnssHal)
-        if (engine == Engine.N64 && svc.argv.first().substringAfterLast('/').startsWith("android.hardware.gnss")) {
+        // (Modified 2026-12-08: not the emulated receiver's own service, android.hardware.gnss*-service.aemu, TreeFixer.installGnssService)
+        if (engine == Engine.N64 && svc.argv.first().substringAfterLast('/').let { it.startsWith("android.hardware.gnss") && !it.endsWith(".aemu") }) {
             log("· ${svc.name}: GNSS HAL, skipped")
             return
         }
@@ -2378,11 +4125,55 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             return
         }
         val extra = LinkedHashMap<String, String>()
+        extra.putAll(selinuxEnv)
+        // Added for AEmulator Plus (2026-12-13): a two-page fb0 for Gecko, see TranslatorModes.forFirefoxOs
+        if (firefoxOs) {
+            extra.putAll(TranslatorModes.forFirefoxOs())
+            // Added for AEmulator Plus (2026-12-13): fb0's physical size follows the density setting, see FirefoxOs.displayEnv
+            extra.putAll(FirefoxOs.displayEnv(settings.width, settings.height, settings.density))
+        }
+        // Added for AEmulator Plus (2026-12-21): the physical size of fb0 follows the density setting, see KaiOs.displayEnv (no two-page fb0: the composer posts)
+        if (kaiOs) extra.putAll(KaiOs.displayEnv(settings.width, settings.height, settings.density))
+        // Experiment 2026-12-21 (4th log, 48hh3v): after the boot animation Gecko's parent is idle and no content process is alive
+        // (only b2g and its forkserver; "PContent::Msg_FileSystemUpdate Channel error: cannot send/recv"), so Gaia never runs. Gecko's
+        // seccomp sandbox filters the system calls of the process itself, which under qemu-user are the translator's, not the guest's:
+        // a content process would be killed at once. Switched off with plain variables: the native engine hands them on to the guest, and
+        // never translated the DHD_ENV_ form used at first (only the 32-bit engine's runner does).
+        if (kaiOs && svc.name == KaiOs.SERVICE)
+            for (k in listOf("MOZ_DISABLE_CONTENT_SANDBOX", "MOZ_DISABLE_GMP_SANDBOX", "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX", "MOZ_DISABLE_RDD_SANDBOX", "MOZ_DISABLE_GPU_SANDBOX"))
+                extra[k] = "1"
+        if (castOs) extra.putAll(CastOs.env())
+        if (ubuntuTouch) {
+            extra.putAll(
+                if (UbuntuTouch.hasUnity8(paths.root)) UbuntuTouch.unity8Env(paths.root, settings.width, settings.height, settings.density)
+                else UbuntuTouch.env(settings.width, settings.height, settings.density),
+            )
+        }
         for ((sock, mode) in svc.sockets) extra["DHD_SOCK_$sock"] = "${paths.socket(sock).absolutePath},${if (engine == Engine.N64) mode else mode.substringBefore(',')}"
         if (svc.uid != 0) { extra["DHD_UID"] = svc.uid.toString(); extra["DHD_GID"] = svc.gid.toString() }
+        // Treble spoof: Build.IS_TREBLE_ENABLED is a static the zygote fills once, while it preloads android.os.Build, and every app
+        // inherits that value. With the props written only after boot completed, getprop said true but Build.IS_TREBLE_ENABLED stayed
+        // false in every app. So they are written when the zygote starts (a restarted zygote gets them again, see restartZygote).
+        if (svc.name == "zygote" || svc.name == "zygote_secondary") applyTrebleSpoof()
         var props = propsFile
         // звук: с ro.kernel.qemu=1 mediaserver берёт эмуляторный вывод в /dev/eac
+        // (the only process that sees 1: everything else, system_server and the apps included, reads 0)
         if (svc.name == "mediaserver") props = this.props.privateCopy("media", mapOf("ro.kernel.qemu" to "1"))
+        // Added for AEmulator Plus (2026-12-06): the Pixel's EdgeTPU / Tachyon / Darwinn services read the chip from ro.soc.model,
+        // ro.board.platform and ro.hardware.chipname, and abort on anything but a Tensor ("Unknown platform ID on Android: 9" with the
+        // host's Snapdragon: the NPU manager then lost IScheduling and system_server ended with zygote, exit 137). Giving the whole VM the
+        // Tensor G3 identity instead switches on Pixel-only services that have no hardware here (com.android.pixeldisplayservice crashed
+        // 569 times in one boot, SystemUI slowed to a crawl), so only these services get it, in a private copy of the property area
+        // (the same way as mediaserver above).
+        // (Android 16+ only: the Tachyon / NPU manager stack that needs it is not in older firmware)
+        if (engine == Engine.N64 && img.api >= 36 && edgeTpuIdentity(svc)) {
+            SocProfiles.preset("tensor_g3")?.let { g3 ->
+                val id = LinkedHashMap<String, String>()
+                id["ro.board.platform"] = g3.platform; id["ro.soc.manufacturer"] = g3.manufacturer; id["ro.soc.model"] = g3.model
+                g3.extraProps["ro.boot.hardware.platform"]?.let { id["ro.boot.hardware.platform"] = it }
+                this.props.privateCopy("edgetpu-" + svc.name, id)?.let { props = it; log("· ${svc.name}: reports ${g3.label} (private properties)") }
+            }
+        }
         // (-Xint:fast is an option of app_process' VM; the pre-1.0 runtime takes no options, with or without the legacy layout:
         // "Unrecognized option '-Xint:fast'", JNI_CreateJavaVM failed, zygote exits with code 0)
         val argv = if (svc.name == "zygote" && !legacyFw && img.api >= 2 && !settings.jit && img.runtime == "dalvik")
@@ -2398,6 +4189,13 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         // QEMU's own log of what it does not implement (unsupported syscalls, ioctls, prctls) and of guest errors costs
         // nothing; it goes to stderr, i.e. into run/<service>.log like the strace output.
         if (engine == Engine.N64 && img.arch.foreign) extra["QEMU_LOG"] = "unimp,guest_errors"
+        // Added for AEmulator Plus (2026-12-08). Bluetooth is an optional VM setting and the guest has no D-Bus daemon ("dbus" is
+        // never started, see InitPlan). With ro.kernel.qemu now 0 for system_server, the 1.x/2.x framework starts its own Bluetooth
+        // service; it cannot reach /dev/socket/dbus, hands libdbus a NULL connection, and libdbus' failed-check handler calls
+        // abort() ("assertion connection != NULL failed ... dbus-connection.c", then "libc-abort: abort() called" in system_server,
+        // zygote exit 137). DBUS_FATAL_WARNINGS=0 turns that abort into a warning: the service fails to initialise and Bluetooth
+        // simply stays off, as it should unless the user enabled it. Zygote's environment is what system_server inherits.
+        if (svc.name == "zygote" && engine != Engine.N64) extra["DHD_ENV_DBUS_FATAL_WARNINGS"] = "0"
         if (engine == Engine.N64 && props != null) extra["AEMU64_PROPS_FILE"] = props.absolutePath
         // (8.0, for as long as its keymaster HAL does not register: the linker's own account of every library the
         // service loads, errors included, goes to the guest log in the diagnostics)
@@ -2408,7 +4206,15 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             if (name.startsWith("vendor#bin#") && name !in kernel.firmwareOwn && File(paths.root, dir).isDirectory &&
                 name in engineFiles && runsNatively(File(paths.root, svc.argv.first().removePrefix("/")))) extra["AEMU64_LIBPATH"] = "/$dir"
         }
-        if (engine == Engine.N64) kernel.ownLibDirs[svc.argv.first().removePrefix("/").replace('/', '#')]?.let { dir ->
+        // Added for AEmulator Plus (2026-12-17). A vendor's own name for the same audio HAL service (Huawei GLA-AL00:
+        // /vendor/bin/hw/vendor.huawei.hardware.audio.service, started as vendor.audio-hal) gets the audio service's library directory
+        // and preload too: without them its 7.0 impl dies on 'library "libmediautils_vendor.so" not found: needed by
+        // /vendor/lib64/hw/android.hardware.audio@7.0-impl.so in namespace (default)' -> "Could not register Audio Core API", exit 134
+        val ownLibKey = svc.argv.first().removePrefix("/").replace('/', '#').let { n ->
+            if (n !in kernel.ownLibDirs && n.startsWith("vendor#bin#hw#") && n.endsWith(".hardware.audio.service") &&
+                File(paths.root, n.replace('#', '/')).isFile) "vendor#bin#hw#android.hardware.audio.service" else n
+        }
+        if (engine == Engine.N64) kernel.ownLibDirs[ownLibKey]?.let { dir ->
             // (several directories: "a:b", searched in that order)
             val dirs = dir.split(':').filter { File(paths.root, it).isDirectory }
             if (dirs.isNotEmpty()) extra["AEMU64_LIBPATH"] = dirs.joinToString(":") { "/$it" }
@@ -2417,6 +4223,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // is preloaded into this one service so that the impl's dlopen finds them
             dirs.map { "$it/libaemu_hidlcompat.so" }.firstOrNull { File(paths.root, it).isFile }?.let { extra["LD_PRELOAD"] = "/$it" }
         }
+        // The engine's OMX service is a client of the system's libraries, not of the vendor's (see CodecEmu.OWN_SERVICE_LIB_DIRS)
+        if (engine == Engine.N64 && svc.argv.first().substringAfterLast('/') == CodecEmu.OWN_SERVICE_BIN)
+            extra["AEMU64_LIBPATH"] = CodecEmu.OWN_SERVICE_LIB_DIRS.filter { File(paths.root, it).isDirectory }.joinToString(":") { "/$it" }
+        extra.putAll(BootMediaServices.logoEnv(paths.root, svc.name))
+        addAttestationHook(svc, extra)
         spawn(svc.name, guestRunner.cmdline(argv, props), guestRunner.env(extra, svc.argv.first()))
     }
 
@@ -2432,7 +4243,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
     }.getOrDefault(false)
 
-    private fun spawn(name: String, cmd: List<String>, env: Map<String, String>) {
+    private fun spawn(name: String, cmd: List<String>, env: Map<String, String>): Process {
         val log = paths.log(name)
         // A real init starts services with cwd "/", and some firmware daemons open relative paths (MediaTek netd does
         // fopen("proc/cpuinfo")). qemu only remaps absolute guest paths, so netd must start inside the guest root,
@@ -2479,7 +4290,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         synchronized(procs) { procs[name] = p }
         pidOf(p)?.let { pgids.add(it) }
         log("· $name started")
-        if (name == "zygote") { watchSocketDeletes(); if (img.api >= 37) zygoteCompat.start(::log); if (img.api >= 29) tombstonedTrace.start(::log) }
+        if (name == "zygote") { watchSocketDeletes(); if (img.api >= 37) zygoteCompat.start(::log); if (img.api >= 29) tombstonedTrace.start(::log); if (File(paths.root, "system_ext/bin/ummd").isFile || File(paths.root, "system/system_ext/bin/ummd").isFile) { if (ummdStub.start(::log)) log("ummd: the host serves the daemon's socket (the program needs a kernel PSI trigger)") } }
         // init publishes every service's state; the framework waits on it (SystemService.waitForState: the WebView
         // zygote, the boot animation)
         props.put("init.svc.$name", "running")
@@ -2500,6 +4311,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             // a restarted service is already running again under this name
             synchronized(procs) { if (procs[name].let { it == null || it === p }) props.put("init.svc.$name", "stopped") }
         }, "log-$name").apply { isDaemon = true; start() }
+        return p
     }
 
     @Volatile private var socketDirObserver: android.os.FileObserver? = null
@@ -2594,12 +4406,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         (last.contains("SIGSEGV") || last.contains("Segmentation fault")) && last.contains("libGLES_android.so")
     }.getOrDefault(false)
 
-    /** A 2.x guest linker could not map its first library (stock qemu holds 0x40000000): reboot with the patched translator. */
+    /** A 2.x guest linker could not map its first library (stock qemu holds 0x40000000): reboot in play mode (GUEST_MMAP_BASE, same translator). */
     private fun fallbackToPatchedQemu(service: String) {
         if (!qemuFallbackStarted.compareAndSet(false, true)) return
-        if (!paths.nativeBin(engine.qemuXperiaPlay).canExecute()) { log("$service: ${engine.qemuXperiaPlay} is not available"); return }
         if (!QemuFallback.enable(paths)) { log("$service: cannot remember the translator choice"); return }
-        log("$service: guest linker reported \"${QemuFallback.ERROR}\", restarting with ${engine.qemuXperiaPlay}")
+        log("$service: guest linker reported \"${QemuFallback.ERROR}\", restarting with the guest mmap base at ${QemuFallback.MMAP_BASE}")
         onPower?.invoke(true, "")
     }
 
@@ -2609,18 +4420,24 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     private val logoFormatPinned: Int? get() = runCatching { File(paths.bin, "logo-format").readText().trim().toInt() }.getOrNull()?.takeIf { it in 0..2 }
 
     /**
-     * Pixel format the boot logo uses in fb0 (0 = RGB565, 1 = RGBA_8888, 2 = BGRA_8888). The fb0 the guest sees (FBIOGET_VSCREENINFO
-     * answers "dhdfb", 16 bpp, r 11:5 g 5:6 b 0:5, yres_virtual = one page) is RGB565, and playlogos1 paints what that ioctl
-     * describes, so 0 is the starting point. It used to be fixed to BGRA, which showed the 16-bit picture as noise in the top half
-     * of the screen. [logoFormatAuto] lets GuestScreen switch to 32-bit when the guest really writes past the first 16-bit page.
+     * Pixel format the boot logo uses in fb0 (0 = RGB565, 1 = RGBA_8888, 2 = BGRA_8888). libQmageDecoder always writes 32-bit BGRA,
+     * and playlogos1 sizes its buffers from the bits_per_pixel it reads: told 16 (what every other process needs) it allocated half
+     * of what the decoder wrote, copied half of each frame into fb0 (the noise in the top half) and aborted in libc. The translator
+     * (qemu-x86 guest_fb.c) therefore answers playlogos1 alone with 32 bpp BGRA, so what it paints is BGRA_8888: 2. run/logo-format
+     * still pins another value for testing.
      */
-    val logoFormat: Int get() = logoFormatPinned ?: 0
+    val logoFormat: Int get() = logoFormatPinned ?: 2
 
-    /** True unless run/logo-format pins the format: the screen then watches what the logo writes (see GuestScreen.logoAuto). */
-    val logoFormatAuto: Boolean get() = logoFormatPinned == null
+    /** The format is known (see [logoFormat]), so the screen no longer has to guess it from what the logo writes (GuestScreen.logoAuto). */
+    val logoFormatAuto: Boolean get() = false
 
-    /** True while Samsung's playlogos1 paints the boot animation into fb0 (the UI then shows fb0 instead of the GL surface). */
-    fun legacyLogoRunning(): Boolean = bootDoneAt == 0L && synchronized(procs) { procs[BootMediaServices.LEGACY_LOGO]?.isAlive == true }
+    /** The size of fb0's picture while `playlogo` paints it (the animation's own, not the screen's); null otherwise. */
+    val logoSize: Pair<Int, Int>? get() =
+        if (synchronized(procs) { procs[BootMediaServices.PLAYLOGO]?.isAlive != true }) null
+        else BootMediaServices.qmgSize(File(paths.root, BootMediaServices.PLAYLOGO_ANIMATION))
+
+    /** True while Samsung's playlogos1 / playlogo paints the boot animation into fb0 (the UI then shows fb0 instead of the GL surface). */
+    fun legacyLogoRunning(): Boolean = bootDoneAt == 0L && synchronized(procs) { BootMediaServices.LEGACY_LOGOS.any { procs[it]?.isAlive == true } }
 
     /** The healthd/batteryproperties guard is limited to Samsung firmware on Android 5.0+ (API 21); other devices are left alone. */
     private val isSamsungImage: Boolean by lazy {
@@ -2682,6 +4499,64 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      * started again (its socket is re-bound by dhdrun), up to [attempts] times. After the last attempt the boot goes on as
      * it always did, so a netd that cannot be fixed costs the wait and nothing more.
      */
+    /**
+     * Added for AEmulator Plus (2026-12-18). The plan puts zygote after every other service, ~25 of them on a vendor Android 17
+     * (OriginOS 7: zygote started 8 s after the first service, 4.7 s of that pauses). Real init starts them all at once. With no ART boot
+     * image zygote spends ~35 s before system_server exists (imageless runtime: dex files opened, classes verified and
+     * initialised by the interpreter), far longer than the services behind it need to come up, so it is started right after netd
+     * (installd and netd are what the package manager waits for first) and the media, vendor and stand-in services follow it. With a boot
+     * image zygote is ready in about a second and keeps its place; run/slowstart keeps the old order too.
+     */
+    private fun zygoteEarlier(plan: List<GuestService>): List<GuestService> {
+        if (engine != Engine.N64 || slowStart()) return plan
+        // slow zygote: no boot image on 14+ (imageless runtime), or a 32-bit tree that qemu-arm translates (2026-12-20 log, Android 9
+        // MT6765: zygote start to system_server 40 s, boot completion 107 s)
+        val imageless = img.api >= 34 && props.get("dalvik.vm.boot-image")?.endsWith("aemu-no-boot-image.art") == true
+        val translated32 = img.api >= 24 && (img.arch.foreign || isPure32Tree(paths.root))
+        if (!imageless && !translated32) return plan
+        val zy = plan.filter { !it.onDemand && (it.name == "zygote" || it.name.startsWith("zygote_")) &&
+            it.argv.firstOrNull()?.substringAfterLast('/')?.startsWith("app_process") == true }
+        if (zy.isEmpty()) return plan
+        val names = zy.map { it.name }.toSet()
+        val rest = plan.filter { it.name !in names }
+        val anchor = rest.indexOfLast { !it.onDemand && it.name == "netd" }
+        if (anchor < 0) return plan
+        val zyAt = plan.indexOfFirst { it.name in names }
+        if (zyAt <= anchor + zy.size) return plan     // already that early
+        log("boot: ${if (imageless) "no boot image" else "32-bit tree under qemu-arm"}, so zygote starts after netd, ahead of ${rest.size - anchor - 1} services (it needs 20+ s before system_server)")
+        // Added for AEmulator Plus (2026-12-19): media.swcodec stays ahead of zygote, see InitPlan.zygoteEarlierOrder
+        return InitPlan.zygoteEarlierOrder(rest.take(anchor + 1), zy, rest.drop(anchor + 1))
+    }
+
+    /** run/slowstart: the pauses of the service plan as the firmware's plan and the engine give them (to compare, or if a firmware needs them) */
+    private fun slowStart(): Boolean = File(paths.bin, "slowstart").exists()
+
+    /**
+     * Added for AEmulator Plus (2026-12-18): the pause after starting [svc]. The plan gives every service a fixed one (100 ms per HAL,
+     * 200 ms per vendor daemon, 300-2000 ms for the core ones) that the host sleeps through before it starts the next, and zygote is the
+     * last of them: about twenty seconds of a boot with the usual thirty HALs, spent on nothing, because a service that is not up yet is
+     * waited for by its clients (libbinder / libhidl retry) and the ones that really order each other have their own wait above
+     * (servicemanager, sockets, apexd, netd). The service managers keep half of their pause, the rest a third, at least 40 ms.
+     */
+    private fun startGap(svc: GuestService): Long {
+        if (slowStart()) return svc.delayMs
+        // (the 2026-12-18 log of a 7.1 Pixel: 3.3 s of pauses were left, 1.4 s of it in these two; surfaceflinger's 2 s was there so that
+        // the next services find it, and nothing starts that needs it before zygote's system_server does)
+        if (svc.name == "servicemanager") return minOf(svc.delayMs, 300L)
+        if (svc.name == "surfaceflinger") return minOf(svc.delayMs, 250L)
+        val core = svc.name == "hwservicemanager" || svc.name == "vndservicemanager"
+        return if (core) maxOf(svc.delayMs / 2, 250L).coerceAtMost(svc.delayMs)
+        else maxOf(svc.delayMs / 3, 40L).coerceAtMost(svc.delayMs)
+    }
+
+    /** aemu-stubs.jar has been opened by ART before: its compiled / verified copy is in dalvik-cache, so a second stub process does not race to make it */
+    private fun stubsCompiled(): Boolean = !slowStart() && (img.api >= 34 || runCatching {
+        File(paths.root, "data/dalvik-cache").walkTopDown().maxDepth(2).any {
+            it.isFile && it.length() > 0 && it.name.contains("aemu-stubs.jar@classes") &&
+                (it.name.endsWith(".dex") || it.name.endsWith(".vdex") || it.name.endsWith(".odex") || it.name.endsWith(".oat"))
+        }
+    }.getOrDefault(false))   // (14+: ART Service compiles, the runtime never writes a compiled copy of the jar itself, so there is no race to wait out)
+
     private fun ensureNetdServing(svc: GuestService, attempts: Int = 3, perAttemptMs: Long = 15_000) {
         val sock = paths.socket("netd")
         val t0 = SystemClock.uptimeMillis()
@@ -2702,11 +4577,17 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         log("⚠ netd never answered ${SystemClock.uptimeMillis() - t0} ms after its start; booting on (ConnectivityService may fail)")
     }
 
+    /** the firmware's netd asks the RunningAppTable service (librat) at start: it is served by system_server, so it cannot be waited for before zygote */
+    private fun netdNeedsSystemServer(): Boolean = runCatching {
+        val f = File(paths.root, "system/bin/netd")
+        f.isFile && String(f.readBytes(), Charsets.ISO_8859_1).contains("IRunningAppTable")
+    }.getOrDefault(false)
+
     private fun waitFor(what: String, ms: Long, cond: () -> Boolean): Boolean {
         val until = SystemClock.uptimeMillis() + ms
         while (SystemClock.uptimeMillis() < until && !stopping) {
             if (cond()) return true
-            Thread.sleep(100)
+            Thread.sleep(25)   // Modified for AEmulator Plus (2026-12-18): was 100 ms; every socket/service wait in the start-up chain rounded up to it
         }
         val ok = cond()
         if (!ok) log("⚠ timed out waiting for: $what")
@@ -2788,7 +4669,12 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             }
         }
         val strings = fields.map { String(b, it[0], it[1] - it[0], Charsets.ISO_8859_1) }
-        val marked = strings.indices.filter { strings[it] == "Baklava" || strings[it] == "0000000" }
+        // Modified for AEmulator Plus (2026-12-05): the Android 17 / "18" developer previews (DP21, sdk 37.2) declare their pre-release jars
+        // (framework-location, -graphics, -ondeviceintelligence-platform, -files-platform, -virtualization) with min_sdk_version "DEV"
+        // instead of a codename. derive_classpath logs "not installing /system/framework/framework-location.jar with min_sdk_version DEV",
+        // BOOTCLASSPATH lacks framework-location.jar and zygote dies in SystemServiceRegistry (NoClassDefFoundError:
+        // android.location.CountryDetector), app_process ends with exit code 0. Same cure as for "Baklava": the requirement is switched off.
+        val marked = strings.indices.filter { strings[it] == "Baklava" || strings[it] == "0000000" || strings[it] == "DEV" }
         if (marked.isNotEmpty()) {
             strings.filter { it.startsWith("/") && it.endsWith(".jar") }.forEach { out.add(it) }
             if (fixed != null) for (k in marked) {
@@ -2833,6 +4719,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     private fun onProp(k: String, v: String) {
         if (k == "sys.powerctl") { powerRequest(v); return }
+        displayMonitor?.onProp(k)
         if (k == "service.bootanim.exit") {
             for ((start, name) in BootMediaServices.triggers(paths.root, k, v)) onCtl(start, name)
             if (v == "1") onCtl(false, "bootanim")
@@ -2841,8 +4728,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         if (k == "service.bootanim.exit" && v == "0" && engine == Engine.N64 && kernel.clientComposition)
             Thread { clientComposition() }.start()
         if (k == "service.bootanim.exit" && v == "1" && screenUpAt == 0L) screenUpAt = System.currentTimeMillis()
-        if ((k == "sys.boot_completed" || k == "dev.bootcomplete") && v == "1" && bootDoneAt == 0L)
+        if ((k == "sys.boot_completed" || k == "dev.bootcomplete") && v == "1" && bootDoneAt == 0L) {
             completeBoot("guest reported boot completion")
+            // 1.6-2.2: once more after the package manager's own boot scan (see LegacyNativeLibs)
+            if (img.api < 9 && !img.arch.foreign) Thread { LegacyNativeLibs.restore(paths.root, ::log) }.start()
+        }
     }
 
     /**
@@ -2871,13 +4761,34 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     /** Boot is over: state RUNNING (touch, adb, the library status and the rest wait for it), afterBoot() once. */
     @Synchronized private fun completeBoot(why: String) {
         if (bootDoneAt != 0L) return
-        if (!recoveryMode && !lowPowerBoot) noteBoot.reported(SystemClock.elapsedRealtime())
         bootDoneAt = System.currentTimeMillis()
         everBooted = true
+        splashDone = true
         log("★ $why in ${(bootDoneAt - bootAt) / 1000} s (UI not verified)")
+        applyTrebleSpoof()
         setState(State.RUNNING)
-        Thread { magiskBootComplete() }.start()
+        Thread {
+            LegacyRootPackage.forMethod(activeRootMethod)?.let { installLegacyRootManager(it) }
+            magiskBootComplete()
+        }.start()
         Thread { afterBoot() }.start()
+    }
+
+    /** What the properties held before [applyTrebleSpoof]; empty while the spoof is not applied. */
+    private var trebleOriginals: Map<String, String> = emptyMap()
+
+    @Synchronized private fun applyTrebleSpoof() {
+        if (recoveryMode || lowPowerBoot || trebleOriginals.isNotEmpty()) return
+        val spoof = TrebleSpoof.trebleProps(img.api, settings.spoofTreble) { props.get(it) }
+        if (spoof.isEmpty()) return
+        trebleOriginals = spoof.keys.associateWith { props.get(it).orEmpty() }
+        spoof.forEach { (k, v) -> if (!props.put(k, v)) log("props: cannot write $k (Treble spoof)") }
+        log("props: Treble spoof on: " + spoof.entries.joinToString(", ") { "${it.key}=${it.value}" })
+    }
+
+    @Synchronized private fun removeTrebleSpoof() {
+        trebleOriginals.forEach { (k, v) -> props.put(k, v) }
+        trebleOriginals = emptyMap()
     }
 
     @Volatile private var legacyBootObservers: List<android.os.FileObserver> = emptyList()
@@ -3094,6 +5005,51 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         .ifEmpty { img.services.filter { it.name == "zygote" || it.name == "zygote_secondary" } }
         .also { zygotePlanCache = it }
 
+    private fun bootAnimationHasOnlyBinderWorkers(pid: Int): Boolean {
+        val threads = File("/proc/$pid/task").listFiles() ?: return false
+        val workers = threads.filter { it.name != pid.toString() }
+
+        return workers.isNotEmpty() && threads.size == workers.size + 1 && workers.all { thread ->
+            runCatching {
+                val name = File(thread, "comm").readText().trim()
+
+                name.startsWith("Binder_") || name.startsWith("Binder:")
+            }.getOrDefault(false)
+        }
+    }
+
+    /** Read-only snapshot for the log: each thread of the stuck boot animation (state, host syscall, wait channel) and its open files. */
+    private fun logBootAnimationThreads(pid: Int?) {
+        if (pid == null) { log("boot animation threads: pid unknown"); return }
+        val sb = StringBuilder("boot animation (pid $pid) is still alive, threads (tid:comm:state:syscall:wchan):")
+        File("/proc/$pid/task").listFiles()?.sortedBy { it.name.toIntOrNull() ?: 0 }?.forEach { t ->
+            val name = runCatching { File(t, "comm").readText().trim() }.getOrDefault("?")
+            val st = runCatching { File(t, "stat").readText().substringAfterLast(')').trim().firstOrNull() }.getOrNull() ?: '?'
+            val sc = runCatching { File(t, "syscall").readText().trim().substringBefore(' ') }.getOrDefault("?")
+            val wc = runCatching { File(t, "wchan").readText().trim() }.getOrDefault("?")
+            sb.append("\n   ${t.name}:$name:$st:$sc:$wc")
+        } ?: sb.append(" (task list not readable)")
+        runCatching {
+            File("/proc/$pid/fd").listFiles()?.sortedBy { it.name.toIntOrNull() ?: 0 }?.take(40)?.forEach { f ->
+                sb.append("\n   fd ${f.name} -> ").append(runCatching { android.system.Os.readlink(f.path) }.getOrDefault("?"))
+            }
+        }
+        log(sb.toString())
+    }
+
+    private fun standardBootAnimationPid(process: Process): Int? {
+        val pid = pidOf(process) ?: return null
+
+        if (img.api !in 21..25) return null
+        return pid.takeIf {
+            runCatching {
+                File("/proc/$pid/cmdline").readText().split('\u0000').any { arg ->
+                    arg.substringAfterLast('/') == "bootanimation"
+                }
+            }.getOrDefault(false)
+        }
+    }
+
     private fun onCtl(start: Boolean, svc: String, restart: Boolean = false) {
         // Added for AEmulator Plus (2026-11-27): Android 5.0 to 6.0 reboot to recovery in two steps. PowerManagerService.lowLevelReboot
         // does not set sys.powerctl for "recovery": it sets "ctl.start pre-recovery", a service that runs /system/bin/uncrypt (turns the
@@ -3103,6 +5059,13 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         if (start && !restart && svc == "pre-recovery") {
             log("ctl.start pre-recovery: uncrypt skipped, rebooting to recovery")
             powerRequest("reboot,recovery")
+            return
+        }
+        // Added for AEmulator Plus (2026-12-09): libbluedroid's bt_enable powers the chip (rfkill), starts hciattach to bring up the HCI
+        // device and polls HCIDEVUP until it works. hci0 is always there (BlueZKernel), so there is nothing for hciattach to attach.
+        if (blueZActive && svc.startsWith("hciattach")) {
+            log("ctl.${if (start) "start" else "stop"} $svc: the adapter is virtual, nothing to attach")
+            props.put("init.svc.$svc", if (start) "running" else "stopped")
             return
         }
         if (svc.startsWith("aidl/")) {
@@ -3121,8 +5084,23 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             Thread { runCatching { startService(def) } }.start()
             return
         }
+        if (svc.startsWith(InitPlan.LAZY_NVRAM_PREFIX)) {
+            // MediaTek's NVRAM HAL is lazy (disabled, oneshot): init starts it when hwservicemanager asks by interface name.
+            // Without it system_server's main thread waits in INvram.getService() for ever (Transsion's getDemoPhoneNV).
+            val def = InitPlan.lazyHidl(svc, paths.root) ?: return
+            synchronized(procs) {
+                if (procs[def.name]?.isAlive == true) return
+                // it quits when its last client lets go, so later starts are normal; the cap only stops a crash loop
+                val n = lazyStarts[def.name] ?: 0
+                if (n >= 20) return
+                lazyStarts[def.name] = n + 1
+            }
+            log("lazy HAL ${def.name} asked for ($svc)")
+            Thread { runCatching { startService(def) }.onFailure { log("✖ ${def.name}: ${it.message}") } }.start()
+            return
+        }
         // (the plan is worked out once per boot: it parses every .rc of the tree, and ctl.* comes by the dozen)
-        val plan = ctlPlan ?: servicePlan().filter { it.name !in InitPlan.NEVER_START }.ifEmpty { InitPlan.fallback(img, paths.root) }.also { ctlPlan = it }
+        val plan = ctlPlan ?: servicePlan().filter { startable(it) }.ifEmpty { InitPlan.fallback(img, paths.root) }.also { ctlPlan = it }
         if (svc == "bootanim" || svc == "bootanimation" || svc == "samsungani") {
             if (!start) {
                 // 4.x sets service.bootanim.exit first and the animation quits on its own, closing its audio.
@@ -3133,14 +5111,42 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 // leaves by itself (exit 0) once its loop sees the property and calls stopProcess().
                 val p = synchronized(procs) { procs["bootanim"] } ?: return
                 Thread {
+                    val animationPid = standardBootAnimationPid(p)
                     var waited = 0
+                    var ticks = 0
+                    var binderOnlyPreviously = false
+                    var binderOnlyStreak = 0
+
                     while (!stopping && p.isAlive) {
-                        if (p.waitFor(1, java.util.concurrent.TimeUnit.SECONDS)) break
-                        waited++
+                        val binderOnly: Boolean
+
+                        // Modified for AEmulator Plus (2026-12-18): looked every second and wanted two looks in a row, so the guest was told
+                        // the animation had ended 1-3 s after it really had; the system waits for that (WindowManager polls
+                        // init.svc.bootanim before it lets AMS finish booting). Now every 100 ms, three looks in a row; the watchdog below
+                        // still counts whole seconds.
+                        if (p.waitFor(100, java.util.concurrent.TimeUnit.MILLISECONDS)) break
+                        ticks++
+                        val wholeSecond = ticks % 10 == 0
+                        if (wholeSecond) waited++
+                        if (animationPid != null && props.get("init.svc.bootanim") == "stopped") return@Thread
+                        binderOnly = animationPid != null && props.get("service.bootanim.exit") == "1" &&
+                            bootAnimationHasOnlyBinderWorkers(animationPid)
+                        binderOnlyStreak = if (binderOnly) binderOnlyStreak + 1 else 0
+                        binderOnlyPreviously = binderOnlyStreak >= 3
+                        if (binderOnly && binderOnlyPreviously) {
+                            val published = synchronized(procs) {
+                                procs["bootanim"] === p && props.get("service.bootanim.exit") == "1" &&
+                                    props.get("init.svc.bootanim") == "running" && props.put("init.svc.bootanim", "stopped")
+                            }
+                            if (published) {
+                                log("boot animation renderer exited, publishing init.svc.bootanim=stopped")
+                                return@Thread
+                            }
+                        }
                         // Watchdog: the guest reported boot completion and set the exit property, yet the animation keeps drawing.
                         // Record what the guest can actually read, re-assert the property once, and only then give up waiting:
                         // a layer that is already stuck on top of a finished UI cannot be made worse by killing its owner.
-                        if (waited == 10) {
+                        if (wholeSecond && waited == 10) {
                             val seen = props.get("service.bootanim.exit")
                             log("boot animation watchdog: still alive 10 s after exit=1; area value=\"$seen\", re-asserting")
                             props.put("service.bootanim.exit", "1")
@@ -3149,10 +5155,13 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                         // claim on I2C1 until it exits. The animation finishes its work and starts to tear down, but the process never dies (no binder death, so peripheralman keeps the claim), and the IoT launcher's default app
                         // (OemService) dies with "I2C1 is already in use" and is restarted for ever. The animation is not
                         // touched: the claim lives in peripheralman, so it is the daemon that is started afresh.
-                        if (waited >= 20 && bootDoneAt != 0L && !recoveryMode) releaseStuckPeripheralClaim()
-                        if (waited == 30) log("boot animation is still running 30 s after service.bootanim.exit=1, waiting")
+                        if (wholeSecond && waited >= 20 && bootDoneAt != 0L && !recoveryMode) releaseStuckPeripheralClaim()
+                        // Where is it stuck? The log of 2026-12-02 (RCA RCT6303W87DK, api 21) showed an animation that never drew a frame
+                        // (no eglSwapBuffers, no queueBuffer) and never left; nothing recorded what its threads were waiting for.
+                        if (wholeSecond && waited == 15) logBootAnimationThreads(animationPid ?: pidOf(p))
+                        if (wholeSecond && waited == 30) log("boot animation is still running 30 s after service.bootanim.exit=1, waiting")
                         // a stuck animation on a Things image is never killed (its layer would stay on top, see above)
-                        if (waited == 60 && bootDoneAt != 0L && !recoveryMode && !hasPeripheralman()) {
+                        if (wholeSecond && waited == 60 && bootDoneAt != 0L && !recoveryMode && !hasPeripheralman()) {
                             log("boot animation did not exit 60 s after boot completion (area value=\"${props.get("service.bootanim.exit")}\"), stopping it")
                             p.destroy()
                             if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly()
@@ -3322,16 +5331,32 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 log("display: min and peak refresh rate set to $tick Hz so the guest renders above 60 Hz" + if (out.isNotBlank()) " (${out.trim().take(200)})" else "")
             }
         }.onFailure { log("display: could not set the guest refresh rate: ${it.message}") }
-        if (engine == Engine.N64 && kernel.webViewSingleProcess)
-            runCatching { guestShell("cmd webviewupdate disable-multiprocess", 30_000) }
+        // the guest keeps this setting in its data, so a kernel with renderer processes has to switch it back on
+        if (engine == Engine.N64 && img.api >= 26) runCatching {
+            val mode = if (kernel.webViewSingleProcess) "disable" else "enable"
+            guestShell("cmd webviewupdate $mode-multiprocess", 30_000)
+        }
+        // the owner and mode init.rc gives it (adb and shell tools work in it as shell)
+        if (engine == Engine.N64)
+            runCatching { guestShell("chown 2000:2000 /data/local/tmp && chmod 0771 /data/local/tmp", 30_000) }
         TreeFixer(ctx, paths, img, ::log).noScreenSleep()
+        displayMonitor?.onBootCompleted()
         disableBrokenComponents()
         disableSharedConnectivity()
         skipInternetCheck()
-        ensureDialerRole()
+        if (settings.radio && settings.sim.present && ril.modernHal) configureEmulatedMobileNetwork()
         stopCrashLoopReboot()
         if (img.api >= 34) runCatching { switchToFullUserOnHsum() }.onFailure { log("headless system user check failed: $it") }
+        ensureDialerRole()
         if (img.api >= 24) runCatching { enableHome() }.onFailure { log("home screen check failed: $it") }
+        if (dexActive) runCatching {
+            guestShell(SamsungDex.guestCommand(true, dexConnectionType), 15_000)
+            log("dex: applied initial DeX state (${dexConnectionType.label}) after boot")
+        }.onFailure { log("dex: post-boot activation failed: ${it.message}") }
+        if (desktopModeActive) runCatching {
+            guestShell(DesktopMode.guestCommand(true), 15_000)
+            log("desktop_mode: applied initial Android desktop mode after boot")
+        }.onFailure { log("desktop_mode: post-boot activation failed: ${it.message}") }
         runCatching {
             ImageStore.update(ctx, img.id) { it.copy(lastBootMs = bootDoneAt - bootAt, bootCount = it.bootCount + 1) }
         }.onFailure { log("boot statistics: could not save: ${it.message}") }
@@ -3534,11 +5559,210 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     private fun skipInternetCheck() {
         if (img.api < 21) return
         runCatching {
-            val out = guestShell("export PATH=/system/bin:/system/xbin:\$PATH; " +
+            val result = guestShell("settings get global captive_portal_mode; " +
                 "settings put global captive_portal_mode 0; settings put global captive_portal_detection_enabled 0; " +
-                "settings get global captive_portal_mode", 60_000)
-            log("wifi: internet check off (captive_portal_mode=" + out.trim().lines().lastOrNull().orEmpty() + ")")
-        }.onFailure { log("wifi: could not switch the internet check off: ${it.message}") }
+                "settings get global captive_portal_mode", 60_000).lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+
+            if (result.lastOrNull() != "0") return@runCatching
+            log("network: captive portal probes off for emulated networking")
+            if (settings.radio && settings.sim.present && ril.modernHal && result.firstOrNull() != "0") {
+                guestShell("if [ \"\$(settings get global mobile_data)\" = 1 ]; then svc data disable; sleep 1; svc data enable; fi", 20_000)
+            }
+        }.onFailure { log("network: could not configure the captive portal check: ${it.message}") }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-16): the radio of Firefox OS. Gecko's RIL worker talks to /dev/socket/rilproxy (rild behind the
+     * rilproxy daemon on a phone); the modem is served from here, with the SIM and the identity of the VM's settings. Without it Gecko
+     * finds no radio at all: no SIM status, no network, no calls or messages.
+     */
+    private fun startGeckoRadio() {
+        if (!settings.radio) { log("radio: off in the VM settings, Gecko has no modem"); return }
+        val sim = settings.sim
+        val card = SimCards.resolve(sim, runCatching { SimApns.automaticOperator(paths.root) }.getOrDefault("310" to "260"), 0)
+        val imei = settings.imei.ifBlank { VmSettings.DEFAULT_IMEI }
+        val id = GeckoModem.Identity(
+            imei = imei, imeisv = imei.take(14) + "01",
+            baseband = VmSettings.cleanBaseband(settings.baseband).ifBlank { VmSettings.defaultBaseband(img.api) },
+            imsi = card.imsi, iccid = card.iccid, mcc = card.mcc, mnc = card.mnc, operator = card.operator, number = card.number)
+        val quirks = GeckoQuirks.fromTree(paths.root)
+        // Gecko of 1.0-1.3 knows GPRS to HSPA; the CDMA and LTE types of the setting have no Gonk counterpart
+        val tech = when (settings.networkType) {
+            GeckoModem.TECH_GPRS, GeckoModem.TECH_EDGE, GeckoModem.TECH_UMTS, GeckoModem.TECH_HSDPA, GeckoModem.TECH_HSPA -> settings.networkType
+            10, 14, 15, NetworkType.NR_NSA, NetworkType.NR_SA, NetworkType.NR_NSA_MMWAVE, NetworkType.NR_SA_MMWAVE -> GeckoModem.TECH_HSPA
+            else -> GeckoModem.TECH_EDGE
+        }
+        val modem = GeckoModem(id, quirks, ::log, if (sim.present) GeckoModem.SimState.READY else GeckoModem.SimState.ABSENT, tech)
+        modem.onSmsSent = { to, text -> log("radio: the phone sent a message to $to" + if (text.isNotEmpty()) ": ${text.take(80)}" else "") }
+        val stub = GeckoRilStub(paths, ::log, modem)
+        if (!stub.serve()) { log("radio: could not open /dev/socket/${GeckoRilStub.SOCKET}"); return }
+        geckoModem = modem
+        geckoRil = stub
+        log("radio: modem on /dev/socket/${GeckoRilStub.SOCKET} (${card.operator} ${card.mcc}${card.mnc}, SIM ${if (sim.present) "inserted" else "absent"}, quirks: $quirks)")
+    }
+
+    /** Incoming call from [number]: the Firefox OS modem, or the Android RIL; false when the phone cannot take a call now (radio off, no SIM). */
+    fun ringCall(number: String): Boolean = geckoModem?.ring(number) ?: ril.ring(number)
+
+    /** The caller hangs up (a ringing call is missed). Firefox OS only: false when there is no call or no such modem. */
+    fun hangUpCall(): Boolean = geckoModem?.remoteHangUp() ?: false
+
+    /** Short message from [from]: the Firefox OS modem, or the Android RIL. False when it could not be delivered. */
+    fun receiveSms(from: String, body: String): Boolean = geckoModem?.deliverSms(from, body) ?: ril.deliverSms(from, body)
+
+    fun setReportedNetworkType(tech: Int) {
+        geckoModem?.let { it.setTechnology(tech); return }
+        if (ril.setNetworkType(tech) && ril.modernHal && settings.sim.present) applyPreferredNetworkType()
+    }
+
+    /** True when this VM represents a Samsung firmware. */
+    fun isSamsungDevice(): Boolean =
+        FailScenarioPolicy.isSamsungDevice(img.brand, img.skin, img.model, CscImport.isSamsung(paths.root))
+
+    /** Inspects the currently open firmware to determine which real failure triggers it supports. */
+    fun failSupport(): FirmwareFailSupport = FirmwareFailInspector.inspect(
+        root = paths.root,
+        recoveryDir = RecoveryImage.dir(paths),
+        api = img.api,
+        brand = img.brand,
+        skin = img.skin,
+        model = img.model,
+        buildPropSamsung = CscImport.isSamsung(paths.root),
+        radioEnabled = settings.radio,
+        inRecovery = recoveryMode,
+        lowPowerBoot = lowPowerBoot,
+        nativeBoot = nativeBoot,
+    )
+
+    /** True while a simulated CP/modem crash is holding telephony offline. */
+    @Volatile var modemCrashed: Boolean = false
+        private set
+    private val modemCrashGen = java.util.concurrent.atomic.AtomicInteger(0)
+    private val modemListeners = CopyOnWriteArrayList<(Boolean) -> Unit>()
+    @Volatile private var savedBasebandProp: String? = null
+
+    fun onModemCrash(listener: (Boolean) -> Unit) { modemListeners.add(listener) }
+    fun removeOnModemCrash(listener: (Boolean) -> Unit) { modemListeners.remove(listener) }
+    private fun setModemCrashed(crashed: Boolean) {
+        modemCrashed = crashed
+        modemListeners.forEach { it(crashed) }
+    }
+
+    /**
+     * Simulates a cellular processor (CP) / modem crash while the VM is running.
+     * Drops RIL connectivity (and on API 26+, terminates `aemu-radio` / `aemu-radio2` so Telephony sees Binder death).
+     * In [ModemCrashMode.SSR_RECOVER], automatically restores the modem after [FailScenarioPolicy.MODEM_SSR_RECOVER_MS].
+     */
+    fun simulateModemCrash(mode: ModemCrashMode, reason: String = "CP_CRASH") {
+        val gen = modemCrashGen.incrementAndGet()
+        setModemCrashed(true)
+        if (savedBasebandProp == null) savedBasebandProp = props.get("gsm.version.baseband")
+        runCatching { props.put("gsm.version.baseband", "") }
+        ril.simulateModemCrash(reason)
+        secondaryRil?.simulateModemCrash(reason)
+        if (img.api >= 26) {
+            for (svcName in listOf("aemu-radio", "aemu-radio2")) {
+                synchronized(procs) { procs[svcName] }?.let { p ->
+                    runCatching { p.destroyForcibly() }
+                    log("fail-sim: killed $svcName to simulate CP/modem crash")
+                }
+            }
+        }
+        log("fail-sim: modem crash triggered (${mode.id}, reason=$reason)")
+        if (mode == ModemCrashMode.SSR_RECOVER) {
+            Thread({
+                try { Thread.sleep(FailScenarioPolicy.MODEM_SSR_RECOVER_MS) } catch (_: InterruptedException) { return@Thread }
+                if (!stopping && modemCrashed && modemCrashGen.get() == gen) recoverModem()
+            }, "aemu-modem-ssr").apply { isDaemon = true }.start()
+        }
+    }
+
+    /** Recovers the emulated modem after a simulated CP crash. */
+    fun recoverModem() {
+        if (!modemCrashed) return
+        modemCrashGen.incrementAndGet()
+        setModemCrashed(false)
+        savedBasebandProp?.let { runCatching { props.put("gsm.version.baseband", it) } }
+        savedBasebandProp = null
+        ril.recoverModem()
+        secondaryRil?.recoverModem()
+        if (img.api >= 26 && !stopping && settings.radio) {
+            val plan = ctlPlan ?: runCatching { servicePlan() }.getOrDefault(emptyList())
+            for (svcName in listOf("aemu-radio", "aemu-radio2")) {
+                val def = plan.firstOrNull { it.name == svcName } ?: continue
+                if (synchronized(procs) { procs[svcName]?.isAlive != true }) {
+                    runCatching { startService(def) }
+                        .onSuccess { log("fail-sim: restarted $svcName after CP crash recovery") }
+                        .onFailure { log("fail-sim: failed to restart $svcName: ${it.message}") }
+                }
+            }
+        }
+        log("fail-sim: modem recovered")
+    }
+
+    private fun applyPreferredNetworkType() {
+        val tech = ril.networkType
+        val policy = File(paths.bin, "radio-preferred-network")
+        val selection = "${ril.simIccid}:$tech"
+        val networkMask = NetworkType.preferredNetworkMask(tech).toString(2)
+
+        runCatching {
+            if (policy.isFile && policy.readText() == selection) return@runCatching
+            val result = guestShell("cmd phone set-allowed-network-types-for-users -s 0 $networkMask 2>&1", 15_000)
+
+            if (result.lineSequence().any { it.trim() == "set-allowed-network-types-for-users completed" }) {
+                policy.writeText(selection)
+                log("radio: guest preferred network updated for ${NetworkType.label(tech)}")
+            } else log("radio: guest preferred network was not updated: ${result.trim().take(240)}")
+        }.onFailure { log("radio: could not update the preferred network: ${it.message}") }
+    }
+
+    private fun configureEmulatedMobileNetwork() {
+        val simLoaded = waitFor("emulated SIM records", 10_000) {
+            props.get("gsm.sim.state").orEmpty().substringBefore(',') in setOf("LOADED", "READY")
+        }
+        val carrierDefaults = listOf(
+            "force_home_network_bool" to listOf("true"),
+            "data_warning_threshold_bytes_long" to listOf("-2"),
+            "data_limit_threshold_bytes_long" to listOf("-2"),
+            "hide_preferred_network_type_bool" to listOf("false"),
+            "prefer_2g_bool" to listOf("true"),
+            "prefer_3g_visibility_bool" to listOf("true"),
+            "lte_enabled_bool" to listOf("true"),
+            "carrier_nr_availabilities_int_array" to listOf("1", "2"),
+            "nr_advanced_threshold_bandwidth_khz_int" to listOf("200000"),
+        )
+        val carrierConfigXml = carrierDefaults.joinToString("\n", "<bundle>\n", "\n</bundle>") { (key, values) ->
+            when {
+                key.endsWith("_bool") -> "<boolean name=\"$key\" value=\"${values.first()}\" />"
+                key.endsWith("_long") -> "<long name=\"$key\" value=\"${values.first()}\" />"
+                key.endsWith("_int") -> "<int name=\"$key\" value=\"${values.first()}\" />"
+                else -> values.joinToString("", "<int-array name=\"$key\" num=\"${values.size}\">", "</int-array>") { v ->
+                    "<item value=\"$v\" />"
+                }
+            }
+        }
+
+        if (!simLoaded) return
+        runCatching {
+            var result = guestShell(
+                "cmd phone cc set-values-from-xml -s 0 2>&1 <<'AEMU_CARRIER_CONFIG'\n" +
+                    "$carrierConfigXml\nAEMU_CARRIER_CONFIG\n",
+                30_000,
+            )
+
+            if (result.lineSequence().none { it.trim() == "New value:" }) {
+                log("radio: carrier config batch failed: ${result.trim().ifEmpty { "no response" }.take(280)}")
+                result = guestShell(
+                    carrierDefaults.joinToString("; ") { (key, values) -> "cmd phone cc set-value -s 0 $key ${values.joinToString(" ")} 2>&1" },
+                    30_000,
+                )
+            }
+            if (result.lineSequence().count { it.trim() == "New value:" } == carrierDefaults.size) {
+                log("radio: emulated SIM carrier defaults applied")
+            } else log("radio: guest carrier overrides unavailable: ${result.trim().take(280)}")
+        }.onFailure { log("radio: could not apply guest carrier defaults: ${it.message}") }
+        applyPreferredNetworkType()
     }
 
     /**
@@ -3558,26 +5782,30 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         runCatching {
             val sh = "export PATH=/system/bin:/system/xbin:\$PATH; "
             val role = "android.app.role.DIALER"
-            val holders = guestShell(sh + "cmd role get-role-holders --user 0 $role 2>&1", 30_000).trim()
+            val user = guestShell(sh + "am get-current-user", 15_000).trim().toIntOrNull() ?: 0
+            val holders = guestShell(sh + "cmd role get-role-holders --user $user $role 2>&1", 30_000).trim()
             val pkgLine = Regex("^[\\w.]+$")
+            val comp = Regex("^([\\w.]+)/\\S+$")
+
             if (holders.lines().any { pkgLine.matches(it.trim()) }) {
                 log("dialer role: held by ${holders.lines().first().trim()}")
-                return
+            } else {
+                fun owners(cmd: String) = guestShell(sh + cmd + " 2>&1", 60_000).lines()
+                    .mapNotNull { comp.matchEntire(it.trim())?.groupValues?.get(1) }.toSet()
+                val dial = owners("cmd package query-activities --user $user --brief -a android.intent.action.DIAL")
+                val incall = owners("cmd package query-services --user $user --brief -a android.telecom.InCallService")
+                val both = dial intersect incall
+                val pick = listOf("com.google.android.dialer", "com.android.dialer").firstOrNull { it in both } ?: both.firstOrNull()
+
+                if (pick == null) {
+                    log("dialer role: no holder and no installed app answers both DIAL and InCallService (dial=$dial, incall=$incall)")
+                } else {
+                    val out = guestShell(sh + "cmd role add-role-holder --user $user $role $pick 0 2>&1", 60_000).trim()
+                    val now = guestShell(sh + "cmd role get-role-holders --user $user $role 2>&1", 30_000).trim()
+
+                    log("dialer role: no holder, $pick made the holder" + (if (out.isNotBlank()) " ($out)" else "") + "; now: ${now.ifEmpty { "none" }}")
+                }
             }
-            val comp = Regex("^([\\w.]+)/\\S+$")
-            fun owners(cmd: String) = guestShell(sh + cmd + " 2>&1", 60_000).lines()
-                .mapNotNull { comp.matchEntire(it.trim())?.groupValues?.get(1) }.toSet()
-            val dial = owners("cmd package query-activities --brief -a android.intent.action.DIAL")
-            val incall = owners("cmd package query-services --brief -a android.telecom.InCallService")
-            val both = dial intersect incall
-            val pick = listOf("com.google.android.dialer", "com.android.dialer").firstOrNull { it in both } ?: both.firstOrNull()
-            if (pick == null) {
-                log("dialer role: no holder and no installed app answers both DIAL and InCallService (dial=$dial, incall=$incall)")
-                return
-            }
-            val out = guestShell(sh + "cmd role add-role-holder --user 0 $role $pick 0 2>&1", 60_000).trim()
-            val now = guestShell(sh + "cmd role get-role-holders --user 0 $role 2>&1", 30_000).trim()
-            log("dialer role: no holder, $pick made the holder" + (if (out.isNotBlank()) " ($out)" else "") + "; now: ${now.ifEmpty { "none" }}")
         }.onFailure { log("dialer role: ${it.message}") }
     }
 
@@ -3622,17 +5850,55 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      */
     private fun disableSharedConnectivity() {
         if (img.api < 34) return
-        val marker = File(paths.root, "data/.aemu-sharedconn-disabled")
-        if (marker.isFile) return
+        // "2": the first version only asked for the platform's action; Play services' own one is com.google.android.gms.magictether.BIND
+        val marker = File(paths.root, "data/.aemu-sharedconn-disabled2")
         runCatching {
-            val out = guestShell("export PATH=/system/bin:/system/xbin:\$PATH; cmd package query-services --brief -a android.service.sharedconnectivity.SharedConnectivityService", 60_000)
-            val comps = out.lines().map { it.trim() }.filter { Regex("^[\\w.]+/[\\w.$]+$").matches(it) }.distinct()
-            log("shared connectivity: services answering the action: ${comps.ifEmpty { listOf("none") }.joinToString(", ")}")
+            val pre = "export PATH=/system/bin:/system/xbin:\$PATH; "
+            // Added for AEmulator Plus (2026-12-19): the marker outlives a data reset, the switch (package restrictions) does not.
+            // After a reset the marker alone made this step skip itself and SystemUI crash-looped. Trust it only while the
+            // running system still lists the components as disabled.
+            if (marker.isFile) {
+                val dump = guestShell(pre + "dumpsys package ${SharedConnectivityPolicy.PACKAGE}", 60_000)
+                if (SharedConnectivityPolicy.stillSwitchedOff(runCatching { marker.readText() }.getOrDefault(""), dump)) return@runCatching
+                log("shared connectivity: the marker is not backed by this data (reset?), switching the components off again")
+                marker.delete()
+            }
+            val comp = Regex("[\\w.]+/[\\w.$]+")
+            // The first query came back empty on a Samsung + Play services image: the service is direct-boot-unaware and Play
+            // services registers it late, so a plain query (no flags, no user) at this point misses it while SystemUI still binds
+            // it after the user unlocks. Ask for every kind of component (direct-boot aware/unaware, disabled, all users) and
+            // wait for Play services to show up before giving up.
+            val flags = "0xC0020000" // MATCH_DIRECT_BOOT_AWARE|UNAWARE|MATCH_ALL
+            fun parse(out: String) = out.lines().map { it.trim() }.filter { comp.matches(it) }
+            fun discoverFor(action: String): List<String> {
+                val found = LinkedHashSet<String>()
+                found += parse(guestShell(pre + "cmd package query-services --brief --user 0 --flags $flags -a $action", 60_000))
+                if (found.isEmpty()) found += parse(guestShell(pre + "cmd package query-services --brief -a $action", 60_000))
+                if (found.isEmpty()) {
+                    // last resort: the package manager's own service resolver table lists every filter with its action
+                    val dump = guestShell(pre + "dumpsys package r s 2>/dev/null | grep -A3 '$action'", 60_000)
+                    found += Regex("([\\w.]+/[\\w.$]+)").findAll(dump).map { it.value }.filter { comp.matches(it) }
+                }
+                return found.toList()
+            }
+            fun discover(): List<String> = SharedConnectivityPolicy.ACTIONS.flatMap { discoverFor(it) }.distinct()
+            var comps = discover()
+            var tries = 0
+            // Play services (com.google.android.gms) is what answers the action; wait up to ~90 s for its package to be indexed
+            while (comps.isEmpty() && tries < 6 && !stopping) {
+                val gms = guestShell(pre + "pm path com.google.android.gms", 30_000).trim()
+                if (gms.isEmpty()) { log("shared connectivity: no Play services package on this image, nothing to disable"); return@runCatching }
+                try { Thread.sleep(15_000) } catch (_: InterruptedException) { break }
+                comps = discover()
+                tries++
+            }
+            log("shared connectivity: services answering the action: ${comps.ifEmpty { listOf("none") }.joinToString(", ")}" +
+                if (tries > 0) " (after $tries retries)" else "")
             for (c in comps) {
-                val r = guestShell("export PATH=/system/bin:/system/xbin:\$PATH; pm disable $c", 60_000).trim().lines().lastOrNull().orEmpty()
+                val r = guestShell(pre + "pm disable --user 0 $c", 60_000).trim().lines().lastOrNull().orEmpty()
                 log("shared connectivity: pm disable $c -> $r")
             }
-            if (comps.isNotEmpty()) marker.writeText("1")
+            if (comps.isNotEmpty()) marker.writeText(comps.joinToString("\n"))
         }.onFailure { log("shared connectivity: ${it.message}") }
     }
 
@@ -3683,7 +5949,6 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                     // by name after restartZygote() erased the newly started zygote from supervision.
                     if (!synchronized(procs) { procs.remove(name, p) }) continue
                     val code = runCatching { p.exitValue() }.getOrDefault(-1)
-                    if (name in setOf("zygote", "surfaceflinger", "mediaserver")) noteBoot.interrupted()
                     // a clean exit (code 0) is the normal end of the animation; anything else is a crash or a kill
                     if (name == "bootanim" && code != 0) checkDeadBootAnimLayer(code)
                     if (name == "zygote" || name == "zygote_secondary") {
@@ -3729,23 +5994,58 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                             restartZygote()
                             continue
                         }
+                        // Added for AEmulator Plus (2026-11-30): system_server's main looper met IllegalStateException("Service without Chimera
+                        // impl") from Play services' geofence provider proxy (GeofenceProxy catches nothing) and ended; zygote's 137 is the
+                        // end of that chain. The class that answers the geofence action is switched off, then the system starts once more.
+                        if (state != State.FAILED && code == 137 && !geofenceRetried &&
+                            guestLogHas(GeofenceProviderPolicy.CRASH_MARK, 1_000_000L) && guestLogHas(GeofenceProviderPolicy.CRASH_FRAME, 1_000_000L)) {
+                            geofenceRetried = true
+                            val text = guestLogText(1_000_000L)
+                            if (GeofenceProviderPolicy.crashed(text) && TreeFixer(ctx, paths, img, ::log).disableGeofenceProvider(text)) {
+                                log("✖ system_server died in GeofenceProxy (Play services has no Chimera module for the geofence provider); the provider is switched off, starting the system again")
+                                restartZygote()
+                                continue
+                            }
+                        }
                         if (state != State.FAILED && bootDoneAt == 0L && !(everBooted && zygoteRestarts < 6)) {
                             failure = if (name != "zygote") Msg("$name exited (code $code)" + if (code == 137) " — killed: the phone ran out of memory, or system_server died and took zygote with it (see the guest log)" else "")
                                 else if (code == 137) Msg("zygote exited (code $code) — SIGKILL (cause not established)", R.string.vmfail_zygote_exited_sigkill, code)
                                 else Msg("zygote exited (code $code)", R.string.vmfail_zygote_exited, code)
+                            // Added for AEmulator Plus (2026-12-14): system_server dumped by the ANR handler ended itself with status 1 (see
+                            // DumpDeathPolicy). More specific causes below still win, because they are assigned after this line.
+                            if (code == 137) DumpDeathPolicy.pid(guestLogText(1_500_000L))?.let { failure = Msg(DumpDeathPolicy.message(it)) }
+                            // Added for AEmulator Plus (2026-12-17): Android's own Watchdog killed system_server (its main thread was too
+                            // slow), and the zygote killed itself afterwards, so 137 is the end of that chain (see WatchdogDeathPolicy).
+                            // The place the main thread was stuck in is what the guest has to answer faster, so it is named here. This
+                            // one is set before the native crash below, which is the nearer cause and therefore wins over it.
+                            if (code == 137) WatchdogDeathPolicy.message(guestLogText(2_000_000L))?.let { failure = Msg(it) }
+                            // Added for AEmulator Plus (2026-12-17): system_server died with a native signal (SIGSEGV and the like) and the
+                            // zygote killed itself afterwards, so 137 is the end of the chain (see NativeCrashPolicy). Without this the
+                            // exit code was reported as "SIGKILL (cause not established)", which hides the crash that killed the system.
+                            if (code == 137) NativeCrashPolicy.message(guestLogText(2_000_000L))?.let { failure = Msg(it) }
                             // zygote kills itself with SIGKILL when system_server dies, so 137 is only the end of the chain
                             if (heapAbort)
                                 failure = Msg("system_server aborted: its garbage collector found a corrupt heap (GC tried to mark invalid reference). This firmware's boot image was built without a read barrier but the guest runs the concurrent-copying collector; zygote exited with 137 as a result. See the first \"Runtime aborting\" in the guest log")
                             if (code == 137 && guestLogHas("Required services extension package is missing"))
                                 failure = Msg("system_server died in PackageManagerService: the services extension package (ExtServices) was not installed" +
                                     if (guestLogHas("errorCode=-113")) " because its native libraries match none of the guest's ABIs (INSTALL_FAILED_NO_MATCHING_ABIS); see ro.product.cpu.abilist in the props lines of this log" else "; see the PackageManager lines of the guest log")
+                            // Added for AEmulator Plus (2026-12-11): L preview, AssetAtlasService's worker threads (see TreeFixer.makeSysNodes)
+                            if (code == 137 && guestLogHas("AssetAtlasService.computeBestConfiguration"))
+                                failure = Msg("system_server died in AssetAtlasService.computeBestConfiguration (ArrayIndexOutOfBoundsException in Collections.sort: its worker threads were still adding results), so zygote exited with 137; the guest should see one CPU core on this firmware, see the \"sysfs:\" lines of this log")
                             if (code == 137 && guestLogHas("Failure starting system services"))
                                 failure = Msg("system_server failed to start its services (zygote exited with 137 as a result); see the first BOOT FAILURE in the guest log", R.string.vmfail_system_server_services)
                             // Added for AEmulator Plus (2026-11-17): Android 17 boards declare consumerir in the ODM; the board's IR HAL cannot
                             // register here, ConsumerIrService throws and system_server ends (this is the more precise account of the line above)
                             if (code == 137 && guestLogHas("FEATURE_CONSUMER_IR present, but no IR HAL loaded"))
-                                failure = Msg("system_server died in ConsumerIrService: the firmware declares android.hardware.consumerir but its IR HAL (android.hardware.ir-service) cannot register here, so zygote exited with 137; see the \"ir:\" lines of this log")
-                            if (code == 137 && guestLogHas("IKeystoreService"))
+                                failure = if (guestLogHas("Consumer IR HAL is failed to load (F Chip)"))
+                                    Msg("system_server died in ConsumerIrService: the board's consumerir HAL could not open /sys/class/sec/sec_ir/ir_send, so zygote exited with 137; see the \"ir:\" lines of this log")
+                                else
+                                    Msg("system_server died in ConsumerIrService: the firmware declares android.hardware.consumerir but its IR HAL (android.hardware.ir-service) cannot register here, so zygote exited with 137; see the \"ir:\" lines of this log")
+                            // Added for AEmulator Plus (2026-11-30): the retry above did not apply (or the crash came back)
+                            if (code == 137 && guestLogHas(GeofenceProviderPolicy.CRASH_MARK, 1_000_000L) && guestLogHas(GeofenceProviderPolicy.CRASH_FRAME, 1_000_000L))
+                                failure = Msg("system_server died in GeofenceProxy: Play services answered the geofence provider with \"Service without Chimera impl\", so zygote exited with 137; see \"geofence provider:\" lines of this log")
+                            // 2026-12-11: a healthy keystore2 logs "IKeystoreService" too; do not blame it once it has registered
+                            if (code == 137 && guestLogHas("IKeystoreService") && !guestLogHas("Successfully registered Keystore 2.0 service", 1_000_000L))
                                 failure = Msg("system_server died because the keystore service does not exist (no keymaster HAL registered); see the \"keymaster:\" lines of this log")
                             if (code == 137 && guestLogHas("IBatteryPropertiesRegistrar.registerListener")) {
                                 // registered but not found by system_server, or never registered? record what the guest says now
@@ -3756,6 +6056,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                             }
                             if (code == 137 && guestLogHas("IBatteryPropertiesRegistrar.registerListener"))
                                 failure = Msg("system_server cannot start: healthd did not register the \"batteryproperties\" service (BatteryService got null); see the healthd log in the VM log folder", R.string.vmfail_system_server_healthd)
+                            if (code == 137 && guestLogHas("No IHealth service instance"))
+                                failure = Msg("system_server died in BatteryService: no declared health HAL (IHealth / IExtHealth) instance was found in the VINTF manifest (zygote exited with 137 as a result)")
                             if (code == 137 && guestLogHas("No original dex files found"))
                                 failure = Msg("system_server cannot start: the precompiled code of the framework (system/framework/oat) is missing from this container — import the firmware again", R.string.vmfail_system_server_oat_missing)
                             // system_server's last act of the boot is to tell both zygotes "--boot-completed"; when the connect to a
@@ -3765,6 +6067,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                                 failure = Msg("system_server died at the end of the boot: its connect to a zygote socket failed with ENOENT (\"Failed to inform zygote of boot_completed\") although the socket files exist, so the boot finished but the system was killed; zygote exited with 137 as a result. Run with strace on to see which path the connect used")
                             if (code == 137 && guestLogHas("WiFi display was requested, but there is no WiFi Direct feature"))
                                 failure = Msg("system_server died in WifiDisplayAdapter: WiFi display is enabled by the firmware but android.hardware.wifi.direct is not declared (zygote exited with 137 as a result)")
+                            if (code == 137 && guestLogHas("com.android.server.am.Pageboost"))
+                                failure = Msg("system_server died in Samsung Pageboost (DelayedInitPageboost): pageboost must be disabled via ro.config.pageboost.* properties (zygote exited with 137 as a result)")
                             log("✖ $failure"); setState(State.FAILED)
                         } else if (plannedRestart) {
                             plannedRestart = false
@@ -3786,6 +6090,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                                 if (code == 137 && guestLogHas("android.security.KeyStore.state"))
                                     log("keymaster: system_server died in KeyStore.state(): the \"android.security.keystore\" service gave getState an answer " +
                                         "it does not know (the stand-in must say NO_ERROR; the real keystore needs the keymaster HAL, see the \"keymaster:\" lines)")
+                                if (code == 137 && guestLogHas("com.android.server.am.Pageboost"))
+                                    log("pageboost: system_server died in com.android.server.am.Pageboost (DelayedInitPageboost)")
                                 log("✖ $name crashed (code $code), restarting system ($zygoteRestarts)")
                                 restartZygote()
                             }
@@ -3806,7 +6112,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                     }
                     val n = restarts.getOrDefault(name, 0)
                     val svc = storedServices().firstOrNull { it.name == name }
-                        ?: if (name.contains("-hal-") && n < 3) servicePlan().firstOrNull { it.name == name } else null
+                        ?: if ((name.contains("-hal-") && n < 3) || name in ALWAYS_RESTART) servicePlan().firstOrNull { it.name == name } else null
                     // The engine's composer ("hwcomposer-2-1") is not a "-hal-" service and nothing started it again: after its
                     // crash SurfaceFlinger (which aborts on the DEAD_OBJECT) waited for IComposer for ever. Start it again;
                     // SurfaceFlinger, restarted below, finds it.
@@ -3817,6 +6123,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                             restarts[name] = n + 1
                             log("service $name crashed (code $code), restarting (${n + 1}/6)")
                             runCatching { startService(composer) }
+            step("interVm") { interVm.stop() }
                             continue
                         }
                     }
@@ -3866,21 +6173,11 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                     // (init restarts every service that is not oneshot; a HAL that leaves when its only client, system_server, is
                     // restarted would otherwise keep the new system_server waiting for it forever)
                     val hal = name.contains("-hal-") && n < 3
-                    if (svc != null && (svc.restart || name in ALWAYS_RESTART || hal) && code != 137 && code != 143 && n < 12) {
+                    val suppressedModem = modemCrashed && (name == "aemu-radio" || name == "aemu-radio2")
+                    if (!suppressedModem && svc != null && (svc.restart || name in ALWAYS_RESTART || hal) && code != 137 && code != 143 && n < 12) {
                         restarts[name] = n + 1
                         log("service $name crashed (code $code), restarting (${n + 1}/12)")
                         runCatching { startService(svc) }
-                    }
-                }
-                if (pendingNote.isNotBlank() && !recoveryMode && !lowPowerBoot && !stopping) {
-                    val healthy = synchronized(procs) {
-                        listOf("zygote", "surfaceflinger").all { procs[it]?.isAlive == true }
-                    }
-                    if (noteBoot.ready(SystemClock.elapsedRealtime(), state == State.RUNNING, healthy)) {
-                        runCatching {
-                            val saved = ImageStore.update(ctx, img.id) { it.copy(oneTimeNote = "") }
-                            if (saved != null) pendingNote = ""
-                        }.onFailure { log("ROM note: could not save completion: ${it.message}") }
                     }
                 }
             }
@@ -4017,9 +6314,22 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
         val pairs = listOf("system#bin#surfaceflinger" to "system/bin/surfaceflinger",
             "system#lib64#libsurfaceflinger.so" to "system/lib64/libsurfaceflinger.so")
+        if (pairs.none { it.first in engineFiles }) {
+            log("surfaceflinger: crashed during boot; the firmware's own SurfaceFlinger is already in use (kernel ${kernel.tag} does not ship an engine build)")
+            return false
+        }
         val missing = pairs.filter { !File(dir, it.first).isFile }.map { it.first }
         if (missing.isNotEmpty()) {
             log("surfaceflinger: crashed on the first frame, but the firmware's own copy was not kept aside (missing: ${missing.joinToString()}); cannot swap")
+            return false
+        }
+        // Added for AEmulator Plus (2026-12-18). A 7.1+ firmware SurfaceFlinger has no framebuffer-HAL fallback: with no hwcomposer
+        // module it logs "hwcomposer module not found, aborting" and exits 134 on every start, for ever (the marker below keeps the
+        // engine's build from coming back). Kernels 21 - 25 ship no composer, so the swap is only taken when the tree has one or the
+        // tree fixer can lay one in (HwcFallback.FIRMWARE_SF_COMPOSER).
+        if (!HwcFallback.hasComposer64(paths.root) &&
+            runCatching { EngineAssets.size(ctx, HwcFallback.FIRMWARE_SF_COMPOSER) }.getOrDefault(-1L) <= 0L) {
+            log("surfaceflinger: the engine's build crashed, but the firmware's own SurfaceFlinger needs a hwcomposer module and this build has none to give it; not swapping")
             return false
         }
         return runCatching {
@@ -4106,11 +6416,21 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     private val bootAnimCheckRunning = java.util.concurrent.atomic.AtomicBoolean(false)
     @Volatile private var bootAnimFixes = 0
+    private val BOOTANIM_POLL_MS = 3_000L
+    private val BOOTANIM_UI_WAIT_MS = 120_000L
 
     /**
      * bootanim died abnormally. If SurfaceFlinger still keeps its layer on top once the system is up (the dead
      * client's layer is never reaped here), the screen stays black on top of the real UI. Restart SurfaceFlinger
      * and the system through the usual crash path of the watchdog, which drops that layer.
+     *
+     * Modified for AEmulator Plus (2026-12-09): "the system is up" used to mean "sys.boot_completed was set 5 s ago". That
+     * property is set long before the status bar, keyguard and launcher have their windows (SystemUI is still starting, or
+     * restarting after a crash), so the animation's layer was on top only because nothing was above it yet, and a healthy
+     * boot was killed (SurfaceFlinger SIGKILL, zygote with it, the whole system started over). Now the dump is taken again
+     * every [BOOTANIM_POLL_MS] until the UI's own layers exist; only a boot animation that stays on top of them for two
+     * dumps in a row is dead weight. A boot whose UI never shows up inside [BOOTANIM_UI_WAIT_MS] is not a SurfaceFlinger
+     * problem and is left alone.
      */
     private fun checkDeadBootAnimLayer(code: Int) {
         if (!bootAnimCheckRunning.compareAndSet(false, true)) return
@@ -4120,17 +6440,51 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
                 while (!stopping && bootAnimFixes < 2) {
                     // while booting the animation layer is legitimately on top
                     if (!waitFor("boot completion (bootanim check)", 300_000) { bootDoneAt != 0L }) return@Thread
-                    Thread.sleep(5000)
-                    if (stopping) return@Thread
-                    val (_, dump) = guestRunner.run(listOf("/system/bin/sh", "-c",
-                        "export PATH=/system/bin:/system/xbin:\$PATH; dumpsys SurfaceFlinger"), 30_000)
-                    val layers = BootAnimLayer.visibleLayers(dump)
-                    if (layers.isEmpty() || !BootAnimLayer.isBootAnim(layers.last())) {
-                        log("boot animation died, top layer is ${layers.lastOrNull() ?: "unknown"}: nothing to fix")
-                        return@Thread
+                    val bootGen = bootDoneAt
+                    val until = SystemClock.elapsedRealtime() + BOOTANIM_UI_WAIT_MS
+                    var onTopSeen = 0
+                    var verdict: BootAnimLayer.Layer? = null
+                    var excerpt = ""
+                    var reason = ""
+                    while (!stopping) {
+                        Thread.sleep(BOOTANIM_POLL_MS)
+                        if (stopping) return@Thread
+                        // the system was restarted under us (crash, user): wait for the next boot instead
+                        if (bootDoneAt != bootGen) break
+                        val (_, dump) = guestRunner.run(listOf("/system/bin/sh", "-c",
+                            "export PATH=/system/bin:/system/xbin:\$PATH; dumpsys SurfaceFlinger"), 30_000)
+                        val layers = BootAnimLayer.layers(dump)
+                        if (layers.isEmpty() || !BootAnimLayer.isBootAnim(layers.last().name)) {
+                            if (layers.isNotEmpty()) log("boot animation died, top layer is ${layers.last().name}: nothing to fix")
+                            return@Thread
+                        }
+                        // SurfaceFlinger lists hidden, transparent and buffer-less layers too: last in the list is not the same as
+                        // seen. Only a layer that SurfaceFlinger really draws can hide the UI; the rest is harmless.
+                        val top = layers.last()
+                        val cov = BootAnimLayer.coverage(top)
+                        excerpt = top.detail.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" | ").take(700)
+                        if (cov.covers == false) {
+                            log("boot animation died, it is the last layer in the list but is not drawn (${cov.reason}): nothing to fix. $excerpt")
+                            return@Thread
+                        }
+                        if (!BootAnimLayer.uiUp(layers)) {
+                            onTopSeen = 0
+                            if (SystemClock.elapsedRealtime() > until) {
+                                log("boot animation is on top but the system UI has no window yet after ${BOOTANIM_UI_WAIT_MS / 1000} s: " +
+                                    "not a stuck layer, SurfaceFlinger is left alone (layers: ${layers.joinToString { it.name }})")
+                                return@Thread
+                            }
+                            continue
+                        }
+                        // the UI has windows and the dead animation is still above them: confirm once more before acting
+                        if (++onTopSeen < 2) continue
+                        verdict = top; reason = cov.reason
+                        break
                     }
+                    if (verdict == null) continue
+                    log("boot animation layer details: $reason. $excerpt")
                     bootAnimFixes++
-                    log("✖ dead boot animation is still the top layer, restarting SurfaceFlinger ($bootAnimFixes/2)")
+                    log("✖ dead boot animation is still the top layer over the system UI, restarting SurfaceFlinger ($bootAnimFixes/2)")
                     val sf = synchronized(procs) { procs["surfaceflinger"] }
                     val pid = sf?.let { pidOf(it) }
                     if (pid == null) { log("surfaceflinger is not running, cannot restart it"); return@Thread }
@@ -4174,6 +6528,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         val others = zs.filter { it.name != "zygote" }
         if (img.api >= 24) runCatching { TreeFixer(ctx, paths, img, ::log).ensureHostPathAlias() }
         bootDoneAt = 0
+        removeTrebleSpoof()
         setState(State.BOOTING)
         reseatGlSurface()
         // the other zygotes are taken out of supervision before they are killed with the children (killZygoteChildren): a dead
@@ -4203,15 +6558,29 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
         }
     }
 
-    private fun guestLogHas(text: String, window: Long = 400_000L): Boolean = runCatching {
+    private fun guestLogText(window: Long): String = runCatching {
         val f = File(paths.root, "dev/log/main")
         val len = f.length()
         java.io.RandomAccessFile(f, "r").use { r ->
             val n = minOf(len, window).toInt(); r.seek(len - n)
             val b = ByteArray(n); r.readFully(b)
-            String(b, Charsets.ISO_8859_1).contains(text)
+            String(b, Charsets.ISO_8859_1)
         }
-    }.getOrDefault(false)
+    }.getOrDefault("")
+
+    private fun guestLogHas(text: String, window: Long = 400_000L): Boolean =
+        listOf("dev/log/main", "dev/log/system").any { rel ->
+            runCatching {
+                val f = File(paths.root, rel)
+                if (!f.isFile) return@runCatching false
+                val len = f.length()
+                java.io.RandomAccessFile(f, "r").use { r ->
+                    val n = minOf(len, window).toInt(); r.seek(len - n)
+                    val b = ByteArray(n); r.readFully(b)
+                    String(b, Charsets.ISO_8859_1).contains(text)
+                }
+            }.getOrDefault(false)
+        }
 
     private fun killZygoteChildren(): Int {
         val marker = "/images/${img.id}/"
@@ -4220,7 +6589,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             val pid = d.name.toIntOrNull() ?: return@forEach
             val cmd = runCatching { String(File(d, "cmdline").readBytes(), Charsets.ISO_8859_1) }.getOrNull() ?: return@forEach
             // app_process с aemu-stubs.jar — наша заглушка bluetooth_manager, не приложение зиготы
-            if (cmd.contains(marker) && cmd.contains("/system/bin/app_process") && !cmd.contains("aemu-stubs.jar") && !cmd.contains("aemu-bt.jar") && !cmd.contains(WifiEmu.JAR_NAME) && !cmd.contains("aemu-sensorhub.jar")) {
+            if (cmd.contains(marker) && cmd.contains("/system/bin/app_process") && !cmd.contains("aemu-stubs.jar") && !cmd.contains("aemu-bt.jar") && !cmd.contains(WifiEmu.JAR_NAME) && !cmd.contains(NfcEmu.JAR_NAME) && !cmd.contains("aemu-sensorhub.jar")) {
                 runCatching { AProcess.sendSignal(pid, 9) }; n++
             } else if (isMagiskDaemon(cmd)) {
                 // Added for AEmulator Plus (2026-11-28): magiskd daemonizes (its parent is init), carries the root in its environment
@@ -4276,22 +6645,31 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             step("camera") { camera.stop() }
             step("microphone") { microphone.stop() }
             step("bluetooth") { bluetooth.stop() }
+            step("nfc") { nfc.stop() }
+            step("cast") { castSession?.stop(); castSession = null; castConfig?.close(); castConfig = null }
+            step("gps") { gps.stop() }
+            step("codec") { codec.stop() }
             step("motion") { motion.stop() }
+            step("displayMonitor") { displayMonitor?.stop(); displayMonitor = null }
             step("sync", 8_000) { guestRunner.run(listOf("/system/bin/sync"), 5_000) }
             step("legacyBootWatch") { stopLegacyBootWatch() }
             step("kill") { killAll() }
             step("adb") { adb.stop() }
             setAdbd(false)
+            step("engmodeStub") { engmodeStub?.stop(); engmodeStub = null }
             step("props") { props.stop() }
             step("zygoteCompat") { zygoteCompat.stop() }
             step("tombstonedTrace") { tombstonedTrace.stop() }
+            step("ummdStub") { ummdStub.stop() }
             step("input") { input.stop() }
             step("frames") { frames.stop() }
-            step("ril") { ril.stop() }
+            step("ril") { ril.stop(); secondaryRil?.stop() }
+            step("geckoRil") { geckoRil?.stop(); geckoRil = null; geckoModem = null }
             step("vold") { vold.stop() }
             step("audio") { audio.stop() }
             step("net") { net.stop() }
             step("netdebug") { netDebug.stop(); dns.debugger = null }
+            step("gateway") { netGw?.stop(); netGw = null; dns.gateway = null; netDebug.egress = null }
             step("dns") { dns.stop() }
             step("events") { events.stop() }
             step("logd") { logd.stop() }
@@ -4300,7 +6678,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             step("mic") { mic.stop() }
             step("cameraFeed") { cameraFeed.stop() }
             step("gl") { GlHost.stop() }
-            step("stubs") { extraStubs.forEach { it.stop() }; extraStubs.clear() }
+            step("vk") { if (vkBridge) VulkanBridge.stop(); vkBridge = false }
+            step("stubs") { extraStubs.forEach { it.stop() }; extraStubs.clear(); oeminfoNvm.stop() }
             step("lmk") { lmk?.stop(); lmk = null }
         } finally {
             runCatching { Keeper.release(ctx) }
@@ -4406,12 +6785,115 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     // compiles it later). Not for older guests: the option does not exist there and `pm` would refuse the whole command.
     val pmInstallFlags: String get() = if (img.api < 14) "-f -r" else if (img.api >= 36) "-r --dexopt-compiler-filter skip" else "-r"
 
-    fun installApk(apkOnSdcard: String): String = guestShell("pm install $pmInstallFlags $apkOnSdcard", 600_000)
+    fun installApk(apkOnSdcard: String): String {
+        val flags = pmInstallFlags
+        val result = guestShell("pm install $flags $apkOnSdcard", 600_000)
 
-    // ---- Magisk (VmSettings.magisk, see MagiskCore): the host plays the part of init's boot stages ----------------
+        if (flags.startsWith("-f ") && result.contains("unknown option: -f", ignoreCase = true)) {
+            return guestShell("pm install ${flags.removePrefix("-f ")} $apkOnSdcard", 600_000)
+        }
+        return result
+    }
+
+    private fun startLegacyRoot(provider: LegacyRootPackage, r: GuestRunner) {
+        runCatching {
+            require(provider.offered(img) && provider.installed(paths.root)) {
+                "This VM needs a compatible ${provider.method.id} package"
+            }
+            check(provider.runnerSupported(provider.runner(paths, img), engine)) {
+                "${provider.method.id} requires the updated guest runner"
+            }
+            when (provider) {
+                LegacyRootPackage.SUPERSU -> {
+                    r.superSuQemu = engine == Engine.KK
+                    try {
+                        launchSuperSu(r, useArm32 = false)
+                    } catch (failure: Exception) {
+                        if (stopping || !provider.canRetryWithArm32(paths.root, img)) throw failure
+                        log("supersu: ${failure.message}; trying the ARMv7 payload")
+                        provider.deactivate(paths.root)
+                        launchSuperSu(r, useArm32 = true)
+                    }
+                }
+                LegacyRootPackage.CHAINSDD -> {
+                    provider.activate(paths.root, img)
+                    r.chainsDdSu = provider.activeSu(paths.root)
+                }
+            }
+            recordLegacyRootStatus(provider, LegacyRootPackage.BootStage.WAITING_FOR_ANDROID)
+        }.onFailure {
+            activeRootMethod = RootMethod.NONE
+            r.chainsDdSu = null
+            r.superSuQemu = false
+            recordLegacyRootStatus(provider, LegacyRootPackage.BootStage.FAILED, it.message.orEmpty())
+            log("${provider.method.id}: setup failed: ${it.message}")
+            provider.deactivate(paths.root)
+        }
+    }
+
+    private fun launchSuperSu(r: GuestRunner, useArm32: Boolean) {
+        val argv = listOf(LegacyRootPackage.SUPERSU_DAEMON, "--auto-daemon")
+        val rootEnv = mapOf("DHD_UID" to "0", "DHD_GID" to "0", "AEMU64_CRASH" to "1")
+        val version: Pair<Int, String>
+        val daemon: Process
+
+        LegacyRootPackage.SUPERSU.activate(paths.root, img, useArm32)
+        version = r.run(listOf("/system/xbin/su", "-v"), 10_000, rootEnv)
+        check(version.first == 0 && version.second.isNotBlank()) {
+            "SuperSU's su -v failed (exit ${version.first}) ${version.second.trim().take(250)}".trimEnd()
+        }
+        log("supersu: su -v -> ${version.second.trim().take(250)}")
+        daemon = spawn("aemu-supersu", r.cmdline(argv),
+            r.env(rootEnv + ("AEMU64_SUPERSU_CONTEXT" to "1"), argv.first()))
+        if (daemon.waitFor(1_000, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+            check(daemon.exitValue() == 0) { "SuperSU daemon exited with code ${daemon.exitValue()}" }
+        }
+    }
+
+    private fun installLegacyRootManager(provider: LegacyRootPackage) {
+        val apk = provider.managerApk(paths.root)
+        val tempDir = MagiskCore.resolveInRoot(paths.root, "/data/local/tmp")
+
+        if (stopping) return
+        runCatching {
+            val staged: File
+            val result: String
+
+            require(apk.isFile) { "The root manager APK is missing" }
+            checkNotNull(tempDir) { "Cannot resolve /data/local/tmp in the VM" }
+            if (!provider.managerInstallPending(paths.root) &&
+                guestShell("pm path ${provider.packageName}").contains("package:")) {
+                recordLegacyRootStatus(provider, LegacyRootPackage.BootStage.MANAGER_INSTALLED)
+                return
+            }
+            java.nio.file.Files.createDirectories(tempDir.toPath())
+            staged = java.nio.file.Files.createTempFile(tempDir.toPath(), "aemu-${provider.method.id}-", ".apk").toFile()
+            try {
+                apk.copyTo(staged, overwrite = true)
+                staged.setReadable(true, false)
+                result = installApk("/data/local/tmp/${staged.name}").trim()
+                log("${provider.method.id}: manager install: ${result.take(300)}")
+                check(result.lineSequence().any { it.trim() == "Success" }) {
+                    result.ifBlank { "Package Manager returned no result" }
+                }
+                provider.clearManagerInstall(paths.root)
+                recordLegacyRootStatus(provider, LegacyRootPackage.BootStage.MANAGER_INSTALLED)
+            } finally {
+                staged.delete()
+            }
+        }.onFailure {
+            recordLegacyRootStatus(provider, LegacyRootPackage.BootStage.FAILED, it.message.orEmpty())
+            log("${provider.method.id}: manager install failed: ${it.message}")
+        }
+    }
+
+    private fun recordLegacyRootStatus(provider: LegacyRootPackage, stage: LegacyRootPackage.BootStage, detail: String = "") {
+        runCatching { provider.recordBootStatus(paths, stage, detail) }
+            .onFailure { log("${provider.method.id}: cannot save root status: ${it.message}") }
+    }
 
     private val magiskOn: Boolean get() =
-        settings.magisk && engine == Engine.N64 && !recoveryMode && !lowPowerBoot &&
+        activeRootMethod == RootMethod.MAGISK && engine == Engine.N64 && !recoveryMode && !lowPowerBoot &&
             MagiskCore.info(paths.root) != null && MagiskCore.hasArm64Userland(paths.root)
 
     /** Runs a magisk command the way init's "exec" would, without letting the daemon it may start keep our pipe open. */
@@ -4424,12 +6906,10 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
     /** Before the first service: the stand-in tmpfs and the su links, "magisk --post-fs-data" (starts the daemon, merges
      * module updates, runs post-fs-data scripts), then the modules' files are copied into the tree. Never fails the boot. */
     private fun magiskPostFsData() {
+        if (!magiskOn) return
         runCatching {
-            if (!magiskOn) {
-                // switched off or removed since the last boot: put the tree back
-                if (MagiskCore.leftovers(paths.root)) { MagiskCore.deactivate(paths.root, ::log); log("magisk: off, the tree is back to stock") }
-                return
-            }
+            // Added for AEmulator Plus (2026-12-02): remember the su grants of user apps before the daemon can touch magisk.db
+            MagiskPolicyGuard.snapshot(paths.root, ctx.cacheDir, ::log)
             MagiskCore.Overlay.revert(paths.root, ::log)
             MagiskCore.prepareTmp(paths.root)
             MagiskCore.linkSystem(paths.root, ::log)
@@ -4458,19 +6938,35 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
 
     /** sys.boot_completed: boot-completed.d / the modules' boot-completed.sh, and the Magisk app if it is not installed yet. */
     private fun magiskBootComplete() {
-        // The app install is queued by the import of the APK (MagiskCore.appInstallPending) and does not wait for Root to be on;
-        // the daemon's stage and the manager set-up only run with it.
-        if (engine != Engine.N64 || recoveryMode || lowPowerBoot || MagiskCore.info(paths.root) == null || !MagiskCore.hasArm64Userland(paths.root)) return
+        val info = MagiskCore.info(paths.root) ?: return
         val on = magiskOn
+        val apk = File(paths.root, MagiskCore.APK_COPY)
+
+        if (stopping || engine != Engine.N64 || recoveryMode || lowPowerBoot || !MagiskCore.hasArm64Userland(paths.root)) return
+        if (activeRootMethod != RootMethod.NONE && activeRootMethod != RootMethod.MAGISK) return
         runCatching {
+            val pending: Boolean
+
             if (on) {
+                // Added for AEmulator Plus (2026-12-02): the daemon prunes the policy of every app whose directory does not read as
+                // that app's own (see MagiskPolicyGuard), so the owners are put right before its boot stage runs
+                runCatching {
+                    val fixed = guestShell(MagiskPolicyGuard.repairOwnersScript, 60_000).trim()
+                    if (fixed.isNotEmpty()) log("magisk: app directory owners repaired: ${fixed.lines().size} (${fixed.lines().take(3).joinToString("; ")})")
+                }.onFailure { log("magisk: owner repair failed: ${it.message}") }
                 log("magisk: boot-complete -> ${magiskExec("--boot-complete", 60_000)}")
                 if (MagiskCore.fixDbMode(paths.root)) log("magisk: magisk.db was mode 000, gave the owner access")
+                // and whatever the daemon still dropped for an installed app is written back from the snapshot
+                runCatching {
+                    MagiskCore.fixDbMode(paths.root)
+                    val sql = MagiskPolicyGuard.missingStatements(paths.root, ctx.cacheDir)
+                    for (q in sql) guestShell("/${MagiskCore.TMP}/magisk --sqlite '$q'", 15_000)
+                    if (sql.isNotEmpty()) { MagiskCore.fixDbMode(paths.root); log("magisk: ${sql.size} su grant(s) restored for installed apps") }
+                }.onFailure { log("magisk: su grant restore failed: ${it.message}") }
             }
-            val pending = MagiskCore.appInstallPending(paths.root)
-            val apk = File(paths.root, MagiskCore.APK_COPY)
+            pending = MagiskCore.appInstallPending(paths.root)
             if (pending || on) {
-                val have = guestShell("pm path ${MagiskCore.PACKAGE}", 60_000).contains("package:")
+                val have = guestShell("pm path ${info.packageName}", 60_000).contains("package:")
                 if (!apk.isFile) {
                     if (pending) { MagiskCore.clearAppInstall(paths.root); log("magisk: queued app install dropped, the APK copy is gone") }
                 } else if (pending || !have) {
@@ -4493,7 +6989,7 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
             }
             if (on) {
                 MagiskCore.unlockTmp(paths.root)
-                magiskManagerSetup()
+                magiskManagerSetup(info.packageName)
             }
         }.onFailure { log("magisk: boot-complete stage failed: ${it.message}") }
     }
@@ -4510,9 +7006,8 @@ class GuestVm(val ctx: Context, val img: GuestImage, val lowPowerBoot: Boolean =
      * "denied", write the app's uid into magisk.db as an allowed policy: the daemon reads that table whatever it
      * thinks of the manager (a request from any other app still goes through the prompt, which needs the manager).
      */
-    private fun magiskManagerSetup() {
+    private fun magiskManagerSetup(pkg: String) {
         val t = MagiskCore.TMP
-        val pkg = MagiskCore.PACKAGE
         fun sh(cmd: String, ms: Long = 30_000) = guestShell(cmd, ms).trim().replace("\n", " | ")
         val uid = sh("stat -c %u /data/data/$pkg").toIntOrNull()
         if (uid == null || uid < 10000) { log("magisk: the app's uid is unknown (\"$uid\"): is $pkg installed?"); return }

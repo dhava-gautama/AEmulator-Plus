@@ -1,4 +1,5 @@
-/* Modified for AEmulator Plus, 2026-11-01: Android 8 - 17. GPL-3.0; see LICENSE and NOTICE.md. */
+/* Modified for AEmulator Plus, 2026-11-01: Android 8 - 17.
+ * Modified for AEmulator Plus, 2026-12-17: the watcher no longer crashes on Dalvik. GPL-3.0; see LICENSE and NOTICE.md. */
 package app.aemu.stub;
 
 import android.os.Build;
@@ -86,8 +87,8 @@ public final class WifiStub {
         }
         final WifiService svc = made;
         final Handler main = new Handler(looper);
-        final boolean agent = Build.VERSION.SDK_INT >= 21;
-        final LegacyWifi legacy = svc != null && Build.VERSION.SDK_INT < 21 ? new LegacyWifi(cfg, svc) : null;
+        final boolean agent = Refl.SDK >= 21;
+        final LegacyWifi legacy = svc != null && Refl.SDK < 21 ? new LegacyWifi(cfg, svc) : null;
         if (svc != null) svc.setLegacy(legacy);
 
         if (agent && svc != null) {
@@ -133,7 +134,7 @@ public final class WifiStub {
     /** Registers "wifi" and keeps it ours: system_server may add its own WifiService later, which would replace ours. */
     private static void watch(final WifiService svc, Handler main, final Looper looper, final WifiConfig cfg, boolean agent, LegacyWifi legacy) throws Exception {
         // 8+ boots slower under the translator: ConnectivityService can take minutes to show up
-        final boolean modern = Build.VERSION.SDK_INT >= 26;
+        final boolean modern = Refl.SDK >= 26;
         long agentDeadline = System.currentTimeMillis() + (modern ? 900000L : 180000L);
         boolean agentDone = !agent;
         int takeovers = 0;
@@ -149,7 +150,7 @@ public final class WifiStub {
         // ("ALREADY REGISTERED", EPERM -> SecurityException in system_server), so if we own "wifi" first, system_server dies in
         // ConnectivityService.<init>. Here the name is left to the framework; the state still reaches Settings and the status
         // bar through the broadcasts of LegacyWifi.
-        final boolean leaveName = Build.VERSION.SDK_INT < 14;
+        final boolean leaveName = Refl.SDK < 14;
         if (leaveName) Refl.log("Gingerbread: \"wifi\" is left to the framework's own service (its servicemanager refuses a second one)");
         for (;;) {
             IBinder seen = svc != null && !leaveName ? checkService("wifi") : null;
@@ -162,7 +163,9 @@ public final class WifiStub {
                         if (takeovers++ == 0) Refl.log("service \"wifi\" registered");
                         else if (takeovers <= 3) Refl.log("service \"wifi\" taken back from the framework's own");
                     } else if (forced++ < 3) {
-                        Refl.log("service \"wifi\" registered again; the check said it is ours (" + (seen == null ? "null" : seen.getClass().getName()) + ")");
+                        // no seen.getClass() here: javac emits it as invoke-interface IBinder.getClass, which Dalvik (4.x) cannot
+                        // run - a NoSuchMethodError the first time, a segfault in libdvm the next, and "wifi" dies with the process
+                        Refl.log("service \"wifi\" registered again; the check said it is ours");
                     }
                 } catch (Throwable e) {
                     // a refused registration must not end the watcher (it also registers the network and publishes the state)
@@ -208,7 +211,7 @@ public final class WifiStub {
                 try {
                     net = WifiNet.register(looper, connectivity, cfg, WifiNet.Identity.WIFI, info, svc != null ? svc.bandwidthKbps() : WifiService.DEFAULT_KBPS);
                 } catch (Throwable t) {
-                    if (Build.VERSION.SDK_INT < 26) throw t;
+                    if (Refl.SDK < 26) throw t;
                     // 8+: not as a Wi-Fi network; the guest must not lose its internet over that
                     Refl.log("registering as Wi-Fi failed (" + t + "), registering the Ethernet placeholder instead");
                     t.printStackTrace(System.out);

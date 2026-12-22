@@ -208,11 +208,11 @@
     <string name="lib3d_spec_screen">Näyttö</string>
     <string name="lib3d_spec_size">Koko</string>
     <string name="lib3d_spec_model">Malli</string>
-    <string name="as_upstream_row">Upstream: %1$s</string>
+    <string name="as_upstream_row">Lähde: %1$s</string>
     <string name="as_original_row">Alkuperäinen: %1$s</string>
     <string name="sms_default_body">Terveisiä AEmulator Plusista</string>
     <string name="theme_original">Alkuperäinen</string>
-    <string name="theme_sunset">Sunset</string>
+    <string name="theme_sunset">Auringonlasku</string>
     <string name="sim_country_emulator">Emulaattori</string>
     <string name="catalog_err_invalid_url">Virheellinen luettelon URL</string>
     <string name="catalog_err_too_many_redirects">Liian monta uudelleenohjausta</string>
@@ -237,4 +237,6 @@
     <string name="imp_no_system_partition_in_mbr">%1$s: MBR:ssä ei ole järjestelmäosiota</string>
     <string name="warn_arm64">64-bittinen laiteohjelmisto: vain 32-bittistä ARM:ia tuetaan.</string>
     <string name="warn_no_healthd">Käynnistyssuunnitelmassa ei ole healthd:tä (/sbin/healthd puuttuu; ramdisk ohitettu tuonnissa?): system_server jumittuu BatteryServiceen.</string>
+    <string name="imp_castos_missing_library">CastOS: %1$s puuttuu. boot.img:n ramdiskin on sisällettävä glibc ja libc++: käytä tähän järjestelmään kuuluvaa boot.img:tä.</string>
+    <string name="vmfail_castos_program_exited">CastOS:n käynnistysanimaatio epäonnistui (koodi %1$s). Katso boot_animation-loki VM:n lokikansiosta.</string>
 </resources>

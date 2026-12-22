@@ -1,5 +1,6 @@
 package app.aemu.importer
 
+import app.aemu.archive.ArcStreams
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -28,6 +29,8 @@ class ErofsImage(private val src: RandomSource) : TreeSource {
     private val rootNid: Long
     private val packedNid: Long
     private val zeroPadding: Boolean
+    /** Huawei's pre-5.3 on-disk format (EMUI 9): no incompat features at all; see [legacyCompressed] */
+    private val legacy: Boolean
     private var packed: ByteArray? = null
 
     private class Inode(val mode: Int, val size: Long, val layout: Int, val u: Int, val body: Long)
@@ -46,6 +49,7 @@ class ErofsImage(private val src: RandomSource) : TreeSource {
         metaBase = (sb.getInt(40).toLong() and 0xffffffffL) shl blkBits
         val incompat = sb.getInt(80)
         zeroPadding = incompat and 1 != 0
+        legacy = incompat == 0
         packedNid = if (incompat and 0x20 != 0) sb.getLong(96) else -1
         if (incompat and 0x8 != 0 && sb.getShort(86).toInt() != 0) throw IOException("EROFS: an image over several devices")
     }
@@ -151,6 +155,7 @@ class ErofsImage(private val src: RandomSource) : TreeSource {
 
     private fun compressed(ino: Inode): InputStream {
         if (ino.size == 0L) return ByteArrayInputStream(ByteArray(0))
+        if (legacy && ino.layout == 1) return legacyCompressed(ino)
         val hdrPos = (ino.body + 7) and 7L.inv()
         val h = le(hdrPos, 8)
         val clusterBits = h.get(7).toInt() and 0xff
@@ -256,25 +261,65 @@ class ErofsImage(private val src: RandomSource) : TreeSource {
         else if (advise and 0x8 != 0) { last.pa = idataOff; last.plen = h.getShort(2).toInt() and 0xffff }
         if (extents[0].lofs != 0L || extents.any { it.llen <= 0 || it.llen > MAX_EXTENT }) throw IOException("EROFS: broken extent map (size ${ino.size}, layout ${ino.layout}, advise $advise, algo $algo, cluster 2^$lcBits, h ${h.getInt(0)}/${h.getShort(2)}, extents ${extents.take(6).joinToString { "${it.lofs}+${it.llen}t${it.type}" }} .. ${extents.takeLast(3).joinToString { "${it.lofs}+${it.llen}t${it.type}" }})")
         val interlaced = advise and 0x10 != 0
-        return object : InputStream() {
-            private var next = 0
-            private var buf = ByteArray(0)
-            private var at = 0
-            private val one = ByteArray(1)
-            override fun read(): Int = if (read(one, 0, 1) < 0) -1 else one[0].toInt() and 0xff
-            override fun read(b: ByteArray, off: Int, len: Int): Int {
-                while (at >= buf.size) {
-                    if (next >= extents.size) return -1
-                    // drop the previous extent before decoding the next: a 256 MB extent held next to its successor was a 512 MB peak
-                    val ext = extents[next++]
-                    buf = ByteArray(0); at = 0
-                    buf = extent(ext, algo, interlaced)
-                }
-                val n = minOf(len, buf.size - at)
-                System.arraycopy(buf, at, b, off, n)
-                at += n
-                return n
+        return streamOf(extents, algo, interlaced)
+    }
+
+    /**
+     * Huawei's original EROFS (EMUI 9 / Android 9, kernel 4.x; mkfs before the 5.3 on-disk format change). The
+     * superblock has no incompat features at all (no zero padding) and compressed files use the "full" index with a
+     * different meaning of its fields than today's:
+     *   +0   8 zero bytes of map header, then 8 of padding (always 4 KiB clusters, LZ4, one block per extent)
+     *   then 8 bytes per logical cluster:
+     *     u16 advise     bits 0-1: 0 = the extent is stored as it is, 3 = LZ4; bits 4-7: the high half of the delta;
+     *                    bits 8-15: how many clusters are left until the next extent starts
+     *     u16 clusterofs bits 0-11: where in the cluster the extent of this head starts, bits 12-15: the low half of the
+     *                    delta (how many clusters back its head is; 0 = this cluster is a head itself)
+     *     u32 blkaddr    the block of the extent's data (the same in all clusters of an extent)
+     * A head starts an extent at (lcn * 4096 + clusterofs); it ends where the next head starts. A head that starts at
+     * or after the end of the file is a marker without data.
+     */
+    private fun legacyCompressed(ino: Inode): InputStream {
+        val total = ((ino.size + blk - 1) shr blkBits).toInt()
+        val ebase = ((ino.body + 7) and 7L.inv()) + 16
+        val area = le(ebase, total * 8)
+        val extents = ArrayList<Extent>()
+        for (lcn in 0 until total) {
+            val advise = area.getShort(lcn * 8).toInt() and 0xffff
+            val ofs = area.getShort(lcn * 8 + 2).toInt() and 0xffff
+            val type = advise and 3
+            val delta = (advise and 0xf0) or (ofs shr 12)
+            if (type != PLAIN && delta != 0) continue       // not a head: part of the extent of the head before it
+            val start = (lcn.toLong() shl blkBits) + (ofs and (blk - 1))
+            if (start >= ino.size && extents.isNotEmpty()) continue
+            extents.lastOrNull()?.let { it.llen = start - it.lofs }
+            extents.add(Extent(start, type, (area.getInt(lcn * 8 + 4).toLong() and 0xffffffffL) shl blkBits, blk))
+        }
+        val last = extents.lastOrNull() ?: throw IOException("EROFS: a compressed file without extents")
+        last.llen = ino.size - last.lofs
+        if (extents[0].lofs != 0L || extents.any { it.llen <= 0 || it.llen > MAX_EXTENT })
+            throw IOException("EROFS: broken extent map (legacy layout, size ${ino.size}, extents ${extents.take(6).joinToString { "${it.lofs}+${it.llen}t${it.type}" }} .. ${extents.takeLast(3).joinToString { "${it.lofs}+${it.llen}t${it.type}" }})")
+        return streamOf(extents, 0, false)
+    }
+
+    /** the bytes of [extents] one after another, each decoded when it is reached */
+    private fun streamOf(extents: List<Extent>, algo: Int, interlaced: Boolean): InputStream = object : InputStream() {
+        private var next = 0
+        private var buf = ByteArray(0)
+        private var at = 0
+        private val one = ByteArray(1)
+        override fun read(): Int = if (read(one, 0, 1) < 0) -1 else one[0].toInt() and 0xff
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            while (at >= buf.size) {
+                if (next >= extents.size) return -1
+                // drop the previous extent before decoding the next: a 256 MB extent held next to its successor was a 512 MB peak
+                val ext = extents[next++]
+                buf = ByteArray(0); at = 0
+                buf = extent(ext, algo, interlaced)
             }
+            val n = minOf(len, buf.size - at)
+            System.arraycopy(buf, at, b, off, n)
+            at += n
+            return n
         }
     }
 
@@ -313,29 +358,11 @@ class ErofsImage(private val src: RandomSource) : TreeSource {
         return out
     }
 
-    /** LZ4 block; stops when the output is full (an extent may take only the start of what its blocks hold) */
+    /** LZ4 block; stops when the output is full (an extent may take only the start of what its blocks hold). libaemuarc when loaded. */
     private fun lz4(inp: ByteArray, from: Int, out: ByteArray) {
-        var i = from
-        var o = 0
-        while (i < inp.size && o < out.size) {
-            val token = inp[i++].toInt() and 0xff
-            var lit = token shr 4
-            if (lit == 15) while (i < inp.size) { val v = inp[i++].toInt() and 0xff; lit += v; if (v != 255) break }
-            val nl = minOf(lit, out.size - o, inp.size - i)
-            System.arraycopy(inp, i, out, o, nl)
-            i += lit; o += nl
-            if (o >= out.size || i + 2 > inp.size) break
-            val dist = (inp[i].toInt() and 0xff) or ((inp[i + 1].toInt() and 0xff) shl 8)
-            i += 2
-            var len = token and 15
-            if (len == 15) while (i < inp.size) { val v = inp[i++].toInt() and 0xff; len += v; if (v != 255) break }
-            len += 4
-            if (dist == 0 || dist > o) throw IOException("EROFS: broken LZ4 data")
-            var s = o - dist
-            val end = minOf(o + len, out.size)
-            while (o < end) out[o++] = out[s++]
-        }
-        if (o < out.size) throw IOException("EROFS: LZ4 data ends early")
+        val n = try { ArcStreams.lz4BlockPartial(inp, from, inp.size - from, out, 0, out.size) }
+                catch (e: IOException) { throw IOException("EROFS: broken LZ4 data", e) }
+        if (n < out.size) throw IOException("EROFS: LZ4 data ends early")
     }
 
     private fun packedData(): ByteArray {

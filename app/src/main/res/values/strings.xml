@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- создано app/l10n/gen.py, правьте langs/*.py -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">AEmulator Plus</string>
     <string name="channel_vm">Running system</string>
     <string name="vm_running">%1$s is running</string>
@@ -22,6 +22,8 @@
     <string name="empty_text">Add an ARM firmware for Android 2.3–6.0: a recovery ZIP, an Odin archive (.tar.md5), system.img or a factory image.</string>
     <string name="empty_help">Which files work?</string>
     <string name="import_failed">Import failed</string>
+    <string name="import_retry">Retry</string>
+    <string name="import_retry_missing">Cannot retry: %1$s is no longer there. Start the import again from the file or the catalog.</string>
     <string name="import_running">Importing firmware</string>
     <string name="import_done">Firmware added</string>
     <string name="import_start">Starting</string>
@@ -45,6 +47,21 @@
     <string name="vs_perf">Performance</string>
     <string name="vs_gpu">Phone GPU</string>
     <string name="vs_gpu_sub">Hardware graphics through the GL bridge. Turn off if the picture breaks.</string>
+    <string name="vs_vulkan">Vulkan renderer</string>
+    <string name="vs_vulkan_sub">Gives Android 7.0+ 64-bit guests a Vulkan 1.0 driver that runs on the phone\'s GPU. Experimental. Takes effect at the next start.</string>
+    <string name="vkd_title">Vulkan driver editor</string>
+    <string name="vkd_sub">Version and extensions the guest sees. Saved for this system, used from the next start.</string>
+    <string name="vkd_version">Reported version: %1$s</string>
+    <string name="vkd_version_hint">Greyed versions are not available for this Android version (1.4 is not implemented by the bridge). On a phone without a Vulkan 1.3 driver, 1.2 and 1.3 are shown as 1.1. Moving the slider resets the list below.</string>
+    <string name="vkd_extensions">Extensions</string>
+    <string name="vkd_extensions_hint">An extension the phone\'s GPU cannot do is left out even when ticked.</string>
+    <string name="vkd_instance">Instance extension</string>
+    <string name="vkd_required">Needed by hwui on Vulkan</string>
+    <string name="vkd_hwui_gl">⚠ HWUI will run via GL with these settings.</string>
+    <string name="vkd_automatic">Reset to automatic</string>
+    <string name="vkd_cancel">Cancel</string>
+    <string name="vkd_save">Save</string>
+    <string name="vkd_save_failed">Could not save the driver settings.</string>
     <string name="vs_hwui">App hardware acceleration (hwui)</string>
     <string name="vs_hwui_sub">Smoother, but some firmware shows artifacts.</string>
     <string name="vs_jit">Dalvik JIT</string>
@@ -108,10 +125,25 @@
     <string name="vs_memory_light_sub">Background apps are stopped only when the phone itself is nearly out of memory. Fewest restarts; uses the most memory. Takes effect after a full VM restart.</string>
     <string name="vs_memory_medium_sub">Balanced: keeps a moderate number of background apps and stops the rest when free memory gets low. Takes effect after a full VM restart.</string>
     <string name="vs_memory_aggressive_sub">Keeps few background apps and checks often, so memory is freed early. Uses the least memory, but apps restart more often. Takes effect after a full VM restart.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_permissive">Permissive</string>
+    <string name="vs_selinux_enforcing">Enforcing</string>
+    <string name="vs_selinux_disabled">Disabled</string>
+    <string name="vs_selinux_permissive_sub">The firmware’s own SELinux policy is loaded and consulted, but nothing is ever denied; violations are only logged. Takes effect after a full VM restart.</string>
+    <string name="vs_selinux_enforcing_sub">The policy is enforced for real, like on a retail phone. Stricter than the emulation was tested with, so some apps or services may be refused. Takes effect after a full VM restart.</string>
+    <string name="vs_selinux_disabled_sub">The guest’s kernel has no SELinux at all: no policy, no labels. For firmware that boots better without it. Takes effect after a full VM restart.</string>
     <string name="vs_netdebug">HTTP debugger</string>
-    <string name="vs_netdebug_sub">Logs the guest’s HTTP and HTTPS requests and can answer or change them (menu › HTTP debugger). Puts a debugging CA into the guest’s trust store. Applies at the next full start.</string>
+    <string name="vs_netdebug_sub">Logs the guest’s HTTP and HTTPS requests and can answer or change them (menu › HTTP debugger). Puts a debugging CA into the guest’s trust store. Works together with VPN apps and the proxy: what it forwards goes into the tunnel or through the proxy. Applies at the next full start.</string>
     <string name="vs_vpn">VPN apps</string>
-    <string name="vs_vpn_sub">Lets a VPN app inside the guest create its tunnel. While the tunnel is up, the guest’s TCP, UDP and DNS (IPv4 and IPv6) go through it. Off while the HTTP debugger is on. Applies at the next full start.</string>
+    <string name="vs_vpn_sub">Lets a VPN app inside the guest create its tunnel. While the tunnel is up, the guest’s TCP, UDP and DNS (IPv4 and IPv6) go through it. Works together with the HTTP debugger (it sees the traffic before the tunnel does) and the proxy (used while no tunnel is up). Applies at the next full start.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Sends the guest’s TCP connections through a proxy: SOCKS5, HTTP (CONNECT) or HTTPS (CONNECT over TLS; the proxy’s certificate is checked). Names are resolved by the proxy, not on this phone. UDP, ICMP and IPv6 are not carried by it (UDP and IPv6 go out directly). HTTP and HTTPS proxies use Basic login. Works together with the HTTP debugger and VPN apps: while a VPN tunnel is up the guest’s traffic goes into the tunnel instead. Applies at the next full start.</string>
+    <string name="vs_socks_host">Proxy address</string>
+    <string name="vs_socks_need_host">Enter the proxy’s host name or IP address.</string>
+    <string name="vs_socks_port">Proxy port</string>
+    <string name="vs_socks_need_port">Enter a port from 1 to 65535.</string>
+    <string name="vs_socks_user">User name (optional)</string>
+    <string name="vs_socks_pass">Password</string>
     <string name="m_netdebug">HTTP debugger</string>
     <string name="as_accent">Accent color</string>
     <string name="as_accent_sub">Pick any color to restyle the whole app</string>
@@ -140,10 +172,24 @@
     <string name="vs_storage_type">Storage type</string>
     <string name="vs_storage_type_auto">Default</string>
     <string name="vs_storage_type_sub">eMMC or UFS as the guest sees it (properties and /sys block nodes).</string>
+    <string name="vs_sd">SD card</string>
+    <string name="vs_sd_off">Off (shared folder only)</string>
+    <string name="vs_sd_dir">Host folder</string>
+    <string name="vs_sd_img">Disk image (.img)</string>
+    <string name="vs_sd_sub">A memory card of the size you choose, backed by a folder on the phone (default AEmuPlus-SD in the phone\'s storage). Free space is never more than the phone really has, and used = size − free: with the phone 254 of 256 GB full a 16 GB card shows 14 of 16 GB used. Takes effect after a full VM restart.</string>
+    <string name="vs_sd_dir_label">Folder on the phone</string>
+    <string name="vs_sd_size">Card size</string>
+    <string name="vs_sd_custom">Custom</string>
+    <string name="vs_sd_custom_hint">Custom size (GB)</string>
+    <string name="vs_sd_brand">Card brand</string>
+    <string name="vs_sd_brand_sub">The maker the card reports (manufacturer id, OEM id and product name in /sys).</string>
+    <string name="vs_sd_kind">Card type</string>
+    <string name="vs_sd_kind_auto">By size</string>
+    <string name="vs_sd_kind_sub">SD, SDHC or SDXC. By size: SD up to 2 GB, SDHC up to 32 GB, SDXC above.</string>
     <string name="vs_ram_custom">Custom</string>
     <string name="vs_ram_custom_hint">Amount</string>
     <string name="vs_network">Reported network</string>
-    <string name="vs_network_sub">What the status bar shows: 2G to LTE. The default is 2G, since not every firmware handles 3G or newer</string>
+    <string name="vs_network_sub">The mobile network technology reported to the guest (2G through 5G NR and 5G mmWave). Available options depend on the firmware.</string>
     <string name="m_network">Network</string>
     <string name="vs_radio_title">Radio</string>
     <string name="vs_radio">Emulate radio module</string>
@@ -175,9 +221,10 @@
     <string name="vs_strace">Trace system calls of services</string>
     <string name="vs_strace_sub">Service names separated by commas, e.g. mediaserver,zygote. Add :all (zygote:all) to trace every system call, not only the ones the runner intercepts. Slows those services down; the trace goes to their logs, and for a native arm64 system to dev/.aemu-trace.log, which the diagnostics export includes. Whatever a traced service starts is traced too (zygote: every app). Applies at the next boot.</string>
     <string name="vs_wifi">Wi-Fi network</string>
-    <string name="vs_wifi_sub">Shows the host\'s internet to the VM as a connected Wi-Fi network instead of Ethernet. Android 2.3 and 4.0–17 (8–17: experimental). Applies at the next boot.</string>
+    <string name="vs_wifi_sub">Shows the host\'s internet to the VM as a connected Wi-Fi network instead of Ethernet. Android 1.0–17 (8–17: experimental). Applies at the next boot.</string>
     <string name="vs_wifi_ssid">Network name (SSID)</string>
     <string name="vs_wifi_ssid_sub">Up to 32 bytes</string>
+    <string name="vs_wifi_emulated_ssid_sub">Up to 32 UTF-16 units, or 96 UTF-8 bytes for some Unicode names</string>
     <string name="vs_wifi_ssid_error">The network name cannot be empty</string>
     <string name="vs_wifi_password">Password</string>
     <string name="vs_wifi_password_sub">Leave empty for an open network. WPA2 needs 8–63 characters.</string>
@@ -225,9 +272,15 @@
     <string name="m_failed">Failed</string>
     <string name="m_sms_sent">SMS delivered to inbox</string>
     <string name="m_sms_from">From</string>
+    <string name="m_sms_sender_hint">Enter a phone number or sender name. Names beyond the modem’s limits go straight to the guest inbox.</string>
+    <string name="m_sms_inbox_saved">SMS added to the guest inbox</string>
     <string name="m_sms_body">Message</string>
     <string name="m_send">Send</string>
     <string name="m_charging">Charging</string>
+    <string name="m_charging_type" tools:ignore="MissingTranslation">Charging type</string>
+    <string name="m_charging_wired" tools:ignore="MissingTranslation">Wired</string>
+    <string name="m_charging_wireless" tools:ignore="MissingTranslation">Wireless</string>
+    <string name="m_battery_wireless_old_note" tools:ignore="MissingTranslation">Wireless charging requires Android 4.2 or newer.</string>
     <string name="m_host_battery">Use host battery</string>
     <string name="m_apply">Apply</string>
     <string name="m_reset">Reset</string>
@@ -304,9 +357,74 @@
     <string name="update_download_error">Download failed: %1$s</string>
     <string name="update_open_github">View on GitHub</string>
     <string name="vs_camera">Host camera (experimental)</string>
-    <string name="vs_camera_sub">HAL1 ROMs: 640×480 preview and photos, rear/front camera. Requires permission and a full VM restart. Camera closes when AEmulator Plus is backgrounded; reopen the guest camera app. Video is recorded at 640×480.</string>
+    <string name="vs_camera_sub">Passes the phone\'s real cameras through (every lens): their resolutions, video size, frame rate, zoom, flash and focus, full-size photos and, to a guest that can say so (HAL 3, Android 8 and newer), aperture, focal length, sensor size, ISO range and more. Requires permission and a full VM restart. Camera closes when AEmulator Plus is backgrounded; reopen the guest camera app.</string>
+    <string name="vs_camera_custom">Custom camera specs</string>
+    <string name="vs_camera_custom_sub">Off: everything the phone\'s cameras offer is passed through. On: set each camera below. A value under the phone\'s is reported and gives less; a value over it is reported as set and gives the most the phone can do. Empty = the phone\'s own.</string>
+    <string name="vs_camera_none">No host camera found (or camera permission not granted yet)</string>
+    <string name="vs_camera_rear">Rear</string>
+    <string name="vs_camera_front">Front</string>
+    <string name="vs_camera_summary">Photos up to %1$s MP (%2$s), preview %3$s, video %4$s, %5$d fps, zoom up to %6$.1f×</string>
+    <string name="vs_camera_photo">Photo size (up to)</string>
+    <string name="vs_camera_preview">Preview size</string>
+    <string name="vs_camera_video">Video size</string>
+    <string name="vs_camera_fps">Frame rate (up to)</string>
+    <string name="vs_camera_zoom">Zoom (up to)</string>
+    <string name="vs_camera_host_auto">Host (auto)</string>
+    <string name="vs_camera_same_preview">Like preview</string>
+    <string name="vs_camera_host_value">Host: %1$s</string>
+    <string name="vs_camera_modules">Camera modules</string>
+    <string name="vs_camera_lens">Camera %1$d · %2$s (host lens %3$s)</string>
+    <string name="vs_camera_gives">(the phone gives %1$s)</string>
+    <string name="vs_camera_custom_value">Custom</string>
+    <string name="vs_camera_host_details">Phone\'s camera</string>
+    <string name="vs_camera_d_res">Resolution %1$s MP · max. resolution %2$s MP</string>
+    <string name="vs_camera_d_aperture">Aperture f/%1$s</string>
+    <string name="vs_camera_d_focal">Focal length %1$s mm (35 mm equivalent %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Sensor %1$s × %2$s mm, diagonal %3$s mm, pixel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Angle of view %1$s° (D), %2$s° (H) · crop factor %3$s×</string>
+    <string name="vs_camera_d_focus">Focus modes: %1$s</string>
+    <string name="vs_camera_d_zoom">Zoom up to %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Colour filter %1$s · orientation %2$d° · flash %3$s</string>
+    <string name="vs_camera_d_video">Video up to %1$s</string>
+    <string name="vs_camera_d_level">Camera2 level: %1$s</string>
+    <string name="vs_camera_d_formats">Passed to the guest: %1$s</string>
+    <string name="vs_camera_d_formats_host">Only on the phone (not passed on yet): %1$s</string>
+    <string name="vs_camera_yes">yes</string>
+    <string name="vs_camera_no">no</string>
+    <string name="vs_camera_aperture">Aperture (f-number)</string>
+    <string name="vs_camera_focal">Focal length (mm)</string>
+    <string name="vs_camera_sensor_w">Sensor width (mm)</string>
+    <string name="vs_camera_iso_min">ISO, lowest</string>
+    <string name="vs_camera_iso_max">ISO, highest</string>
+    <string name="vs_camera_cfa">Colour filter</string>
+    <string name="vs_camera_orientation">Sensor orientation</string>
+    <string name="vs_camera_flash">Flash</string>
+    <string name="vs_camera_level">Camera2 hardware level told</string>
+    <string name="vs_camera_level_auto">What this camera honours (limited)</string>
+    <string name="vs_camera_focus_modes">Focus modes</string>
     <string name="vs_microphone">Host microphone (experimental)</string>
     <string name="vs_microphone_sub">Guest apps record from the phone microphone (voice recorder, notes). Requires permission and a full VM restart. Recording stops when AEmulator Plus is backgrounded; reopen the guest recorder app. 4.x ROMs only.</string>
+    <string name="vs_fingerprint" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Fingerprint sensor</string>
+    <string name="vs_fingerprint_sub" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Emulates a fingerprint sensor in the guest for BiometricPrompt and FingerprintManager apps.</string>
+    <string name="m_fingerprint" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Fingerprint sensor</string>
+    <string name="m_fingerprint_hint" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Simulate touching the fingerprint sensor for biometric authentication in guest apps.</string>
+    <string name="m_fingerprint_id" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Finger ID</string>
+    <string name="m_fingerprint_match" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Touch (Match)</string>
+    <string name="m_fingerprint_reject" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Touch (Reject)</string>
+    <string name="m_fingerprint_enroll" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Enroll Finger</string>
+    <string name="m_fingerprint_remove" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Clear Fingerprints</string>
+    <string name="m_fingerprint_match_sent" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Sent match touch for finger %1$d</string>
+    <string name="m_fingerprint_reject_sent" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Sent unrecognized touch event</string>
+    <string name="m_fingerprint_enrolled" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Enrolled finger %1$d</string>
+    <string name="m_fingerprint_lock_hint" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">A fingerprint sensor is only used when the system has a screen lock. Set a PIN here, then the guest will accept a touch as a match.</string>
+    <string name="m_fingerprint_lock_pin" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Screen lock PIN</string>
+    <string name="m_fingerprint_lock_set" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Set the PIN</string>
+    <string name="m_fingerprint_lock_clear" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Clear the PIN</string>
+    <string name="m_fingerprint_lock_cleared" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">The screen lock was cleared</string>
+    <string name="m_fingerprint_lock_set_ok" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">The screen lock PIN was set</string>
+    <string name="m_fingerprint_lock_failed" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">The screen lock could not be changed</string>
+    <string name="m_fingerprint_removed" tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">Cleared finger %1$d</string>
     <string name="microphone_permission_denied">Microphone permission denied. Guest apps will record silence; grant permission in Android app settings and fully restart the VM to retry.</string>
     <string name="vs_sim_title">SIM cards</string>
     <string name="vs_sim_present">SIM card inserted</string>
@@ -400,6 +518,8 @@
     <string name="vs_resolution_host">Host</string>
     <string name="vs_resolution_custom">Custom</string>
     <string name="vs_host_resolution_sub">Use the physical host display size and density after a full VM restart. Emulator controls overlay the guest. The cutout barrier is in app settings. High resolutions require more RAM and rendering time. The legacy 2.x engine keeps its fixed resolution.</string>
+    <string name="vs_scale_1x" tools:ignore="MissingTranslation">1× pixel scaling</string>
+    <string name="vs_scale_1x_sub" tools:ignore="MissingTranslation">Display the VM at its configured pixel size (1:1 physical pixels) without stretching, shrinking only if the window is smaller. Ignored while a device skin is active.</string>
     <string name="as_cutout_barrier">Cutout barrier for VM screen</string>
     <string name="as_cutout_barrier_sub">Keep the VM screen clear of the notch or camera cutout. Off allows fullscreen behind it. Applies when reopening a VM.</string>
     <string name="as_navbar_style">Navbar style</string>
@@ -411,6 +531,12 @@
     <string name="vs_disable_google_sub">After a full restart, disable detected Google apps, Play Store, Play services and Google account components. Keep launchers, keyboards, WebView and critical system components. Setup wizard is controlled separately. Apps that need Google services may stop working. Turning this off restores only apps disabled by this option; APKs and app data are not deleted.</string>
     <string name="m_rotate_screen">Rotate screen</string>
     <string name="m_rotate_simulated">Phone rotation simulated. Enable auto-rotate in guest Android.</string>
+    <string name="m_fold_screen" tools:ignore="MissingTranslation">Fold screen</string>
+    <string name="m_fold_title" tools:ignore="MissingTranslation">Foldable screen posture</string>
+    <string name="m_fold_unfolded" tools:ignore="MissingTranslation">Unfolded (Flat)</string>
+    <string name="m_fold_half" tools:ignore="MissingTranslation">Half-opened (Flex)</string>
+    <string name="m_fold_closed" tools:ignore="MissingTranslation">Folded (Closed)</string>
+    <string name="m_fold_simulated" tools:ignore="MissingTranslation">Foldable posture: %1$s</string>
     <string name="vm_export_system_boot">System and boot</string>
     <string name="vm_export_system">System</string>
     <string name="vm_export_system_info">Export the firmware and any available boot files together. Without this, the archive cannot create a new VM.</string>
@@ -446,7 +572,7 @@
     <string name="update_download_failed_generic">Download error</string>
     <string name="update_network_error">Network error</string>
     <string name="vm_export_note">One-time note (optional)</string>
-    <string name="vm_export_note_info">Shown until Android boots and stays running for 10 seconds.</string>
+    <string name="vm_export_note_info">Shown once in a message box when this VM has finished importing.</string>
     <string name="vm_rom_note">ROM note</string>
     <string name="vs_host_battery">Use host battery status</string>
     <string name="vs_host_battery_sub">Sets the battery status of the VM to your device’s battery level and charging state.</string>
@@ -469,7 +595,7 @@
     <string name="vs_soc">Chip (SoC) reported to the guest</string>
     <string name="vs_soc_sub">Written to /proc/cpuinfo and /sys/devices/soc0, and to the properties ro.board.platform (every Android version) and ro.soc.model / ro.soc.manufacturer (Android 12+). The core count and CPU frequencies follow it. Takes effect after a full VM restart.</string>
     <string name="vs_soc_default">Default (%1$s)</string>
-    <string name="vs_soc_host">Host (this phone)</string>
+    <string name="vs_soc_host">Default</string>
     <string name="vs_soc_custom">Custom</string>
     <string name="vs_soc_preset">Preset</string>
     <string name="vs_soc_preset_title">Choose a chip</string>
@@ -567,6 +693,8 @@
     <string name="sk_remove_key">Remove selected key</string>
     <string name="sk_reset_screen">Reset screen area</string>
     <string name="sk_reset_led">Reset LED position</string>
+    <string name="sk_hide_led">Hide LED</string>
+    <string name="sk_show_led">Show LED</string>
     <string name="sk_led">LED</string>
     <string name="sk_remove_png">Remove PNG</string>
     <string name="sk_hint">Drag the blue screen area, a yellow key or the LED dot to move it, a corner dot to resize it.</string>
@@ -577,14 +705,12 @@
     <string name="m_vnc_started">VNC: %1$s, password %2$s</string>
     <string name="m_record">Record screen</string>
     <string name="m_record_stop">Stop recording</string>
-    <string name="vs_native32">Hardware 32-bit execution</string>
-    <string name="vs_native32_sub">Direct execution on CPU (AArch32 EL0) bypassing translators; huge performance boost.</string>
-    <string name="vs_native32_unsupported">Hardware 32-bit (AArch32 EL0) is not supported by your device CPU; QEMU translation used.</string>
+    <string name="vs_a32jit">A32 JIT for 32-bit programs (experimental)</string>
+    <string name="vs_a32jit_sub">Runs 32-bit ARM code with a new JIT instead of QEMU\'s translator. Turn it off if apps crash or misbehave. Takes effect on the next start.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Add Virtual Machine</string>
     <string name="vmos_tab_roms">Installed ROMs</string>
     <string name="vmos_preset_title">Performance Preset</string>
-    <string name="vmos_preset_perf">Performance</string>
     <string name="vmos_preset_balanced">Balanced</string>
     <string name="vmos_preset_lite">Lite / Low-RAM</string>
     <string name="lib_title">Firmware library</string>
@@ -613,7 +739,7 @@
     <string name="vs_gl_trace_sub">Keeps the last 16,000 calls of the GPU bridge in memory, with the GL error and state of every draw, and adds them to the log export as gl-trace.txt. Slows rendering a little, so leave it off otherwise. Open the screen that renders wrongly, then export the logs. Takes effect at the next start.</string>
     <string name="vs_no_watchdog">Disable system watchdog (Android 14+)</string>
     <string name="vs_skip_perm_wait">Skip permission controller wait (Android 10-13)</string>
-    <string name="vs_skip_perm_wait_sub">For x86 firmware on an ARM phone, where the permission controller app is too slow to answer within 60 s and system_server is killed ("Error granting/upgrading runtime permissions"). Patches the firmware\'s services.jar so the boot does not wait for the default runtime permission grants; preinstalled apps then do not get those grants at boot. dex2oat is kept from recompiling the patched jar. Turning it off restores the stock jar. Takes effect on the next full boot.</string>
+    <string name="vs_skip_perm_wait_sub">For x86 firmware on an ARM phone, where the permission controller app is too slow to answer within 60 s and system_server is killed (\"Error granting/upgrading runtime permissions\"). Patches the firmware\'s services.jar so the boot does not wait for the default runtime permission grants; preinstalled apps then do not get those grants at boot. dex2oat is kept from recompiling the patched jar. Turning it off restores the stock jar. Takes effect on the next full boot.</string>
     <string name="vs_no_watchdog_sub">For a boot that is slower than Android\'s 60 s watchdog limit, which kills system_server in a loop. Patches the firmware\'s services.jar so the watchdog thread ends at once; a real system deadlock is then no longer recovered by a restart. The jar\'s precompiled code is ignored, which can make the first boot slower. Turning it off restores the stock jar. Takes effect on the next full boot.</string>
     <string name="vs_thermal">Thermal passthrough</string>
     <string name="vs_thermal_sub">Off: the guest\'s thermal_zone17 always reads 30 °C, so firmware that blocks the screen when hot (Xiaomi overheat overlay) keeps working. On: it reads the phone\'s own sensor. A value set from the machine\'s menu always wins. Takes effect on the next start.</string>
@@ -665,6 +791,7 @@
     </plurals>
     <string name="vs_folder_share">Folder sharing</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_sec_all" tools:ignore="MissingTranslation">All</string>
     <string name="vs_sec_emulation">Emulation</string>
     <string name="vs_sec_memory">Memory</string>
     <string name="vs_sec_os_behavior">OS behavior</string>
@@ -672,4 +799,160 @@
     <string name="vs_sec_os_image">OS image</string>
     <string name="vs_sec_input">Input</string>
     <string name="vs_sec_debug">Debug</string>
+    <string name="vs_expand" tools:ignore="MissingTranslation">Expand menu</string>
+    <string name="vs_vr_headset" tools:ignore="MissingTranslation">VR headset</string>
+    <string name="vs_vr_headset_sub" tools:ignore="MissingTranslation">Emulate a VR headset connected to the VM. Configures VR dock and headset sysfs switch state and system properties.</string>
+    <string name="m_vr_headset" tools:ignore="MissingTranslation">VR headset manager</string>
+    <string name="vr_connected" tools:ignore="MissingTranslation">VR headset connected</string>
+    <string name="vr_connected_sub" tools:ignore="MissingTranslation">Connect or disconnect the emulated VR headset</string>
+    <string name="vr_type_title" tools:ignore="MissingTranslation">VR headset model</string>
+    <string name="vr_status_connected" tools:ignore="MissingTranslation">Connected as %1$s</string>
+    <string name="vr_status_disconnected" tools:ignore="MissingTranslation">VR headset disconnected</string>
+    <string name="vs_samsung_dex" tools:ignore="MissingTranslation">Emulate Samsung DeX</string>
+    <string name="vs_samsung_dex_sub" tools:ignore="MissingTranslation">Adds a Samsung DeX option to the VM ⋮ menu to toggle DeX connection and choose between DeX Station, DeX Pad, Wireless DeX, or a monitor connection.</string>
+    <string name="m_samsung_dex" tools:ignore="MissingTranslation">Samsung DeX</string>
+    <string name="dex_connected" tools:ignore="MissingTranslation">DeX connected</string>
+    <string name="dex_connected_sub" tools:ignore="MissingTranslation">Connect or disconnect emulated Samsung DeX</string>
+    <string name="dex_type_title" tools:ignore="MissingTranslation">Connection type</string>
+    <string name="dex_type_station" tools:ignore="MissingTranslation">DeX Station</string>
+    <string name="dex_type_pad" tools:ignore="MissingTranslation">DeX Pad</string>
+    <string name="dex_type_wireless" tools:ignore="MissingTranslation">Wireless DeX</string>
+    <string name="dex_type_monitor" tools:ignore="MissingTranslation">Monitor connection</string>
+    <string name="dex_status_connected" tools:ignore="MissingTranslation">Connected via %1$s</string>
+    <string name="dex_status_disconnected" tools:ignore="MissingTranslation">DeX disconnected</string>
+    <string name="vs_desktop_mode" tools:ignore="MissingTranslation">Emulate Android desktop mode</string>
+    <string name="vs_desktop_mode_sub" tools:ignore="MissingTranslation">Adds a desktop mode toggle to the VM ⋮ menu to switch Android desktop mode on or off. Available on Android 16 QPR3 (SDK 36.1) or newer.</string>
+    <string name="m_desktop_mode_on" tools:ignore="MissingTranslation">Enable desktop mode</string>
+    <string name="m_desktop_mode_off" tools:ignore="MissingTranslation">Disable desktop mode</string>
+    <string name="m_desktop_mode_enabled_toast" tools:ignore="MissingTranslation">Android desktop mode enabled</string>
+    <string name="m_desktop_mode_disabled_toast" tools:ignore="MissingTranslation">Android desktop mode disabled</string>
+    <string name="vs_contract" tools:ignore="MissingTranslation">Collapse menu</string>
+    <string name="vs_resize" tools:ignore="MissingTranslation">Drag to resize window</string>
+    <string name="vs_columns" tools:ignore="MissingTranslation">Columns</string>
+    <string name="vs_col_auto" tools:ignore="MissingTranslation">Auto</string>
+    <string name="vs_col_n" tools:ignore="MissingTranslation">%1$d Col</string>
+    <string name="m_gps">GPS manager</string>
+    <string name="vs_gps">Emulated GPS</string>
+    <string name="vs_gps_sub">Gives the guest a GPS receiver and adds a GPS manager to the ⋮ menu: type coordinates, pick a point on a map or let the position move, while the VM runs. Apps get a real GPS fix with satellites and NMEA, not a mock location. If they report no GPS, switch Location on in the guest. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, AV1, MPEG-4, H.263) and its audio codecs (AAC, MP3, FLAC, Opus) run on this phone’s codecs instead of slow software ones. Works where the guest has an OMX codec service: Android 8–10 (the engine brings one) and any newer firmware that includes it. Other guests keep software codecs. If video or sound stops, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Guest GPS receiver connected.</string>
+    <string name="gps_guest_waiting">Waiting for the guest\'s GPS receiver (it connects once the guest has booted).</string>
+    <string name="gps_now">Guest is at %1$s</string>
+    <string name="gps_lat">Latitude</string>
+    <string name="gps_lon">Longitude</string>
+    <string name="gps_alt">Altitude (m)</string>
+    <string name="gps_acc">Accuracy (m)</string>
+    <string name="gps_apply">Set position</string>
+    <string name="gps_map">Pick on map</string>
+    <string name="gps_paste">Paste</string>
+    <string name="gps_paste_bad">The clipboard has no coordinates. Use \"lat, lon\", degrees-minutes-seconds or a map link.</string>
+    <string name="gps_places">Places</string>
+    <string name="gps_signal">GPS signal</string>
+    <string name="gps_signal_sub">Off: the guest gets no fixes, like a tunnel or a basement.</string>
+    <string name="gps_move">Move</string>
+    <string name="gps_heading">Heading (°, 0 = north)</string>
+    <string name="gps_start">Start</string>
+    <string name="gps_stop">Stop</string>
+    <string name="gps_moving">Moving: heading %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Walk</string>
+    <string name="gps_pace_run">Run</string>
+    <string name="gps_pace_bike">Bike</string>
+    <string name="gps_pace_city">City</string>
+    <string name="gps_pace_highway">Highway</string>
+    <string name="gps_pace_train">Train</string>
+    <string name="gps_err_range">Latitude must be −90…90, longitude −180…180, accuracy 0…5000 m, altitude a number or empty.</string>
+    <string name="gps_err_heading">The heading is a number from 0 to 360.</string>
+    <string name="gps_log">Activity</string>
+    <string name="gps_log_empty">Nothing yet.</string>
+    <string name="gps_copy">Copy</string>
+    <string name="gps_clear">Clear</string>
+    <string name="gps_log_typed">position typed</string>
+    <string name="gps_log_map">picked on the map</string>
+    <string name="gps_map_title">Pick a location</string>
+    <string name="gps_map_hint">Tap the map to drop a pin. Blue: where the guest is.</string>
+    <string name="gps_map_picked">Pin at %1$s</string>
+    <string name="gps_map_use">Use this location</string>
+    <string name="gps_map_online">Street map</string>
+    <string name="gps_map_attr_online">© OpenStreetMap contributors. Tiles are cached on the phone; outlines work offline.</string>
+    <string name="gps_map_attr_offline">Offline outlines: Natural Earth (public domain). Switch on the street map for detail.</string>
+    <string name="m_nfc">NFC manager</string>
+    <string name="vs_nfc">Emulated NFC</string>
+    <string name="vs_nfc_sub">Gives the guest an NFC adapter and adds an NFC manager to the ⋮ menu: feed it virtual tags or the phone\'s own reader. Android 4.4–13. Applies at the next full boot.</string>
+    <string name="nfc_mode_emulated">Emulated</string>
+    <string name="nfc_mode_host">Phone NFC</string>
+    <string name="nfc_mode_emulated_hint">Compose a virtual tag, put it in front of the guest and watch what the guest does with it.</string>
+    <string name="nfc_mode_host_hint">Hold a real tag to the back of the phone; the guest reads, writes and talks to that tag.</string>
+    <string name="nfc_guest_linked">Guest NFC service connected.</string>
+    <string name="nfc_guest_waiting">Waiting for the guest NFC service (it starts with the system).</string>
+    <string name="nfc_guest_adapter">NFC on in the guest</string>
+    <string name="nfc_host_none">This phone has no NFC reader.</string>
+    <string name="nfc_host_off">NFC is switched off on the phone.</string>
+    <string name="nfc_host_on">Phone NFC is on: tags are read while this window is open.</string>
+    <string name="nfc_open_settings">Open NFC settings</string>
+    <string name="nfc_allow_writes">Let the guest write to the phone\'s tags</string>
+    <string name="nfc_allow_writes_sub">Off by default: a guest app could overwrite a real card. Making a tag read-only is never allowed.</string>
+    <string name="nfc_tag_type">Tag</string>
+    <string name="nfc_kind_ntag">NTAG215 (Type 2)</string>
+    <string name="nfc_kind_type4">Type 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP card</string>
+    <string name="nfc_kind_blank">Blank</string>
+    <string name="nfc_c_text">Text</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME type</string>
+    <string name="nfc_c_payload">Payload</string>
+    <string name="nfc_c_hex">Raw NDEF (hex)</string>
+    <string name="nfc_aar">Android app record (package)</string>
+    <string name="nfc_aar_hint">Optional: Android opens this app when the tag is read</string>
+    <string name="nfc_script">APDU script</string>
+    <string name="nfc_script_hint">command prefix = response, hex, one per line; * answers everything else</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Leave empty for a random one</string>
+    <string name="nfc_err_hex">The hex is not a valid NDEF message.</string>
+    <string name="nfc_err_uid">The UID must be %1$d bytes of hex.</string>
+    <string name="nfc_tap">Tap</string>
+    <string name="nfc_hold">Hold</string>
+    <string name="nfc_remove">Remove tag</string>
+    <string name="nfc_beam_out">Beam: ask the guest to send</string>
+    <string name="nfc_beam_in">Beam: send to the guest</string>
+    <string name="nfc_in_range">In range: %1$s, UID %2$s</string>
+    <string name="nfc_log">Activity</string>
+    <string name="nfc_log_empty">Nothing yet. Output of the guest (what it writes, sends or asks the tag) appears here.</string>
+    <string name="nfc_copy">Copy</string>
+    <string name="nfc_clear">Clear</string>
+    <string name="nfc_send_to_vm" tools:ignore="MissingTranslation">Send to running VM</string>
+    <string name="target_vm" tools:ignore="MissingTranslation">Target VM</string>
+    <string name="this_vm_current" tools:ignore="MissingTranslation">This VM (Current)</string>
+    <string name="vm_slot_target_label" tools:ignore="MissingTranslation">Slot %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm" tools:ignore="MissingTranslation">SMS sent to target VM</string>
+    <string name="m_call_sent_to_vm" tools:ignore="MissingTranslation">Call sent to target VM</string>
+    <string name="vs_sim_autoroute_intervm" tools:ignore="MissingTranslation">Auto-route calls &amp; SMS between VMs</string>
+    <string name="vs_sim_autoroute_intervm_sub" tools:ignore="MissingTranslation">When calling or texting a phone number set on another running VM, automatically route the action to that VM</string>
+    <string name="storage_ignore_title">Are you sure you want to ignore?</string>
+    <string name="storage_ignore_text">This might cause unexpected issues</string>
+    <string name="import_view_log">View log</string>
+    <string name="import_log_title">Import log</string>
+    <string name="import_log_copy">Copy</string>
+    <string name="import_log_share">Share</string>
+    <string name="import_log_close">Close</string>
+    <string name="import_log_copied">Log copied</string>
+    <string name="cap_section">Screenshots and recordings</string>
+    <string name="cap_section_sub">Where the files from a machine\'s screen are saved. Chosen separately for screenshots and recordings.</string>
+    <string name="cap_screenshots_title">Screenshot folder</string>
+    <string name="cap_videos_title">Screen recording folder</string>
+    <string name="cap_machine">machine</string>
+    <string name="cap_mode_phone">Phone (default)</string>
+    <string name="cap_mode_guest">Machine\'s own folder</string>
+    <string name="cap_mode_custom">Custom folder</string>
+    <string name="cap_custom_label">Folder path</string>
+    <string name="cap_custom_empty">Custom folder (not set)</string>
+    <string name="cap_custom_hint">A path from the phone\'s storage, e.g. /sdcard/DCIM/Emulator. Or tap Browse and press and hold a folder to pick it.</string>
+    <string name="cap_browse">Browse…</string>
+    <string name="cap_fallback_note">If the chosen folder cannot be written, the phone\'s default folder is used instead.</string>
+    <string name="as_import" tools:ignore="MissingTranslation">Firmware import</string>
+    <string name="as_import_threads" tools:ignore="MissingTranslation">Import threads</string>
+    <string name="as_import_threads_sub" tools:ignore="MissingTranslation">Threads used when extracting firmware images and unpacking payload.bin (device has %1$d; default: %2$d).</string>
+    <string name="as_import_threads_value" tools:ignore="MissingTranslation">%1$d</string>
+    <string name="as_import_threads_value_default" tools:ignore="MissingTranslation">%1$d (default)</string>
+    <string name="as_import_threads_reset" tools:ignore="MissingTranslation">Reset</string>
 </resources>

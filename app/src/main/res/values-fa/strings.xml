@@ -326,7 +326,7 @@
     <string name="vs_strace">ردیابی فراخوانی‌های سیستمی سرویس‌ها</string>
     <string name="vs_strace_sub">نام سرویس‌ها با ویرگول جدا شوند، مثلاً mediaserver,zygote. این سرویس‌ها را کند می‌کند و ردیابی را در گزارش‌هایشان می‌نویسد. از بوت بعدی اعمال می‌شود.</string>
     <string name="vs_wifi">شبکهٔ Wi-Fi</string>
-    <string name="vs_wifi_sub">اینترنت میزبان را به‌جای اترنت، به‌صورت یک شبکهٔ Wi-Fi متصل به ماشین مجازی نشان می‌دهد. Android 2.3, 4.0–17 (8–17: آزمایشی). از بوت بعدی اعمال می‌شود.</string>
+    <string name="vs_wifi_sub">اینترنت میزبان را به‌جای اترنت، به‌صورت یک شبکهٔ Wi-Fi متصل به ماشین مجازی نشان می‌دهد. Android 1.0–17 (8–17: آزمایشی). از بوت بعدی اعمال می‌شود.</string>
     <string name="vs_wifi_ssid">نام شبکه (SSID)</string>
     <string name="vs_wifi_ssid_sub">حداکثر 32 بایت</string>
     <string name="vs_wifi_ssid_error">نام شبکه نمی‌تواند خالی باشد</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">توقف ضبط</string>
     <string name="as_led">چراغ اعلان</string>
     <string name="as_led_sub">نمایش LED گوشی مهمان بالای صفحه</string>
-    <string name="vs_native32">اجرای ۳۲ بیتی سخت‌افزاری</string>
-    <string name="vs_native32_sub">اجرای مستقیم روی پردازنده (AArch32 EL0) بدون مترجم؛ بسیار سریع‌تر.</string>
-    <string name="vs_native32_unsupported">پردازندهٔ دستگاه از AArch32 EL0 پشتیبانی نمی‌کند؛ از ترجمهٔ QEMU استفاده می‌شود.</string>
     <string name="m_terminal">ترمینال</string>
     <string name="vmos_add_title">افزودن ماشین مجازی</string>
     <string name="vmos_tab_roms">رام‌های نصب‌شده</string>
     <string name="vmos_preset_title">نمایهٔ کارایی</string>
-    <string name="vmos_preset_perf">کارایی</string>
     <string name="vmos_preset_balanced">متعادل</string>
     <string name="vmos_preset_lite">سبک / رم کم</string>
     <string name="lib_title">کتابخانهٔ فرم‌ویر</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">تراشه (SoC) اعلام‌شده به مهمان</string>
     <string name="vs_soc_sub">در /proc/cpuinfo و /sys/devices/soc0 و نیز ویژگی‌های ro.board.platform (همهٔ نسخه‌های اندروید) و ro.soc.model / ro.soc.manufacturer (اندروید ۱۲+) نوشته می‌شود. تعداد هسته‌ها و فرکانس‌های پردازنده از آن پیروی می‌کنند. پس از راه‌اندازی مجدد کامل ماشین مجازی اعمال می‌شود.</string>
     <string name="vs_soc_default">پیش‌فرض (%1$s)</string>
-    <string name="vs_soc_host">این دستگاه (این گوشی)</string>
+    <string name="vs_soc_host">پیش‌فرض</string>
     <string name="vs_soc_custom">سفارشی</string>
     <string name="vs_soc_preset">مجموعهٔ آماده</string>
     <string name="vs_soc_preset_title">تراشه را انتخاب کنید</string>
@@ -578,4 +574,548 @@
     <string name="vs_gl_trace_sub">آخرین ۱۶٬۰۰۰ فراخوانی پل GPU را همراه خطای GL و وضعیت هر رسم در حافظه نگه می‌دارد و آن‌ها را به‌صورت gl-trace.txt به خروجی گزارش‌ها می‌افزاید. رسم را کمی کند می‌کند، پس معمولاً خاموش بگذارید. صفحه‌ای را که بد رسم می‌شود باز کنید، سپس گزارش‌ها را خروجی بگیرید. در راه‌اندازی بعدی اعمال می‌شود.</string>
     <string name="vs_folder_share">اشتراک‌گذاری پوشه</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">ویژگی‌های اضافی بوت</string>
+    <string name="vs_boot_props_sub">در هر خط یک key=value، هنگام بوت مانند بوت‌لودر گوشی به سیستم داده می‌شود (MIUI نام، منطقه، پس‌زمینه‌ها و برنامه‌های پیش‌نصب‌شده را از آن‌ها انتخاب می‌کند). آن‌ها را با getprop از گوشی واقعی کپی کنید، مثلاً ro.boot.hwc، ro.boot.hwversion و ro.boot.product.hardware.sku. در بوت بعدی اعمال می‌شود.</string>
+    <string name="vs_wifi_network_n">شبکه %1$d</string>
+    <string name="vs_wifi_extra_dup">این نام قبلاً توسط شبکه دیگری استفاده شده است</string>
+    <string name="vs_wifi_extra_remove">حذف</string>
+    <string name="vs_wifi_count">تعداد شبکه‌ها</string>
+    <string name="vs_wifi_count_sub">+ شبکه‌ای در انتها اضافه می‌کند، − آخری را حذف می‌کند</string>
+    <string name="vs_wifi_security">امنیت</string>
+    <string name="vs_wifi_sec_none">بدون (باز)</string>
+    <string name="vs_wifi_secure_sub">۸ تا ۶۳ نویسه</string>
+    <string name="vs_wifi_password_need">از ۸ تا ۶۳ نویسه استفاده کنید</string>
+    <string name="vs_wifi_auto">اتصال خودکار</string>
+    <string name="vs_wifi_auto_sub">هنگام بوت به اولین شبکه می‌پیوندد. خاموش: ماشین مجازی بدون Wi-Fi (بدون اینترنت) شروع می‌شود تا در تنظیمات خودش به شبکه‌ای بپیوندید. تغییرات شبکه‌ها هنگام اجرای ماشین اعمال می‌شود.</string>
+    <string name="vs_wifi_speed">محدودیت سرعت</string>
+    <string name="vs_wifi_speed_hint">مثلاً ۵۰</string>
+    <string name="vs_wifi_speed_none">بدون محدودیت</string>
+    <string name="vs_wifi_speed_set">سرعت پیوند %1$s</string>
+    <string name="vs_wifi_speed_error">یک عدد وارد کنید (حداکثر ۲۰۰۰ Gbps)</string>
+    <string name="vs_ota_needs_base">این یک به‌روزرسانی A/B است (payload.bin). برای بازسازی تصویر قدیمی %1$s برنامه به فریمور کاملی که این VM از آن وارد شده نیاز دارد (فایل OTA zip یا payload.bin آن). فقط خوانده می‌شود و هنگام به‌روزرسانی به فضای آزاد نیاز دارد.</string>
+    <string name="vs_ota_pick_base">انتخاب فریمور پایه…</string>
+    <string name="vs_ota_base_chosen">فریمور پایه انتخاب شد (برای تغییر ضربه بزنید)</string>
+    <string name="vs_wifi_band">باند فرکانسی</string>
+    <string name="vs_wifi_standard">استاندارد Wi-Fi</string>
+    <string name="ota_auto_title">به‌روزرسانی سیستم</string>
+    <string name="ota_auto_preparing">بررسی بسته به‌روزرسانی…</string>
+    <string name="ota_auto_working">نصب به‌روزرسانی… %1$s</string>
+    <string name="ota_auto_failed_title">به‌روزرسانی نصب نشد</string>
+    <string name="ota_auto_failed">%1$s\n\nسیستم به همان حالت ماند.</string>
+    <string name="ota_auto_boot">راه‌اندازی سیستم</string>
+    <string name="ota_auto_recovery">باز کردن recovery</string>
+    <string name="th_brand_other">برندهای دیگر</string>
+    <string name="sk_dpi">چگالی (dpi)</string>
+    <string name="sk_dpi_sub">خالی = خودکار: گوشی واقعی که این پوسته به نام آن است، در غیر این صورت تخمین از روی اندازه.</string>
+    <string name="sk_dpi_auto">خالی = خودکار (%1$d dpi برای این اندازه).</string>
+    <string name="sk_cutout">بریدگی دوربین</string>
+    <string name="sk_cutout_none">بدون</string>
+    <string name="sk_cutout_notch">ناچ (iPhone X)</string>
+    <string name="sk_cutout_punch_center">حفره وسط (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">حفره چپ (Galaxy S10)</string>
+    <string name="sk_cutout_drop">ناچ قطره‌ای</string>
+    <string name="sk_overlay_pick">تصویر پوششی…</string>
+    <string name="sk_overlay_remove">حذف پوشش</string>
+    <string name="sk_overlay_note">یک PNG با نواحی شفاف، کشیده روی صفحه سیستم این پوسته و پس از بریدگی رسم می‌شود. فقط یک نقاشی: سیستم همچنان کل صفحه را می‌بیند.</string>
+    <string name="nav_dock">اتصال نوار دکمه شناور</string>
+    <string name="vs_sec_emulation">شبیه‌سازی</string>
+    <string name="vs_sec_memory">حافظه</string>
+    <string name="vs_sec_os_behavior">رفتار سیستم‌عامل</string>
+    <string name="vs_sec_hardware">سخت‌افزار</string>
+    <string name="vs_sec_os_image">تصویر سیستم‌عامل</string>
+    <string name="vs_sec_input">ورودی</string>
+    <string name="vs_sec_debug">اشکال‌زدایی</string>
+    <string name="vs_vpn">برنامه‌های VPN</string>
+    <string name="vs_vpn_sub">به برنامه VPN داخل سیستم اجازه می‌دهد تونل خودش را بسازد. تا وقتی تونل فعال است، TCP، UDP و DNS (IPv4 و IPv6) از آن عبور می‌کنند. هنگام روشن بودن اشکال‌زدا HTTP خاموش است. در شروع کامل بعدی اعمال می‌شود.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">خودکار</string>
+
+    <string name="setting_btn_export">برون‌برد…</string>
+
+    <string name="setting_btn_import">درون‌برد…</string>
+
+    <string name="setting_btn_browse">مرور…</string>
+
+    <string name="setting_btn_reset">بازنشانی…</string>
+
+    <string name="vm_export_sub">این VM را به‌صورت فایل ‎.aessvm‎ ذخیره کنید تا بتوانید پشتیبان بگیرید یا به دستگاه دیگری منتقل کنید. انتخاب اینکه سیستم، تنظیمات VM و داده‌های کاربر گنجانده شود یا نه با شماست.</string>
+
+    <string name="vm_import_settings_sub">تنظیمات VM را از فایل ‎.aessvm‎ در این VM بارگذاری کنید. فریمور و داده‌های این VM تغییر نمی‌کند.</string>
+
+    <string name="vmf_browse_sub">فایل‌های داخل این VM را ببینید. آن‌ها را به دستگاه خود کپی کنید، از دستگاه فایل اضافه کنید و فایل‌ها و پوشه‌ها را بسازید، تغییر نام دهید یا حذف کنید.</string>
+
+    <string name="vm_reset_sub">برنامه‌های مهمان، حساب‌ها، تنظیمات و داده‌های داخلی (‎/data‎ و ‎/cache‎) را برای همیشه حذف می‌کند. فریمور، تنظیمات VM و پوشه مشترک کارت SD می‌ماند. ابتدا VM را خاموش کنید.</string>
+
+    <string name="vmf_import_host">درون‌برد فایل‌ها از دستگاه</string>
+
+    <string name="vmf_importing">در حال درون‌برد فایل‌ها…</string>
+
+    <string name="vmf_import_destination">فایل‌ها در ‎/data/local/tmp‎ داخل VM کپی می‌شوند. ابتدا همه VMهای در حال اجرا را متوقف کنید.</string>
+
+    <string name="vmf_import_done">%1$d فایل درون‌برد شد.</string>
+
+    <string name="vs_skin">پوسته صفحه‌نمایش</string>
+
+    <string name="vs_skin_default">پوسته پیش‌فرض: %1$s</string>
+
+    <string name="vs_skin_size">صفحه پیش‌فرض مهمان: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">وضوح پوسته (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">وضوح پوسته (این پوسته هیچ مقداری نمی‌دهد)</string>
+
+    <string name="th_vm_title">پوسته برای این VM</string>
+
+    <string name="th_vm_sub">یک پوسته دستگاه فقط برای این VM انتخاب کنید یا پوسته پیش‌فرض را بگذارید. پوسته صفحه مهمان را به وضوح تلفن یا تبلتی که نمایش می‌دهد تنظیم می‌کند.</string>
+
+    <string name="th_vm_default">پوسته پیش‌فرض</string>
+
+    <string name="th_vm_default_sub">اکنون: %1$s (در تنظیمات برنامه انتخاب شده)</string>
+
+    <string name="th_default_hint">این پوسته پیش‌فرض هر VM است؛ هر VM می‌تواند در تنظیمات خود پوسته خودش را داشته باشد. هر پوسته اندازه صفحه مهمان دستگاه واقعی‌ای که نمایش می‌دهد را ذکر می‌کند.</string>
+
+    <string name="vi_mouse">ماوس</string>
+
+    <string name="vi_mouse_sub">یک تاچ‌پد شبیه‌سازی‌شده جای صفحه لمسی را می‌گیرد: صفحه به پد ماوس تبدیل می‌شود. در بوت کامل بعدی اعمال می‌شود.</string>
+
+    <string name="vi_keyboard_sub">یک صفحه‌کلید سخت‌افزاری شبیه‌سازی‌شده و یک دکمه صفحه‌کلید (یا کلیدهایی که پوسته می‌کشد). لمس و ماوس همان‌طور می‌مانند. در بوت کامل بعدی اعمال می‌شود.</string>
+
+    <string name="sk_key_mode">تغییر حالت نمایش</string>
+
+    <string name="sk_key_mode_short">حالت</string>
+
+    <string name="sk_key_spen">کلید S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">دکمه کناری S-Pen</string>
+
+    <string name="sk_key_spen_button_short">دکمه قلم</string>
+
+    <string name="sk_keys_keyboard">کلیدهای صفحه‌کلید</string>
+
+    <string name="sk_keys_keypad">کلیدهای صفحه‌کلید عددی</string>
+
+    <string name="sk_keys_gamepad">کلیدهای گیم‌پد (Xperia Play)</string>
+
+    <string name="sk_keys_back">بازگشت</string>
+
+    <string name="sk_mode_n">حالت %1$d</string>
+
+    <string name="sk_mode_add">افزودن حالت نمایش دوم</string>
+
+    <string name="sk_mode_remove">حذف حالت نمایش دوم</string>
+
+    <string name="sk_pad_sub">یک کلید انتخاب کنید، سپس کادر زرد را در تصویر روی آن بکشید. تا زمانی که آن روش ورودی در تنظیمات دستگاه روشن باشد کار می‌کند؛ پنجره شناورش باز نمی‌شود.</string>
+
+    <string name="sk_help">راهنما</string>
+
+    <string name="sk_help_next">بعدی</string>
+
+    <string name="sk_help_done">پایان</string>
+
+    <string name="sk_help_skip">رد کردن</string>
+
+    <string name="sk_help_page">%1$d از %2$d</string>
+
+    <string name="sk_help_1_t">۱. تصویر گوشی را اضافه کنید</string>
+
+    <string name="sk_help_2_t">۲. صفحه را تنظیم کنید</string>
+
+    <string name="sk_help_3_t">۳. وضوح و چگالی</string>
+
+    <string name="sk_help_4_t">۴. کلیدها روی تصویر</string>
+
+    <string name="sk_help_5_t">۵. LED، بریدگی و سبک</string>
+
+    <string name="sk_help_6_t">۶. حالت نمایش دوم (اختیاری)</string>
+
+    <string name="sk_help_1">روی «افزودن PNG جدید» (پایین راست) بزنید و تصویر یک گوشی را انتخاب کنید. PNG با صفحه شفاف بهترین نتیجه را می‌دهد. برنامه خودش سعی می‌کند صفحه را پیدا کند.</string>
+
+    <string name="sk_help_2">ناحیه آبی جایی است که صفحه مهمان نمایش داده می‌شود. برای جابه‌جایی آن را بکشید، برای تغییر اندازه نقطه سفید گوشه را بکشید. «یافتن خودکار صفحه» در منوی ⋮ دوباره تلاش می‌کند.</string>
+
+    <string name="sk_help_3">روی «انتخاب وضوح» (پایین چپ) بزنید و اندازه صفحه و dpi گوشی داخل تصویر را تنظیم کنید. ناحیه آبی هنگام تغییر اندازه این شکل را نگه می‌دارد. برای مقدار خودکار، dpi را خالی بگذارید.</string>
+
+    <string name="fb_title_save">ذخیره در پوشه</string>
+
+    <string name="fb_file_name">نام فایل</string>
+
+    <string name="fb_replace_title">فایل جایگزین شود؟</string>
+
+    <string name="fb_replace_text">%1$s از قبل در این پوشه هست. جایگزین شود؟</string>
+
+    <string name="fb_replace">جایگزینی</string>
+
+    <string name="fb_not_writable">نوشتن در این پوشه ممکن نیست. پوشه دیگری انتخاب کنید.</string>
+
+    <string name="fb_search_truncated">اولین %1$d نتیجه نمایش داده می‌شود. برای محدودتر کردن جستجو بخش بیشتری از نام را بنویسید.</string>
+
+    <string name="m_install_app">نصب برنامه از گوشی…</string>
+
+    <string name="m_install_app_sub">APK برنامه‌ای که از قبل روی این گوشی نصب است را در سیستم کپی و نصب کنید.</string>
+
+    <string name="m_install_app_title">یک برنامه از این گوشی انتخاب کنید</string>
+
+    <string name="m_install_app_search">جستجوی برنامه‌ها</string>
+
+    <string name="m_install_app_empty">برنامه‌ای یافت نشد</string>
+
+    <string name="m_install_app_done">%1$s نصب شد</string>
+
+    <string name="m_install_app_start">در حال نصب %1$s…</string>
+
+    <string name="m_install_app_no_apk">APK این برنامه خوانده نمی‌شود</string>
+
+    <string name="m_install_obb">در حال کپی داده‌های بازی…</string>
+
+    <string name="m_install_bundle_empty">در این فایل APK قابل نصبی یافت نشد</string>
+
+    <string name="m_install_bundle_needs_api21">این فایل به چند APK تقسیم شده و به Android 5.0 یا جدیدتر نیاز دارد</string>
+
+    <string name="m_install_abi_hint">کتابخانه‌های نیتیو برنامه (%1$s) با این سیستم نمی‌خوانند، پس شاید اجرا نشود.</string>
+
+    <string name="catalog_search">جستجوی ROM</string>
+
+    <string name="catalog_search_hint">نام، نسخه، سازنده، توضیحات</string>
+
+    <string name="catalog_search_close">بستن جستجو</string>
+
+    <string name="catalog_search_clear">پاک کردن جستجو</string>
+
+    <string name="catalog_search_empty">هیچ ROMی با جستجوی شما مطابقت ندارد.</string>
+
+    <string name="vmf_add_from_device">افزودن فایل از دستگاه</string>
+
+    <string name="vmf_replace_from_device">جایگزینی از دستگاه</string>
+
+    <string name="vmf_replace_confirm_title">فایل جایگزین شود؟</string>
+
+    <string name="vmf_replace_confirm">«%1$s» در VM با «%2$s» از دستگاه جایگزین شود؟ محتوای قبلی از بین می‌رود.</string>
+
+    <string name="vmf_result_added">افزوده شد: %1$d. نام اشغال‌شده شماره گرفت.</string>
+
+    <string name="vmf_result_replaced">«%1$s» جایگزین شد.</string>
+
+    <string name="vmf_working_add">در حال افزودن…</string>
+
+    <string name="vmf_working_replace">در حال جایگزینی…</string>
+
+    <string name="sk_help_6">«افزودن حالت نمایش دوم» در منوی ⋮ به پوسته ظاهر دیگری می‌دهد، مثلاً صفحه‌کلید کشیده‌شده یا دستگاه تاشوی باز. با چیپ‌ها بین حالت ۱ و حالت ۲ جابه‌جا شوید تا هر یک را ویرایش کنید و به هر کدام کلید «تغییر حالت نمایش» بیفزایید تا VM بتواند عوض کند. در پایان ذخیره را بزنید. این راهنما همیشه پشت ? بالاست.</string>
+
+    <string name="vmf_replace_not_file">فقط یک فایل معمولی جایگزین می‌شود.</string>
+
+    <string name="vi_xperia_play_sub">شمارنده اسلایدر Xperia Play را در مهمان ثبت می‌کند و دکمه‌ای در نوار ناوبری می‌افزاید که صفحه‌کلید عددی را بیرون و داخل می‌کشد. تا وقتی بیرون است، گیم‌پد شناور کلیدهایش را به مهمان می‌فرستد و فریمور اسلایدر را باز می‌بیند (قفل صفحه دور زده می‌شود). تاچ‌پدهای آنالوگ شبیه‌سازی نمی‌شوند. فقط برای R800؛ نیاز به راه‌اندازی مجدد کامل VM دارد.</string>
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+
+    <string name="sk_help_4">از منوی ⋮ «افزودن کلید سخت‌افزاری» را بزنید: Back، Home، صفحه‌کلید، صفحه‌کلید عددی، گیم‌پد یا کلید S-Pen. زیر صفحه یک کادر زرد ظاهر می‌شود: آن را روی دکمه در تصویر بکشید و اندازه‌اش را تغییر دهید. لمس آن نقطه در VM کلید را می‌زند و پنجره شناورش نمایش داده نمی‌شود. برای انتخاب، روی کادر بزنید، سپس «حذف کلید انتخاب‌شده».</string>
+
+    <string name="sk_help_5">نقطه قرمز LED را به محل چراغ اعلان گوشی بکشید. آیکون اسلایدرها (پایین راست) رنگ‌ها، گوشه‌های صفحه، بریدگی دوربین و تصویر پوششی را باز می‌کند.</string>
+
+    <string name="vi_xperia_play">اسلایدر و گیم‌پد Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">گیم‌پد Xperia Play را بیرون بکشید</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">رندرکننده Vulkan</string>
+    <string name="vs_vulkan_sub">به مهمان‌های ۶۴ بیتی Android 7.0+ یک درایور Vulkan 1.0 می‌دهد که روی GPU گوشی اجرا می‌شود. آزمایشی. از راه‌اندازی بعدی اعمال می‌شود.</string>
+    <string name="vs_wifi_emulated_ssid_sub">تا ۳۲ واحد UTF-16 یا ۹۶ بایت UTF-8 برای برخی نام‌های Unicode</string>
+    <string name="m_sms_sender_hint">یک شماره تلفن یا نام فرستنده وارد کنید. نام‌هایی که از محدودیت‌های مودم فراتر می‌روند مستقیماً به صندوق ورودی مهمان می‌روند.</string>
+    <string name="m_sms_inbox_saved">پیامک به صندوق ورودی مهمان افزوده شد</string>
+    <string name="vs_sd">کارت SD</string>
+    <string name="vs_sd_off">خاموش (فقط پوشه مشترک)</string>
+    <string name="vs_sd_dir">پوشه میزبان</string>
+    <string name="vs_sd_img">تصویر دیسک (.img)</string>
+    <string name="vs_sd_sub">یک کارت حافظه با اندازه‌ای که انتخاب می‌کنید، پشتیبانی‌شده با یک پوشه در گوشی (پیش‌فرض AEmuPlus-SD در حافظه گوشی). فضای خالی هرگز بیشتر از آنچه گوشی واقعاً دارد نیست و مصرف‌شده = اندازه − خالی: وقتی 254 از 256 گیگابایت گوشی پر است، کارت 16 گیگابایتی 14 از 16 گیگابایت مصرف‌شده نشان می‌دهد. پس از راه‌اندازی مجدد کامل ماشین مجازی اعمال می‌شود.</string>
+    <string name="vs_sd_dir_label">پوشه در گوشی</string>
+    <string name="vs_sd_size">اندازه کارت</string>
+    <string name="vs_sd_custom">سفارشی</string>
+    <string name="vs_sd_custom_hint">اندازه سفارشی (GB)</string>
+    <string name="vs_sd_brand">برند کارت</string>
+    <string name="vs_sd_brand_sub">سازنده‌ای که کارت اعلام می‌کند (شناسه سازنده، شناسه OEM و نام محصول در /sys).</string>
+    <string name="vs_sd_kind">نوع کارت</string>
+    <string name="vs_sd_kind_auto">بر اساس اندازه</string>
+    <string name="vs_sd_kind_sub">SD، SDHC یا SDXC. بر اساس اندازه: SD تا 2 گیگابایت، SDHC تا 32 گیگابایت، SDXC بالاتر از آن.</string>
+    <string name="vs_camera_custom">مشخصات دوربین سفارشی</string>
+    <string name="vs_camera_custom_sub">خاموش: هر آنچه دوربین‌های گوشی ارائه می‌دهند عبور داده می‌شود. روشن: هر دوربین را در زیر تنظیم کنید. مقداری کمتر از مقدار گوشی اعلام می‌شود و کمتر می‌دهد؛ مقداری بیشتر از آن همان‌طور که تنظیم شده اعلام می‌شود و بیشترین چیزی را که گوشی می‌تواند می‌دهد. خالی = مقدار خود گوشی.</string>
+    <string name="vs_camera_none">هیچ دوربین میزبانی پیدا نشد (یا مجوز دوربین هنوز داده نشده است)</string>
+    <string name="vs_camera_rear">پشت</string>
+    <string name="vs_camera_front">جلو</string>
+    <string name="vs_camera_summary">عکس تا %1$s MP (%2$s)، پیش‌نمایش %3$s، ویدیو %4$s، %5$d fps، بزرگ‌نمایی تا %6$.1f×</string>
+    <string name="vs_camera_photo">اندازه عکس (حداکثر)</string>
+    <string name="vs_camera_preview">اندازه پیش‌نمایش</string>
+    <string name="vs_camera_video">اندازه ویدیو</string>
+    <string name="vs_camera_fps">نرخ فریم (حداکثر)</string>
+    <string name="vs_camera_zoom">بزرگ‌نمایی (حداکثر)</string>
+    <string name="vs_camera_host_auto">میزبان (خودکار)</string>
+    <string name="vs_camera_same_preview">مانند پیش‌نمایش</string>
+    <string name="vs_camera_host_value">میزبان: %1$s</string>
+    <string name="vs_camera_modules">ماژول‌های دوربین</string>
+    <string name="vs_camera_lens">دوربین %1$d · %2$s (لنز میزبان %3$s)</string>
+    <string name="vs_camera_gives">(گوشی %1$s می‌دهد)</string>
+    <string name="vs_camera_custom_value">سفارشی</string>
+    <string name="vs_camera_host_details">دوربین گوشی</string>
+    <string name="vs_camera_d_res">وضوح %1$s MP · حداکثر وضوح %2$s MP</string>
+    <string name="vs_camera_d_aperture">دیافراگم f/%1$s</string>
+    <string name="vs_camera_d_focal">فاصله کانونی %1$s میلی‌متر (معادل 35 میلی‌متر %2$s میلی‌متر)</string>
+    <string name="vs_camera_d_sensor">حسگر %1$s × %2$s میلی‌متر، قطر %3$s میلی‌متر، پیکسل ~%4$s µm</string>
+    <string name="vs_camera_d_view">زاویه دید %1$s° (قطری)، %2$s° (افقی) · ضریب برش %3$s×</string>
+    <string name="vs_camera_d_focus">حالت‌های فوکوس: %1$s</string>
+    <string name="vs_camera_d_zoom">بزرگ‌نمایی تا %1$s×</string>
+    <string name="vs_camera_d_iso">ISO ‏%1$d–%2$d</string>
+    <string name="vs_camera_d_misc">فیلتر رنگ %1$s · جهت %2$d° · فلش %3$s</string>
+    <string name="vs_camera_d_video">ویدیو تا %1$s</string>
+    <string name="vs_camera_d_level">سطح Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">ارسال‌شده به مهمان: %1$s</string>
+    <string name="vs_camera_d_formats_host">فقط روی گوشی (هنوز ارسال نشده): %1$s</string>
+    <string name="vs_camera_yes">بله</string>
+    <string name="vs_camera_no">خیر</string>
+    <string name="vs_camera_aperture">دیافراگم (عدد f)</string>
+    <string name="vs_camera_focal">فاصله کانونی (میلی‌متر)</string>
+    <string name="vs_camera_sensor_w">عرض حسگر (میلی‌متر)</string>
+    <string name="vs_camera_iso_min">ISO، کمترین</string>
+    <string name="vs_camera_iso_max">ISO، بیشترین</string>
+    <string name="vs_camera_cfa">فیلتر رنگ</string>
+    <string name="vs_camera_orientation">جهت حسگر</string>
+    <string name="vs_camera_flash">فلش</string>
+    <string name="vs_camera_level">سطح سخت‌افزاری Camera2 اعلام‌شده</string>
+    <string name="vs_camera_level_auto">آنچه این دوربین می‌پذیرد (محدود)</string>
+    <string name="vs_camera_focus_modes">حالت‌های فوکوس</string>
+    <string name="vs_fingerprint">حسگر اثر انگشت</string>
+    <string name="vs_fingerprint_sub">یک حسگر اثر انگشت را در مهمان برای برنامه‌های BiometricPrompt و FingerprintManager شبیه‌سازی می‌کند.</string>
+    <string name="m_fingerprint">حسگر اثر انگشت</string>
+    <string name="m_fingerprint_hint">لمس حسگر اثر انگشت را برای احراز هویت زیستی در برنامه‌های مهمان شبیه‌سازی کنید.</string>
+    <string name="m_fingerprint_id">شناسه انگشت</string>
+    <string name="m_fingerprint_match">لمس (مطابقت)</string>
+    <string name="m_fingerprint_reject">لمس (رد)</string>
+    <string name="m_fingerprint_enroll">ثبت انگشت</string>
+    <string name="m_fingerprint_remove">پاک کردن اثر انگشت‌ها</string>
+    <string name="m_fingerprint_match_sent">لمس منطبق برای انگشت %1$d ارسال شد</string>
+    <string name="m_fingerprint_reject_sent">رویداد لمس ناشناخته ارسال شد</string>
+    <string name="m_fingerprint_enrolled">انگشت %1$d ثبت شد</string>
+    <string name="m_fingerprint_removed">انگشت %1$d پاک شد</string>
+    <string name="vs_scale_1x">مقیاس‌دهی پیکسل 1×</string>
+    <string name="vs_scale_1x_sub">ماشین مجازی را با اندازه پیکسلی پیکربندی‌شده‌اش (پیکسل‌های فیزیکی 1:1) بدون کشیدگی نمایش می‌دهد و فقط اگر پنجره کوچک‌تر باشد آن را کوچک می‌کند. وقتی قاب دستگاه فعال است نادیده گرفته می‌شود.</string>
+    <string name="m_fold_screen">تا کردن صفحه</string>
+    <string name="m_fold_title">حالت صفحه تاشو</string>
+    <string name="m_fold_unfolded">باز (تخت)</string>
+    <string name="m_fold_half">نیمه‌باز (Flex)</string>
+    <string name="m_fold_closed">تاشده (بسته)</string>
+    <string name="m_fold_simulated">حالت صفحه تاشو: %1$s</string>
+    <string name="sk_hide_led">پنهان کردن LED</string>
+    <string name="sk_show_led">نمایش LED</string>
+    <string name="vs_sec_all">همه</string>
+    <string name="vs_expand">گسترش منو</string>
+    <string name="vs_contract">جمع کردن منو</string>
+    <string name="vs_resize">برای تغییر اندازه پنجره بکشید</string>
+    <string name="vs_columns">ستون‌ها</string>
+    <string name="vs_col_auto">خودکار</string>
+    <string name="vs_col_n">%1$d ستون</string>
+    <string name="m_gps">مدیر GPS</string>
+    <string name="vs_gps">GPS شبیه‌سازی‌شده</string>
+    <string name="vs_gps_sub">یک گیرنده GPS به مهمان می‌دهد و یک مدیر GPS به منوی ⋮ اضافه می‌کند: مختصات را تایپ کنید، نقطه‌ای را روی نقشه برگزینید یا بگذارید موقعیت حرکت کند، در حالی که ماشین مجازی اجرا می‌شود. برنامه‌ها یک موقعیت GPS واقعی با ماهواره و NMEA می‌گیرند، نه یک موقعیت ساختگی. اگر گزارش دادند که GPS وجود ندارد، مکان را در مهمان روشن کنید. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">گیرنده GPS مهمان متصل شد.</string>
+    <string name="gps_guest_waiting">در انتظار گیرنده GPS مهمان (پس از بوت شدن مهمان وصل می‌شود).</string>
+    <string name="gps_now">مهمان در %1$s است</string>
+    <string name="gps_lat">عرض جغرافیایی</string>
+    <string name="gps_lon">طول جغرافیایی</string>
+    <string name="gps_alt">ارتفاع (m)</string>
+    <string name="gps_acc">دقت (m)</string>
+    <string name="gps_apply">تنظیم موقعیت</string>
+    <string name="gps_map">انتخاب روی نقشه</string>
+    <string name="gps_paste">جای‌گذاری</string>
+    <string name="gps_paste_bad">کلیپ‌بورد مختصاتی ندارد. از «lat, lon»، درجه-دقیقه-ثانیه یا پیوند نقشه استفاده کنید.</string>
+    <string name="gps_places">مکان‌ها</string>
+    <string name="gps_signal">سیگنال GPS</string>
+    <string name="gps_signal_sub">خاموش: مهمان موقعیتی دریافت نمی‌کند، مثل داخل تونل یا زیرزمین.</string>
+    <string name="gps_move">حرکت</string>
+    <string name="gps_heading">جهت (°، 0 = شمال)</string>
+    <string name="gps_start">شروع</string>
+    <string name="gps_stop">توقف</string>
+    <string name="gps_moving">در حرکت: جهت %1$d°، %2$s km/h</string>
+    <string name="gps_pace_walk">پیاده‌روی</string>
+    <string name="gps_pace_run">دویدن</string>
+    <string name="gps_pace_bike">دوچرخه</string>
+    <string name="gps_pace_city">شهر</string>
+    <string name="gps_pace_highway">بزرگراه</string>
+    <string name="gps_pace_train">قطار</string>
+    <string name="gps_err_range">عرض جغرافیایی باید −90…90، طول جغرافیایی −180…180، دقت 0…5000 m باشد و ارتفاع عدد یا خالی.</string>
+    <string name="gps_err_heading">جهت عددی بین 0 و 360 است.</string>
+    <string name="gps_log">فعالیت</string>
+    <string name="gps_log_empty">هنوز چیزی نیست.</string>
+    <string name="gps_copy">کپی</string>
+    <string name="gps_clear">پاک کردن</string>
+    <string name="gps_log_typed">موقعیت تایپ شد</string>
+    <string name="gps_log_map">روی نقشه انتخاب شد</string>
+    <string name="gps_map_title">انتخاب مکان</string>
+    <string name="gps_map_hint">برای گذاشتن سنجاق روی نقشه بزنید. آبی: جایی که مهمان است.</string>
+    <string name="gps_map_picked">سنجاق در %1$s</string>
+    <string name="gps_map_use">استفاده از این مکان</string>
+    <string name="gps_map_online">نقشه خیابان‌ها</string>
+    <string name="gps_map_attr_online">© مشارکت‌کنندگان OpenStreetMap. کاشی‌ها روی گوشی ذخیره موقت می‌شوند؛ طرح‌های کلی بدون اینترنت کار می‌کنند.</string>
+    <string name="gps_map_attr_offline">طرح‌های کلی آفلاین: Natural Earth (مالکیت عمومی). برای جزئیات، نقشه خیابان‌ها را روشن کنید.</string>
+    <string name="m_nfc">مدیر NFC</string>
+    <string name="vs_nfc">NFC شبیه‌سازی‌شده</string>
+    <string name="vs_nfc_sub">یک آداپتور NFC به مهمان می‌دهد و یک مدیر NFC به منوی ⋮ اضافه می‌کند: به آن برچسب‌های مجازی یا خواننده خود گوشی را بدهید. Android 4.4–13. در بوت کامل بعدی اعمال می‌شود.</string>
+    <string name="nfc_mode_emulated">شبیه‌سازی‌شده</string>
+    <string name="nfc_mode_host">NFC گوشی</string>
+    <string name="nfc_mode_emulated_hint">یک برچسب مجازی بسازید، آن را مقابل مهمان بگذارید و ببینید مهمان با آن چه می‌کند.</string>
+    <string name="nfc_mode_host_hint">یک برچسب واقعی را به پشت گوشی نزدیک کنید؛ مهمان آن برچسب را می‌خواند، روی آن می‌نویسد و با آن ارتباط برقرار می‌کند.</string>
+    <string name="nfc_guest_linked">سرویس NFC مهمان متصل شد.</string>
+    <string name="nfc_guest_waiting">در انتظار سرویس NFC مهمان (با سیستم شروع می‌شود).</string>
+    <string name="nfc_guest_adapter">NFC در مهمان روشن است</string>
+    <string name="nfc_host_none">این گوشی خواننده NFC ندارد.</string>
+    <string name="nfc_host_off">NFC در گوشی خاموش است.</string>
+    <string name="nfc_host_on">NFC گوشی روشن است: تا زمانی که این پنجره باز است برچسب‌ها خوانده می‌شوند.</string>
+    <string name="nfc_open_settings">باز کردن تنظیمات NFC</string>
+    <string name="nfc_allow_writes">اجازه دادن به مهمان برای نوشتن روی برچسب‌های گوشی</string>
+    <string name="nfc_allow_writes_sub">به‌طور پیش‌فرض خاموش: یک برنامه مهمان می‌تواند کارت واقعی را بازنویسی کند. فقط‌خواندنی کردن یک برچسب هرگز مجاز نیست.</string>
+    <string name="nfc_tag_type">برچسب</string>
+    <string name="nfc_kind_ntag">NTAG215 (نوع 2)</string>
+    <string name="nfc_kind_type4">نوع 4</string>
+    <string name="nfc_kind_isodep">کارت ISO-DEP</string>
+    <string name="nfc_kind_blank">خالی</string>
+    <string name="nfc_c_text">متن</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">نوع MIME</string>
+    <string name="nfc_c_payload">بار داده</string>
+    <string name="nfc_c_hex">NDEF خام (هگز)</string>
+    <string name="nfc_aar">رکورد برنامه Android (بسته)</string>
+    <string name="nfc_aar_hint">اختیاری: وقتی برچسب خوانده می‌شود، Android این برنامه را باز می‌کند</string>
+    <string name="nfc_script">اسکریپت APDU</string>
+    <string name="nfc_script_hint">پیشوند دستور = پاسخ، هگز، هر کدام در یک خط؛ * به همه چیزهای دیگر پاسخ می‌دهد</string>
+    <string name="nfc_uid">UID (هگز)</string>
+    <string name="nfc_uid_hint">برای مقدار تصادفی خالی بگذارید</string>
+    <string name="nfc_err_hex">مقدار هگز یک پیام NDEF معتبر نیست.</string>
+    <string name="nfc_err_uid">UID باید %1$d بایت هگز باشد.</string>
+    <string name="nfc_tap">ضربه</string>
+    <string name="nfc_hold">نگه داشتن</string>
+    <string name="nfc_remove">برداشتن برچسب</string>
+    <string name="nfc_beam_out">Beam: از مهمان بخواهید ارسال کند</string>
+    <string name="nfc_beam_in">Beam: ارسال به مهمان</string>
+    <string name="nfc_in_range">در محدوده: %1$s، UID ‏%2$s</string>
+    <string name="nfc_log">فعالیت</string>
+    <string name="nfc_log_empty">هنوز چیزی نیست. خروجی مهمان (آنچه می‌نویسد، می‌فرستد یا از برچسب می‌پرسد) اینجا نمایش داده می‌شود.</string>
+    <string name="nfc_copy">کپی</string>
+    <string name="nfc_clear">پاک کردن</string>
+    <string name="submit_ip_locked_text">این وب‌سایت دانلودهایش را به یک نشانی IP قفل می‌کند. ممکن است پیوند برای شما کار کند، اما هیچ‌کس دیگری نمی‌تواند فایل را دانلود کند، بنابراین نمی‌توانیم این ارسال را پردازش کنیم.\n\nلطفاً ROM را جایی با پیوند مستقیم عمومی بارگذاری کنید. archive.org را پیشنهاد می‌کنیم.</string>
+    <string name="submit_ip_locked_title">این پیوند قابل استفاده نیست</string>
+    <string name="vi_gamepad">دسته بازی</string>
+    <string name="vi_gamepad_left_stick">اهرم چپ</string>
+    <string name="vi_gamepad_right_stick">اهرم راست</string>
+    <string name="vi_gamepad_sub">یک کنترلر بازی خارجی (AEmulator Gamepad) را در سیستم مهمان ثبت می‌کند، گویی دسته‌ای به گوشی وصل شده است، و دکمه‌ای به نوار پیمایش می‌افزاید که کنترلر شناور را باز می‌کند: کلیدهای جهت، A، B، X، Y، L1، R1، ماشه‌های آنالوگ L2 و R2، L3، R3، Select، Mode، Start و دو اهرم آنالوگ. کنترلر فیزیکی متصل به این گوشی نیز آن را هدایت می‌کند. دستگاهی مستقل است، بنابراین لمس و کلیدها همچنان کار می‌کنند و می‌توان آن را با روش‌های ورودی دیگر ترکیب کرد. به Android 3.1 یا جدیدتر و راه‌اندازی مجدد کامل ماشین مجازی نیاز دارد.</string>
+    <string name="vi_gamepad_title">دسته بازی</string>
+    <string name="vi_gamepad_toggle">دسته بازی</string>
+    <string name="vkd_automatic">بازنشانی به خودکار</string>
+    <string name="vkd_cancel">لغو</string>
+    <string name="vkd_extensions">افزونه‌ها</string>
+    <string name="vkd_extensions_hint">افزونه‌ای که GPU گوشی از آن پشتیبانی نمی‌کند، حتی اگر انتخاب شده باشد کنار گذاشته می‌شود.</string>
+    <string name="vkd_hwui_gl">⚠ با این تنظیمات HWUI از طریق GL اجرا می‌شود.</string>
+    <string name="vkd_instance">افزونه نمونه</string>
+    <string name="vkd_required">مورد نیاز hwui روی Vulkan</string>
+    <string name="vkd_save">ذخیره</string>
+    <string name="vkd_save_failed">تنظیمات درایور ذخیره نشد.</string>
+    <string name="vkd_sub">نسخه و افزونه‌هایی که مهمان می‌بیند. برای این سیستم ذخیره و از راه‌اندازی بعدی استفاده می‌شود.</string>
+    <string name="vkd_title">ویرایشگر درایور Vulkan</string>
+    <string name="vkd_version">نسخه گزارش‌شده: %1$s</string>
+    <string name="vkd_version_hint">نسخه‌های خاکستری برای این نسخه Android در دسترس نیستند (پل 1.4 را پیاده‌سازی نکرده است). در گوشی بدون درایور Vulkan 1.3، نسخه‌های 1.2 و 1.3 به‌صورت 1.1 نشان داده می‌شوند. جابه‌جا کردن لغزنده فهرست زیر را بازنشانی می‌کند.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">غیرفعال</string>
+    <string name="vs_selinux_disabled_sub">هسته مهمان هیچ SELinux ندارد: نه خط‌مشی و نه برچسب. برای میان‌افزارهایی که بدون آن بهتر بوت می‌شوند. پس از راه‌اندازی مجدد کامل ماشین مجازی اعمال می‌شود.</string>
+    <string name="vs_selinux_enforcing">اجباری</string>
+    <string name="vs_selinux_enforcing_sub">خط‌مشی واقعاً اعمال می‌شود، مانند گوشی فروشگاهی. سخت‌گیرانه‌تر از شرایطی است که شبیه‌سازی با آن آزموده شده، بنابراین ممکن است برخی برنامه‌ها یا سرویس‌ها رد شوند. پس از راه‌اندازی مجدد کامل ماشین مجازی اعمال می‌شود.</string>
+    <string name="vs_selinux_permissive">آسان‌گیر</string>
+    <string name="vs_selinux_permissive_sub">خط‌مشی SELinux خود میان‌افزار بارگذاری و بررسی می‌شود، اما هیچ‌گاه چیزی رد نمی‌شود؛ تخلف‌ها فقط ثبت می‌شوند. پس از راه‌اندازی مجدد کامل ماشین مجازی اعمال می‌شود.</string>
+    <string name="storage_ignore_title">مطمئنید می‌خواهید نادیده بگیرید؟</string>
+    <string name="storage_ignore_text">این کار ممکن است مشکلات غیرمنتظره‌ای ایجاد کند</string>
+    <string name="import_retry">تلاش دوباره</string>
+    <string name="import_retry_missing">تلاش دوباره ممکن نیست: %1$s دیگر وجود ندارد. وارد کردن را دوباره از پرونده یا فهرست آغاز کنید.</string>
+    <string name="vs_socks">پراکسی</string>
+    <string name="vs_socks_sub">اتصال‌های TCP مهمان را از طریق پراکسی می‌فرستد: SOCKS5، HTTP (CONNECT) یا HTTPS (CONNECT روی TLS؛ گواهی پراکسی بررسی می‌شود). نام‌ها را پراکسی تفکیک می‌کند، نه این گوشی. UDP، ICMP و IPv6 از آن عبور نمی‌کنند (UDP و IPv6 مستقیم خارج می‌شوند). پراکسی‌های HTTP و HTTPS از ورود Basic استفاده می‌کنند. همراه با اشکال‌زدای HTTP و برنامه‌های VPN کار می‌کند: وقتی تونل VPN برقرار است، ترافیک مهمان وارد تونل می‌شود. از راه‌اندازی کامل بعدی اعمال می‌شود.</string>
+    <string name="vs_socks_host">نشانی پراکسی</string>
+    <string name="vs_socks_need_host">نام میزبان یا نشانی IP پراکسی را وارد کنید.</string>
+    <string name="vs_socks_port">درگاه پراکسی</string>
+    <string name="vs_socks_need_port">درگاهی از 1 تا 65535 وارد کنید.</string>
+    <string name="vs_socks_user">نام کاربری (اختیاری)</string>
+    <string name="vs_socks_pass">گذرواژه</string>
+    <string name="vs_a32jit">‏A32 JIT برای برنامه‌های 32 بیتی (آزمایشی)</string>
+    <string name="vs_a32jit_sub">کد 32 بیتی ARM را با یک JIT جدید به‌جای مترجم QEMU اجرا می‌کند. اگر برنامه‌ها از کار می‌افتند یا درست کار نمی‌کنند، آن را خاموش کنید. از راه‌اندازی بعدی اعمال می‌شود.</string>
+    <string name="vs_vr_headset">هدست واقعیت مجازی</string>
+    <string name="vs_vr_headset_sub">شبیه‌سازی هدست واقعیت مجازی متصل به ماشین مجازی. وضعیت کلیدهای sysfs داک و هدست و ویژگی‌های سیستم را پیکربندی می‌کند.</string>
+    <string name="m_vr_headset">مدیریت هدست واقعیت مجازی</string>
+    <string name="vr_connected">هدست واقعیت مجازی وصل شد</string>
+    <string name="vr_connected_sub">اتصال یا قطع هدست شبیه‌سازی‌شده</string>
+    <string name="vr_type_title">مدل هدست واقعیت مجازی</string>
+    <string name="vr_status_connected">متصل به‌عنوان %1$s</string>
+    <string name="vr_status_disconnected">هدست واقعیت مجازی قطع است</string>
+    <string name="vs_samsung_dex">شبیه‌سازی Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">گزینهٔ Samsung DeX را به منوی ⋮ ماشین مجازی اضافه می‌کند تا اتصال DeX را تغییر دهید و بین DeX Station، DeX Pad، DeX بی‌سیم یا اتصال نمایشگر انتخاب کنید.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">‏DeX وصل شد</string>
+    <string name="dex_connected_sub">اتصال یا قطع Samsung DeX شبیه‌سازی‌شده</string>
+    <string name="dex_type_title">نوع اتصال</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">‏DeX بی‌سیم</string>
+    <string name="dex_type_monitor">اتصال نمایشگر</string>
+    <string name="dex_status_connected">متصل از طریق %1$s</string>
+    <string name="dex_status_disconnected">‏DeX قطع است</string>
+    <string name="vs_desktop_mode">شبیه‌سازی حالت رومیزی Android</string>
+    <string name="vs_desktop_mode_sub">کلید حالت رومیزی Android را به منوی ⋮ ماشین مجازی اضافه می‌کند. در Android 16 QPR3 (SDK 36.1) یا جدیدتر در دسترس است.</string>
+    <string name="m_desktop_mode_on">فعال کردن حالت رومیزی</string>
+    <string name="m_desktop_mode_off">غیرفعال کردن حالت رومیزی</string>
+    <string name="m_desktop_mode_enabled_toast">حالت رومیزی Android فعال شد</string>
+    <string name="m_desktop_mode_disabled_toast">حالت رومیزی Android غیرفعال شد</string>
+    <string name="nfc_send_to_vm">ارسال به ماشین مجازی در حال اجرا</string>
+    <string name="target_vm">ماشین مجازی مقصد</string>
+    <string name="this_vm_current">این ماشین مجازی (فعلی)</string>
+    <string name="vm_slot_target_label">شیار %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">پیامک به ماشین مقصد فرستاده شد</string>
+    <string name="m_call_sent_to_vm">تماس به ماشین مقصد فرستاده شد</string>
+    <string name="vs_sim_autoroute_intervm">مسیریابی خودکار تماس و پیامک بین ماشین‌های مجازی</string>
+    <string name="vs_sim_autoroute_intervm_sub">هنگام تماس یا پیامک به شماره‌ای که در ماشین مجازی در حال اجرای دیگری تنظیم شده، کنش خودکار به آن ماشین هدایت می‌شود</string>
+    <string name="import_view_log">مشاهدهٔ گزارش</string>
+    <string name="import_log_title">گزارش وارد کردن</string>
+    <string name="import_log_copy">رونوشت</string>
+    <string name="import_log_share">هم‌رسانی</string>
+    <string name="import_log_close">بستن</string>
+    <string name="import_log_copied">گزارش رونوشت شد</string>
+    <string name="cap_section">نماگرفت و ضبط صفحه</string>
+    <string name="cap_section_sub">محل ذخیرهٔ پرونده‌های صفحهٔ ماشین. برای نماگرفت و ضبط جداگانه انتخاب می‌شود.</string>
+    <string name="cap_screenshots_title">پوشهٔ نماگرفت‌ها</string>
+    <string name="cap_videos_title">پوشهٔ ضبط صفحه</string>
+    <string name="cap_machine">ماشین</string>
+    <string name="cap_mode_phone">گوشی (پیش‌فرض)</string>
+    <string name="cap_mode_guest">پوشهٔ خود ماشین</string>
+    <string name="cap_mode_custom">پوشهٔ دلخواه</string>
+    <string name="cap_custom_label">مسیر پوشه</string>
+    <string name="cap_custom_empty">پوشهٔ دلخواه (تنظیم نشده)</string>
+    <string name="cap_custom_hint">مسیری در حافظهٔ گوشی، مثلاً /sdcard/DCIM/Emulator. یا روی «مرور» بزنید و پوشه‌ای را نگه دارید تا انتخاب شود.</string>
+    <string name="cap_browse">مرور…</string>
+    <string name="cap_fallback_note">اگر نوشتن در پوشهٔ انتخابی ممکن نباشد، از پوشهٔ پیش‌فرض گوشی استفاده می‌شود.</string>
 </resources>

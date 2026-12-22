@@ -9,18 +9,17 @@
     <string name="submit_version">Version category</string>
     <string name="submit_pick_variant_first">Pick a variant first</string>
     <string name="submit_name">ROM name</string>
+    <string name="submit_android_version">Android version (optional)</string>
     <string name="submit_rom_version">ROM version</string>
     <string name="submit_device">Device</string>
     <string name="submit_url">Download URL</string>
-    <string name="submit_size_mb">File size in MB (optional)</string>
     <string name="submit_emulator">Emulator version (optional)</string>
     <string name="submit_by">Your name</string>
     <string name="submit_notes">Notes (optional)</string>
     <string name="submit_send">Submit</string>
     <string name="submit_required">Required</string>
     <string name="submit_bad_url">Enter a valid http(s) link</string>
-    <string name="submit_bad_size">Enter a number, 0 or more</string>
-    <string name="submit_success">Thanks! Your ROM was submitted and will appear in the catalog after review.</string>
+    <string name="submit_success">Thanks! Your ROM was submitted and will appear in the catalog after review.\n\nProcessing a submission takes up to 48 hours.</string>
     <string name="submit_another">Submit another</string>
     <string name="submit_close">Close</string>
     <string name="submit_categories_failed">Couldn\'t load categories: %1$s</string>
@@ -37,4 +36,6 @@
     <string name="catalog_submitted_by">Submitted by %1$s</string>
     <string name="submit_not_direct_title">Direct link required</string>
     <string name="submit_not_direct_text">Submissions must be direct download links to the ROM file. Links to web pages, or to file hosts that open a page first, are not accepted.\n\nThe recommended place to upload is archive.org.</string>
+    <string name="submit_ip_locked_title">This link can\'t be used</string>
+    <string name="submit_ip_locked_text">This website locks its downloads to one IP address. The link may work for you, but the file can\'t be downloaded by anyone else, so we\'re unable to process the submission.\n\nPlease upload the ROM somewhere with a public direct link. We recommend archive.org.</string>
 </resources>

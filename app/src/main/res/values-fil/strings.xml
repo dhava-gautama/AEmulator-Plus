@@ -34,7 +34,7 @@
     <string name="vs_screen">Screen ng guest</string>
     <string name="vs_fixed_2x">Gumagamit ang Android 2.x ng nakapirming 480×800 na screen sa 240 dpi.</string>
     <string name="vs_screen_hint">Mas bumibilis ang system kapag mas maliit ang screen.</string>
-    <string name="vs_perf">Performance</string>
+    <string name="vs_perf">Pagganap</string>
     <string name="vs_gpu">GPU ng telepono</string>
     <string name="vs_gpu_sub">Hardware graphics sa pamamagitan ng GL bridge. I-off kung masira ang larawan.</string>
     <string name="vs_hwui">Hardware acceleration ng app (hwui)</string>
@@ -52,14 +52,14 @@
     <string name="vs_nav_sub">Back, Home, Recents at Menu sa ilalim ng screen.</string>
     <string name="vs_awake">Panatilihing bukas ang screen</string>
     <string name="vs_awake_sub">Habang bukas ang system.</string>
-    <string name="vs_single">Single touch</string>
+    <string name="vs_single">Iisang touch</string>
     <string name="vs_single_sub">Para sa firmware na hindi nakakaintindi ng multitouch.</string>
     <string name="vm_booting_short">Nagbo-boot · %1$d s</string>
     <string name="menu">Menu</string>
-    <string name="log">Log</string>
+    <string name="log">Talaan</string>
     <string name="vol_up">Volume +</string>
     <string name="vol_down">Volume −</string>
-    <string name="power">Power button</string>
+    <string name="power">Pindutan ng power</string>
     <string name="shutdown">I-shut down ang system</string>
     <string name="back">Bumalik</string>
     <string name="home">Home</string>
@@ -86,7 +86,7 @@
     <string name="as_defaults_sub">Ilalapat sa bawat firmware na ii-import mo mula ngayon</string>
     <string name="as_links">Proyekto</string>
     <string name="as_site">Website</string>
-    <string name="as_channel">Telegram channel</string>
+    <string name="as_channel">Channel sa Telegram</string>
     <string name="as_author">May-akda</string>
     <string name="as_orig">Orihinal na may-akda</string>
     <string name="as_orig_sub">Gumawa ng mga emulator ng Desire HD at One M7 na pinagmulan ng proyektong ito</string>
@@ -107,8 +107,8 @@
     <string name="as_accent_reset">I-reset</string>
     <string name="as_accent_apply">Ilapat</string>
     <string name="as_accent_hex">Hex</string>
-    <string name="as_accent_hue">Hue</string>
-    <string name="as_accent_sat">Saturation</string>
+    <string name="as_accent_hue">Kulay (hue)</string>
+    <string name="as_accent_sat">Saturasyon</string>
     <string name="as_accent_val">Liwanag</string>
     <string name="log_copy">Kopyahin</string>
     <string name="log_export">I-export ang .log</string>
@@ -121,7 +121,7 @@
     <string name="vs_ram">RAM ng guest</string>
     <string name="vs_ram_auto">Awtomatiko</string>
     <string name="vs_ram_host">Host / max</string>
-    <string name="vs_ram_custom">Custom</string>
+    <string name="vs_ram_custom">Pasadya</string>
     <string name="vs_ram_custom_hint">Halaga</string>
     <string name="vs_network">Iniulat na network</string>
     <string name="vs_network_sub">Ang ipinapakita ng status bar: 2G hanggang LTE. Default ang 2G, dahil hindi lahat ng firmware ay kayang humawak ng 3G o mas bago</string>
@@ -129,7 +129,7 @@
     <string name="vs_radio_title">Radyo</string>
     <string name="vs_radio">I-emulate ang radio module</string>
     <string name="vs_radio_sub">Telephony, IMEI at signal. Kapag naka-off: kumikilos ang firmware na parang Wi-Fi tablet</string>
-    <string name="vs_random">Random</string>
+    <string name="vs_random">Sapalaran</string>
     <string name="vs_device_id">Pagkakakilanlan ng device</string>
     <string name="vs_serial">Numero ng serial</string>
     <string name="vs_kernel">Bersyon ng kernel</string>
@@ -137,13 +137,13 @@
     <string name="vs_baseband">Bersyon ng baseband</string>
     <string name="vs_baseband_sub">Iniuulat bilang gsm.version.baseband at ng modem. Ilalapat sa susunod na boot. Blangko = default</string>
     <string name="vs_serial_sub">Iniuulat bilang ro.serialno at ro.boot.serialno (mga letra at digit, hanggang 32). Ilalapat sa susunod na boot. Blangko = default</string>
-    <string name="vs_advanced">Advanced</string>
+    <string name="vs_advanced">Mga advanced na opsyon</string>
     <string name="vs_qemu_args">Karagdagang opsyon ng qemu</string>
     <string name="vs_qemu_args_sub">Halimbawa: -d unimp DHD_TBFLUSH=2 (ang NAME=value ay nagiging environment variable)</string>
     <string name="vs_strace">I-trace ang mga system call ng mga serbisyo</string>
     <string name="vs_strace_sub">Mga pangalan ng serbisyo na pinaghihiwalay ng kuwit, hal. mediaserver,zygote. Pinapabagal ang mga serbisyong iyon at isinusulat ang trace sa kanilang mga log. Ilalapat sa susunod na boot.</string>
     <string name="vs_wifi">Network ng Wi-Fi</string>
-    <string name="vs_wifi_sub">Ipinapakita ang internet ng host sa VM bilang nakakonektang Wi-Fi network sa halip na Ethernet. Android 2.3, 4.0–17 (8–17: eksperimental). Ilalapat sa susunod na boot.</string>
+    <string name="vs_wifi_sub">Ipinapakita ang internet ng host sa VM bilang nakakonektang Wi-Fi network sa halip na Ethernet. Android 1.0–17 (8–17: eksperimental). Ilalapat sa susunod na boot.</string>
     <string name="vs_wifi_ssid">Pangalan ng network (SSID)</string>
     <string name="vs_wifi_ssid_sub">Hanggang 32 byte</string>
     <string name="vs_wifi_ssid_error">Hindi puwedeng walang laman ang pangalan ng network</string>
@@ -205,7 +205,7 @@
     <string name="m_adb">ADB sa network</string>
     <string name="m_shell">ADB shell</string>
     <string name="m_shell_hint">Root shell ng firmware. Mag-type ng command (hal. ls /sdcard, getprop, pm list packages).</string>
-    <string name="m_shell_input">Command</string>
+    <string name="m_shell_input">Utos</string>
     <string name="m_shell_clear">I-clear</string>
     <string name="m_shell_ctrlc">Ctrl+C</string>
     <string name="m_adb_enable">I-enable</string>
@@ -324,7 +324,7 @@
     <string name="as_cutout_barrier">Cutout barrier para sa screen ng VM</string>
     <string name="as_cutout_barrier_sub">Panatilihing malayo ang screen ng VM sa notch o camera cutout. Kapag naka-off, puwede ang fullscreen sa likod nito. Ilalapat kapag binuksan muli ang VM.</string>
     <string name="as_navbar_style">Estilo ng navbar</string>
-    <string name="as_navbar_original">Original</string>
+    <string name="as_navbar_original">Orihinal</string>
     <string name="as_navbar_sunset">Sunset</string>
     <string name="as_navbar_holo">Holo</string>
     <string name="m_rotate_failed">Hindi naiikot ng Android ng guest ang screen. Tingnan ang mga log ng VM.</string>
@@ -412,7 +412,7 @@
     <string name="vs_kernel_user">User ng build</string>
     <string name="vs_kernel_host">Host ng build</string>
     <string name="vs_kernel_compiler">Compiler</string>
-    <string name="vs_kernel_number">Build #</string>
+    <string name="vs_kernel_number">Numero ng build</string>
     <string name="vs_kernel_flags">Mga flag ng build</string>
     <string name="vs_kernel_date">Petsa ng build</string>
     <string name="vs_kernel_preview">Resulta:</string>
@@ -444,10 +444,10 @@
     <string name="sk_empty">Magdagdag ng PNG na larawan ng telepono para gumawa ng device skin</string>
     <string name="sk_bar_hidden">May sariling mga key ang skin na ito, kaya nakatago ang bar sa screen habang ipinapakita ito.</string>
     <string name="boot_minimize">I-minimize ang boot screen (i-tap ang pill para ipakita itong muli)</string>
-    <string name="vs_resolution_custom">Custom</string>
+    <string name="vs_resolution_custom">Pasadya</string>
     <string name="as_new_home">Bagong home screen</string>
     <string name="as_new_home_sub">Library na grid na may bottom bar (istilong 0.0.0.3). I-off para sa klasikong listahan. Magkakabisa pagkatapos i-restart ang app.</string>
-    <string name="vs_thermal">Thermal passthrough</string>
+    <string name="vs_thermal">Pagpasa ng thermal</string>
     <string name="vs_thermal_sub">Naka-off: laging 30 °C ang binabasa ng thermal_zone17 ng guest, kaya patuloy na gumagana ang firmware na nagba-block ng screen kapag mainit (overheat overlay ng Xiaomi). Naka-on: binabasa ang sensor ng mismong telepono. Laging mas mataas ang prayoridad ng value na itinakda mula sa menu ng machine. Magkakabisa sa susunod na pagsisimula.</string>
     <string name="thermal_menu">Sensor ng temperatura</string>
     <string name="thermal_title">Sensor ng temperatura</string>
@@ -466,14 +466,10 @@
     <string name="m_vnc_started">VNC: %1$s, password %2$s</string>
     <string name="m_record">I-record ang screen</string>
     <string name="m_record_stop">Ihinto ang pag-record</string>
-    <string name="vs_native32">Hardware na 32-bit na pagpapatakbo</string>
-    <string name="vs_native32_sub">Direktang pagpapatakbo sa CPU (AArch32 EL0) nang walang translator; malaking pagtaas ng performance.</string>
-    <string name="vs_native32_unsupported">Hindi sinusuportahan ng CPU ng device mo ang hardware na 32-bit (AArch32 EL0); QEMU translation ang gagamitin.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Magdagdag ng virtual machine</string>
     <string name="vmos_tab_roms">Mga naka-install na ROM</string>
     <string name="vmos_preset_title">Preset ng performance</string>
-    <string name="vmos_preset_perf">Performance</string>
     <string name="vmos_preset_balanced">Balanse</string>
     <string name="vmos_preset_lite">Magaan / mababang RAM</string>
     <string name="lib_title">Aklatan ng firmware</string>
@@ -511,7 +507,7 @@
     <string name="folder_empty">Walang laman — i-drop dito ang mga ROM</string>
     <string name="folder_open">Buksan ang folder</string>
     <string name="folder_close">Isara ang folder</string>
-    <string name="phantom_title">Phantom process killer</string>
+    <string name="phantom_title">Tagapatay ng phantom process</string>
     <string name="phantom_msg">Hindi naka-enable sa iyong device ang opsyong “I-disable ang mga paghihigpit sa child process” sa Developer Options. Ibig sabihin, papatayin ang zygote sa pagsisimula ng emulator, kaya hindi makakapag-boot ang emulator. Kaya HIGHLY RECOMMENDED na i-enable ito.</string>
     <string name="phantom_open_dev">Buksan ang Developer Options</string>
     <string name="phantom_ignore">Huwag pansinin</string>
@@ -540,12 +536,12 @@
     <string name="nav_show">Ipakita ang bar ng mga button ng Android</string>
     <string name="vs_refresh">Rate ng refresh ng screen</string>
     <string name="vs_refresh_host">Device na ito</string>
-    <string name="vs_refresh_custom">Custom</string>
+    <string name="vs_refresh_custom">Pasadya</string>
     <string name="vs_refresh_custom_hint">Rate (10–1000)</string>
     <string name="vs_refresh_sub">Ang rate na idinideklara ng guest at ginagamit sa pagguhit. Magiging aktibo sa susunod na buong boot ng virtual machine.</string>
     <string name="vs_refresh_cap">Ang screen ng phone mo ay umaabot lamang sa %1$d Hz. Magdeklara ang guest ng %2$d Hz, pero sa %1$d Hz lang makakaguhit.</string>
     <string name="vs_refresh_needs_gpu">Nagguhit ang SwiftShader sa CPU at hindi makasabay. I-on ang „GPU ng phone” para baguhin ito; kung hindi, mananatili ang guest sa 60 Hz.</string>
-    <string name="vs_storage">Storage</string>
+    <string name="vs_storage">Imbakan</string>
     <string name="vs_storage_auto">Disk ng phone</string>
     <string name="vs_storage_sub">Ang sukat na nakikita ng guest. Ang libreng espasyo ay palaging tunay na libreng espasyo ng phone, at ginamit = sukat − libre, kaya hindi kailanman sinasabi sa guest na makakapag-imbak ito ng higit sa kaya ng phone. Magiging aktibo pagkatapos ng buong restart ng virtual machine.</string>
     <string name="vs_storage_type">Uri ng storage</string>
@@ -554,8 +550,8 @@
     <string name="vs_soc">Chip (SoC) na idinideklara sa guest</string>
     <string name="vs_soc_sub">Isinusulat sa /proc/cpuinfo at /sys/devices/soc0, at sa mga property na ro.board.platform (lahat ng bersyon ng Android) at ro.soc.model / ro.soc.manufacturer (Android 12+). Sinusunod nito ang bilang ng core at mga frequency ng CPU. Magiging aktibo pagkatapos ng buong restart ng virtual machine.</string>
     <string name="vs_soc_default">Default (%1$s)</string>
-    <string name="vs_soc_host">Device na ito (phone na ito)</string>
-    <string name="vs_soc_custom">Custom</string>
+    <string name="vs_soc_host">Default</string>
+    <string name="vs_soc_custom">Pasadya</string>
     <string name="vs_soc_preset">Ready set</string>
     <string name="vs_soc_preset_title">Pumili ng chip</string>
     <string name="vs_soc_search">Maghanap (pangalan, modelo, GPU)</string>
@@ -578,4 +574,548 @@
     <string name="vs_gl_trace_sub">Itinatago sa memorya ang huling 16,000 tawag sa GPU bridge kasama ang GL error at estado ng bawat pagguhit, at idinadagdag ang mga ito sa log export bilang gl-trace.txt. Medyo pinapabagal ang pagguhit, kaya karaniwang iwanang patay. Buksan ang screen na maling naguguhit, pagkatapos i-export ang mga log. Magiging aktibo sa susunod na boot.</string>
     <string name="vs_folder_share">Pagbabahagi ng folder</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Karagdagang mga katangian ng boot</string>
+    <string name="vs_boot_props_sub">Isang key=value bawat linya, ibinibigay sa guest sa boot tulad ng bootloader ng telepono (pinipili ng MIUI ang pangalan, rehiyon, wallpaper at preinstalled na app mula rito). Kopyahin mula sa totoong telepono gamit ang getprop, hal. ro.boot.hwc, ro.boot.hwversion at ro.boot.product.hardware.sku. Ilalapat sa susunod na boot.</string>
+    <string name="vs_wifi_network_n">Network %1$d</string>
+    <string name="vs_wifi_extra_dup">Ginagamit na ng ibang network ang pangalang ito</string>
+    <string name="vs_wifi_extra_remove">Alisin</string>
+    <string name="vs_wifi_count">Bilang ng network</string>
+    <string name="vs_wifi_count_sub">+ nagdadagdag ng network sa dulo, − nag-aalis ng huli</string>
+    <string name="vs_wifi_security">Seguridad</string>
+    <string name="vs_wifi_sec_none">Wala (bukas)</string>
+    <string name="vs_wifi_secure_sub">8–63 na character</string>
+    <string name="vs_wifi_password_need">Gumamit ng 8–63 character</string>
+    <string name="vs_wifi_auto">Kumonekta nang awtomatiko</string>
+    <string name="vs_wifi_auto_sub">Sumasali sa unang network sa boot. Naka-off: nagsisimula ang VM nang walang Wi-Fi (walang internet) hanggang sumali ka sa isa sa sariling Settings nito. May bisa ang mga pagbabago sa network habang tumatakbo ang VM.</string>
+    <string name="vs_wifi_speed">Limit ng bilis</string>
+    <string name="vs_wifi_speed_hint">hal. 50</string>
+    <string name="vs_wifi_speed_none">Walang limit</string>
+    <string name="vs_wifi_speed_set">Bilis ng link %1$s</string>
+    <string name="vs_wifi_speed_error">Maglagay ng numero (hanggang 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Ito ay A/B update (payload.bin). Para mulian gawin ang lumang %1$s image kailangan ng app ang buong firmware na pinag-importan ng VM na ito (ang OTA zip o payload.bin nito). Binabasa lang ito at kailangan ng libreng espasyo habang tumatakbo ang update.</string>
+    <string name="vs_ota_pick_base">Pumili ng base firmware…</string>
+    <string name="vs_ota_base_chosen">Napili ang base firmware (i-tap para baguhin)</string>
+    <string name="vs_wifi_band">Banda ng frequency</string>
+    <string name="vs_wifi_standard">Pamantayan ng Wi-Fi</string>
+    <string name="ota_auto_title">Update ng system</string>
+    <string name="ota_auto_preparing">Sinusuri ang update package…</string>
+    <string name="ota_auto_working">Ini-install ang update… %1$s</string>
+    <string name="ota_auto_failed_title">Hindi na-install ang update</string>
+    <string name="ota_auto_failed">%1$s\n\nNanatili ang system na gaya ng dati.</string>
+    <string name="ota_auto_boot">Simulan ang system</string>
+    <string name="ota_auto_recovery">Buksan ang recovery</string>
+    <string name="th_brand_other">Iba pang brand</string>
+    <string name="sk_dpi">Densidad (dpi)</string>
+    <string name="sk_dpi_sub">Walang laman = awtomatiko: ang totoong teleponong pinangalanan ng skin na ito, kung wala, tantiya mula sa laki.</string>
+    <string name="sk_dpi_auto">Walang laman = awtomatiko (%1$d dpi para sa ganitong laki).</string>
+    <string name="sk_cutout">Cutout ng camera</string>
+    <string name="sk_cutout_none">Wala</string>
+    <string name="sk_cutout_notch">Notch (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Butas sa gitna (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Butas sa kaliwa (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Patak na notch</string>
+    <string name="sk_overlay_pick">Overlay na larawan…</string>
+    <string name="sk_overlay_remove">Alisin ang overlay</string>
+    <string name="sk_overlay_note">Isang PNG na may transparent na bahagi, naka-stretch sa screen ng system ng skin na ito at iginuhit pagkatapos ng cutout. Guhit lang: nakikita pa rin ng system ang buong screen.</string>
+    <string name="nav_dock">I-dock ang lumulutang na button bar</string>
+    <string name="vs_sec_emulation">Emulation</string>
+    <string name="vs_sec_memory">Memorya</string>
+    <string name="vs_sec_os_behavior">Pag-uugali ng OS</string>
+    <string name="vs_sec_hardware">Hardware</string>
+    <string name="vs_sec_os_image">Image ng OS</string>
+    <string name="vs_sec_input">Input</string>
+    <string name="vs_sec_debug">Debug</string>
+    <string name="vs_vpn">Mga app na VPN</string>
+    <string name="vs_vpn_sub">Pinapayagan ang VPN app sa loob ng system na gumawa ng sariling tunnel. Habang aktibo ang tunnel, dumadaan dito ang TCP, UDP at DNS (IPv4 at IPv6). Naka-off habang naka-on ang HTTP debugger. Ilalapat sa susunod na buong start.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Awtomatiko</string>
+
+    <string name="setting_btn_export">I-export…</string>
+
+    <string name="setting_btn_import">I-import…</string>
+
+    <string name="setting_btn_browse">I-browse…</string>
+
+    <string name="setting_btn_reset">I-reset…</string>
+
+    <string name="vm_export_sub">I-save ang VM na ito bilang ‎.aessvm‎ file na maaari mong i-back up o ilipat sa ibang device. Ikaw ang magpapasya kung isasama ang system, mga setting ng VM at data ng user.</string>
+
+    <string name="vm_import_settings_sub">I-load ang mga setting ng VM mula sa ‎.aessvm‎ file papunta sa VM na ito. Hindi nagbabago ang firmware at data ng VM na ito.</string>
+
+    <string name="vmf_browse_sub">Tingnan ang mga file sa loob ng VM na ito. Kopyahin ang mga ito sa iyong device, magdagdag ng file mula rito, at gumawa, magpalit ng pangalan o magbura ng file at folder.</string>
+
+    <string name="vm_reset_sub">Permanenteng binubura ang mga guest app, account, setting at panloob na data (‎/data‎ at ‎/cache‎). Nananatili ang firmware, mga setting ng VM at ang shared SD card folder. Patayin muna ang VM.</string>
+
+    <string name="vmf_import_host">Mag-import ng mga file mula sa device</string>
+
+    <string name="vmf_importing">Nag-i-import ng mga file…</string>
+
+    <string name="vmf_import_destination">Kokopyahin ang mga file sa VM sa ‎/data/local/tmp‎. Itigil muna ang lahat ng tumatakbong VM.</string>
+
+    <string name="vmf_import_done">Nag-import ng %1$d file.</string>
+
+    <string name="vs_skin">Skin ng screen</string>
+
+    <string name="vs_skin_default">Default na skin: %1$s</string>
+
+    <string name="vs_skin_size">Default na screen ng guest: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Resolution ng skin (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Resolution ng skin (walang nakasaad ang skin na ito)</string>
+
+    <string name="th_vm_title">Skin para sa VM na ito</string>
+
+    <string name="th_vm_sub">Pumili ng skin ng device para lang sa VM na ito, o iwanan ang default na skin. Itinatakda ng skin ang screen ng guest sa resolution ng phone o tablet na ipinapakita.</string>
+
+    <string name="th_vm_default">Default na skin</string>
+
+    <string name="th_vm_default_sub">Ngayon: %1$s (pinili sa mga setting ng app)</string>
+
+    <string name="th_default_hint">Ito ang default na skin ng bawat VM; maaaring magsuot ang isang VM ng sarili nitong skin sa mga setting nito. Isinasaad ng bawat skin ang laki ng screen ng guest ng totoong device na ipinapakita.</string>
+
+    <string name="vi_mouse">Mouse</string>
+
+    <string name="vi_mouse_sub">Pinapalitan ng emulated touchpad ang touch screen: ang screen ang magiging mouse pad. Gagana sa susunod na full boot.</string>
+
+    <string name="vi_keyboard_sub">Isang emulated hardware keyboard at isang button ng keyboard (o ang mga key na iginuhit ng skin). Nananatili ang touch at mouse. Gagana sa susunod na full boot.</string>
+
+    <string name="sk_key_mode">Palitan ang display mode</string>
+
+    <string name="sk_key_mode_short">Mode</string>
+
+    <string name="sk_key_spen">Switch ng S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">Side button ng S-Pen</string>
+
+    <string name="sk_key_spen_button_short">Pindutan ng pen</string>
+
+    <string name="sk_keys_keyboard">Mga key ng keyboard</string>
+
+    <string name="sk_keys_keypad">Mga key ng keypad</string>
+
+    <string name="sk_keys_gamepad">Mga key ng gamepad (Xperia Play)</string>
+
+    <string name="sk_keys_back">Bumalik</string>
+
+    <string name="sk_mode_n">Mode %1$d</string>
+
+    <string name="sk_mode_add">Magdagdag ng pangalawang display mode</string>
+
+    <string name="sk_mode_remove">Alisin ang pangalawang display mode</string>
+
+    <string name="sk_pad_sub">Pumili ng key, pagkatapos hilahin ang dilaw na kahon papunta rito sa larawan. Gumagana ito habang nakabukas ang paraang iyon ng input sa mga setting ng machine; hindi bumubukas ang floating window nito.</string>
+
+    <string name="sk_help">Tulong</string>
+
+    <string name="sk_help_next">Susunod</string>
+
+    <string name="sk_help_done">Tapos</string>
+
+    <string name="sk_help_skip">Laktawan</string>
+
+    <string name="sk_help_page">%1$d sa %2$d</string>
+
+    <string name="sk_help_1_t">1. Idagdag ang larawan ng phone</string>
+
+    <string name="sk_help_2_t">2. Iayos ang screen</string>
+
+    <string name="sk_help_3_t">3. Resolution at density</string>
+
+    <string name="sk_help_4_t">4. Mga key sa larawan</string>
+
+    <string name="sk_help_5_t">5. LED, cutout at estilo</string>
+
+    <string name="sk_help_6_t">6. Pangalawang display mode (opsyonal)</string>
+
+    <string name="sk_help_1">I-tap ang "Magdagdag ng bagong PNG" (kanan sa baba) at pumili ng larawan ng phone. Pinakamainam ang PNG na transparent ang screen. Sinusubukan ng app na hanapin mismo ang screen.</string>
+
+    <string name="sk_help_2">Ang asul na bahagi ang pinagpapakitaan ng screen ng guest. Hilahin ito para ilipat, hilahin ang puting tuldok sa sulok para baguhin ang laki. Ang "Hanapin ang screen nang awtomatiko" sa ⋮ menu ay sumusubok muli.</string>
+
+    <string name="sk_help_3">I-tap ang "Pumili ng resolution" (kaliwa sa baba) at itakda ang laki at dpi ng screen na mayroon ang phone sa larawan. Pinapanatili ng asul na bahagi ang hugis habang binabago ang laki. Iwanang blangko ang dpi para sa awtomatikong halaga.</string>
+
+    <string name="fb_title_save">I-save sa folder</string>
+
+    <string name="fb_file_name">Pangalan ng file</string>
+
+    <string name="fb_replace_title">Palitan ang file?</string>
+
+    <string name="fb_replace_text">May %1$s na sa folder na ito. Palitan?</string>
+
+    <string name="fb_replace">Palitan</string>
+
+    <string name="fb_not_writable">Hindi maisusulatan ang folder na ito. Pumili ng iba.</string>
+
+    <string name="fb_search_truncated">Ipinapakita ang unang %1$d tugma. Mag-type ng mas marami sa pangalan para paliitin ang paghahanap.</string>
+
+    <string name="m_install_app">Mag-install ng app mula sa phone…</string>
+
+    <string name="m_install_app_sub">Kopyahin sa system ang APK ng app na naka-install na sa phone na ito at i-install ito.</string>
+
+    <string name="m_install_app_title">Pumili ng app mula sa phone na ito</string>
+
+    <string name="m_install_app_search">Maghanap ng apps</string>
+
+    <string name="m_install_app_empty">Walang nahanap na app</string>
+
+    <string name="m_install_app_done">Na-install ang %1$s</string>
+
+    <string name="m_install_app_start">Ini-install ang %1$s…</string>
+
+    <string name="m_install_app_no_apk">Hindi mabasa ang APK ng app na ito</string>
+
+    <string name="m_install_obb">Kinokopya ang data ng laro…</string>
+
+    <string name="m_install_bundle_empty">Walang nahanap na maaaring i-install na APK sa file na ito</string>
+
+    <string name="m_install_bundle_needs_api21">Hinahati ang file na ito sa ilang APK at nangangailangan ng Android 5.0 o mas bago</string>
+
+    <string name="m_install_abi_hint">Hindi tugma ang native libraries ng app (%1$s) sa system na ito, kaya maaaring hindi ito tumakbo.</string>
+
+    <string name="catalog_search">Maghanap ng ROM</string>
+
+    <string name="catalog_search_hint">Pangalan, bersyon, may-akda, paglalarawan</string>
+
+    <string name="catalog_search_close">Isara ang paghahanap</string>
+
+    <string name="catalog_search_clear">Burahin ang paghahanap</string>
+
+    <string name="catalog_search_empty">Walang ROM na tumutugma sa paghahanap mo.</string>
+
+    <string name="vmf_add_from_device">Magdagdag ng file mula sa device</string>
+
+    <string name="vmf_replace_from_device">Palitan mula sa device</string>
+
+    <string name="vmf_replace_confirm_title">Palitan ang file?</string>
+
+    <string name="vmf_replace_confirm">Palitan ang «%1$s» sa VM ng «%2$s» mula sa device? Mawawala ang lumang nilalaman.</string>
+
+    <string name="vmf_result_added">Naidagdag: %1$d. Ang nakuhang pangalan ay binigyan ng numero.</string>
+
+    <string name="vmf_result_replaced">Pinalitan ang «%1$s».</string>
+
+    <string name="vmf_working_add">Nagdadagdag…</string>
+
+    <string name="vmf_working_replace">Pinapalitan…</string>
+
+    <string name="sk_help_6">Ang "Magdagdag ng pangalawang display mode" sa ⋮ menu ay nagbibigay sa skin ng ibang anyo, halimbawa nakalabas na keyboard o bukás na foldable. Lumipat sa Mode 1 at Mode 2 gamit ang chips para i-edit ang bawat isa, at magdagdag ng "Palitan ang display mode" key sa bawat isa para makapagpalit ang VM. I-tap ang I-save kapag tapos na. Ang tulong na ito ay laging nasa likod ng ? sa itaas.</string>
+
+    <string name="vmf_replace_not_file">Karaniwang file lang ang maaaring palitan.</string>
+
+    <string name="vi_xperia_play_sub">Nagrerehistro ang slider switch ng Xperia Play sa guest at nagdadagdag ng button sa navigation bar na naglalabas at nagpapasok ng keypad. Habang nakalabas, may lumulutang na gamepad na nagpapadala ng mga key sa guest, at nakikita ng firmware na bukas ang slider (nilalaktawan ang keyguard). Hindi ginagaya ang analog touchpads. Para lang sa R800; kailangan ng buong restart ng VM.</string>
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d resulta</item>
+        <item quantity="other">%d resulta</item>
+    </plurals>
+
+    <string name="sk_help_4">Sa ⋮ menu, piliin ang "Magdagdag ng hardware key": Back, Home, keyboard, keypad, gamepad o S-Pen switch. May lumalabas na dilaw na kahon sa ilalim ng screen: hilahin ito papunta sa button sa larawan at baguhin ang laki. Ang pagpindot sa lugar na iyon sa VM ay pumipindot sa key, at hindi lumalabas ang floating window nito. I-tap ang kahon para piliin, pagkatapos ay "Alisin ang piniling key".</string>
+
+    <string name="sk_help_5">Hilahin ang pulang LED tuldok sa kinaroroonan ng notification light ng phone. Ang icon ng sliders (kanan sa baba) ay nagbubukas ng mga kulay, sulok ng screen, camera cutout at overlay na larawan.</string>
+
+    <string name="vi_xperia_play">Slider at gamepad ng Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">Ilabas ang gamepad ng Xperia Play</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Vulkan renderer</string>
+    <string name="vs_vulkan_sub">Nagbibigay sa 64-bit na guest ng Android 7.0+ ng Vulkan 1.0 driver na tumatakbo sa GPU ng telepono. Eksperimental. Magkakabisa sa susunod na pagsisimula.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Hanggang 32 UTF-16 unit, o 96 UTF-8 byte para sa ilang pangalang Unicode</string>
+    <string name="m_sms_sender_hint">Maglagay ng numero ng telepono o pangalan ng nagpadala. Ang mga pangalang lampas sa limitasyon ng modem ay diretso sa inbox ng guest.</string>
+    <string name="m_sms_inbox_saved">Naidagdag ang SMS sa inbox ng guest</string>
+    <string name="vs_sd">SD card</string>
+    <string name="vs_sd_off">Naka-off (shared folder lang)</string>
+    <string name="vs_sd_dir">Folder ng host</string>
+    <string name="vs_sd_img">Image ng disk (.img)</string>
+    <string name="vs_sd_sub">Isang memory card na may laking pipiliin mo, na nakabatay sa isang folder sa telepono (default na AEmuPlus-SD sa storage ng telepono). Hindi kailanman lalampas ang libreng espasyo sa tunay na meron ang telepono, at ginamit = laki − libre: kapag 254 sa 256 GB ang puno ng telepono, ang 16 GB na card ay nagpapakita ng 14 sa 16 GB na ginamit. Magiging aktibo pagkatapos ng buong pag-restart ng VM.</string>
+    <string name="vs_sd_dir_label">Folder sa telepono</string>
+    <string name="vs_sd_size">Laki ng card</string>
+    <string name="vs_sd_custom">Pasadya</string>
+    <string name="vs_sd_custom_hint">Pasadyang laki (GB)</string>
+    <string name="vs_sd_brand">Brand ng card</string>
+    <string name="vs_sd_brand_sub">Ang gumawang iniuulat ng card (manufacturer id, OEM id at pangalan ng produkto sa /sys).</string>
+    <string name="vs_sd_kind">Uri ng card</string>
+    <string name="vs_sd_kind_auto">Ayon sa laki</string>
+    <string name="vs_sd_kind_sub">SD, SDHC o SDXC. Ayon sa laki: SD hanggang 2 GB, SDHC hanggang 32 GB, SDXC kapag mas malaki.</string>
+    <string name="vs_camera_custom">Pasadyang specs ng camera</string>
+    <string name="vs_camera_custom_sub">Naka-off: ipinapasa ang lahat ng iniaalok ng mga camera ng telepono. Naka-on: itakda ang bawat camera sa ibaba. Ang value na mas mababa kaysa sa telepono ay iniuulat at mas kaunti ang ibinibigay; ang value na mas mataas ay iniuulat ayon sa itinakda at ibinibigay ang pinakamaraming kaya ng telepono. Walang laman = ang sariling value ng telepono.</string>
+    <string name="vs_camera_none">Walang nahanap na camera ng host (o hindi pa naibibigay ang pahintulot sa camera)</string>
+    <string name="vs_camera_rear">Likod</string>
+    <string name="vs_camera_front">Harap</string>
+    <string name="vs_camera_summary">Mga larawang hanggang %1$s MP (%2$s), preview %3$s, video %4$s, %5$d fps, zoom hanggang %6$.1f×</string>
+    <string name="vs_camera_photo">Laki ng larawan (hanggang)</string>
+    <string name="vs_camera_preview">Laki ng preview</string>
+    <string name="vs_camera_video">Laki ng video</string>
+    <string name="vs_camera_fps">Frame rate (hanggang)</string>
+    <string name="vs_camera_zoom">Zoom (hanggang)</string>
+    <string name="vs_camera_host_auto">Host (auto)</string>
+    <string name="vs_camera_same_preview">Tulad ng preview</string>
+    <string name="vs_camera_host_value">Host: %1$s</string>
+    <string name="vs_camera_modules">Mga module ng camera</string>
+    <string name="vs_camera_lens">Camera %1$d · %2$s (lens ng host %3$s)</string>
+    <string name="vs_camera_gives">(ang ibinibigay ng telepono ay %1$s)</string>
+    <string name="vs_camera_custom_value">Pasadya</string>
+    <string name="vs_camera_host_details">Camera ng telepono</string>
+    <string name="vs_camera_d_res">Resolution na %1$s MP · max na resolution na %2$s MP</string>
+    <string name="vs_camera_d_aperture">Aperture na f/%1$s</string>
+    <string name="vs_camera_d_focal">Focal length na %1$s mm (katumbas sa 35 mm: %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Sensor na %1$s × %2$s mm, diagonal na %3$s mm, pixel na ~%4$s µm</string>
+    <string name="vs_camera_d_view">Anggulo ng tanaw na %1$s° (D), %2$s° (H) · crop factor na %3$s×</string>
+    <string name="vs_camera_d_focus">Mga focus mode: %1$s</string>
+    <string name="vs_camera_d_zoom">Zoom hanggang %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Color filter na %1$s · oryentasyon na %2$d° · flash na %3$s</string>
+    <string name="vs_camera_d_video">Video hanggang %1$s</string>
+    <string name="vs_camera_d_level">Antas ng Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Ipinapasa sa guest: %1$s</string>
+    <string name="vs_camera_d_formats_host">Sa telepono lang (hindi pa naipapasa): %1$s</string>
+    <string name="vs_camera_yes">oo</string>
+    <string name="vs_camera_no">hindi</string>
+    <string name="vs_camera_aperture">Aperture (f-numero)</string>
+    <string name="vs_camera_focal">Haba ng focal (mm)</string>
+    <string name="vs_camera_sensor_w">Lapad ng sensor (mm)</string>
+    <string name="vs_camera_iso_min">ISO, pinakamababa</string>
+    <string name="vs_camera_iso_max">ISO, pinakamataas</string>
+    <string name="vs_camera_cfa">Color filter</string>
+    <string name="vs_camera_orientation">Oryentasyon ng sensor</string>
+    <string name="vs_camera_flash">Flash</string>
+    <string name="vs_camera_level">Iniulat na hardware level ng Camera2</string>
+    <string name="vs_camera_level_auto">Ang tinatanggap ng camera na ito (limitado)</string>
+    <string name="vs_camera_focus_modes">Mga focus mode</string>
+    <string name="vs_fingerprint">Sensor ng fingerprint</string>
+    <string name="vs_fingerprint_sub">Ine-emulate ang isang fingerprint sensor sa guest para sa mga app na gumagamit ng BiometricPrompt at FingerprintManager.</string>
+    <string name="m_fingerprint">Sensor ng fingerprint</string>
+    <string name="m_fingerprint_hint">Gayahin ang paghawak sa fingerprint sensor para sa biometric na authentication sa mga app ng guest.</string>
+    <string name="m_fingerprint_id">ID ng daliri</string>
+    <string name="m_fingerprint_match">Hawak (Tugma)</string>
+    <string name="m_fingerprint_reject">Hawak (Tanggihan)</string>
+    <string name="m_fingerprint_enroll">I-enroll ang daliri</string>
+    <string name="m_fingerprint_remove">I-clear ang mga fingerprint</string>
+    <string name="m_fingerprint_match_sent">Naipadala ang tugmang paghawak para sa daliri %1$d</string>
+    <string name="m_fingerprint_reject_sent">Naipadala ang event ng hindi nakilalang paghawak</string>
+    <string name="m_fingerprint_enrolled">Na-enroll ang daliri %1$d</string>
+    <string name="m_fingerprint_removed">Na-clear ang daliri %1$d</string>
+    <string name="vs_scale_1x">1× na pixel scaling</string>
+    <string name="vs_scale_1x_sub">Ipinapakita ang VM sa naka-configure nitong laki ng pixel (1:1 na pisikal na pixel) nang walang pag-unat, at lumiliit lang kapag mas maliit ang window. Binabalewala habang aktibo ang skin ng device.</string>
+    <string name="m_fold_screen">Itiklop ang screen</string>
+    <string name="m_fold_title">Posisyon ng foldable na screen</string>
+    <string name="m_fold_unfolded">Nakabukas (Patag)</string>
+    <string name="m_fold_half">Kalahating bukas (Flex)</string>
+    <string name="m_fold_closed">Nakatiklop (Sarado)</string>
+    <string name="m_fold_simulated">Posisyon ng foldable: %1$s</string>
+    <string name="sk_hide_led">Itago ang LED</string>
+    <string name="sk_show_led">Ipakita ang LED</string>
+    <string name="vs_sec_all">Lahat</string>
+    <string name="vs_expand">Palawakin ang menu</string>
+    <string name="vs_contract">Paliitin ang menu</string>
+    <string name="vs_resize">I-drag para baguhin ang laki ng window</string>
+    <string name="vs_columns">Mga column</string>
+    <string name="vs_col_auto">Auto</string>
+    <string name="vs_col_n">%1$d Col</string>
+    <string name="m_gps">Tagapamahala ng GPS</string>
+    <string name="vs_gps">Na-emulate na GPS</string>
+    <string name="vs_gps_sub">Binibigyan ang guest ng GPS receiver at nagdaragdag ng GPS manager sa ⋮ menu: mag-type ng mga coordinate, pumili ng punto sa mapa o hayaang gumalaw ang posisyon habang tumatakbo ang VM. Nakakakuha ang mga app ng tunay na GPS fix na may mga satellite at NMEA, hindi isang mock location. Kung wala raw GPS ang iniuulat nila, i-on ang Location sa guest. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Nakakonekta ang GPS receiver ng guest.</string>
+    <string name="gps_guest_waiting">Hinihintay ang GPS receiver ng guest (kumokonekta ito kapag naka-boot na ang guest).</string>
+    <string name="gps_now">Nasa %1$s ang guest</string>
+    <string name="gps_lat">Latitud</string>
+    <string name="gps_lon">Longhitud</string>
+    <string name="gps_alt">Altitud (m)</string>
+    <string name="gps_acc">Katumpakan (m)</string>
+    <string name="gps_apply">Itakda ang posisyon</string>
+    <string name="gps_map">Pumili sa mapa</string>
+    <string name="gps_paste">I-paste</string>
+    <string name="gps_paste_bad">Walang coordinate sa clipboard. Gamitin ang \"lat, lon\", degrees-minutes-seconds o link ng mapa.</string>
+    <string name="gps_places">Mga lugar</string>
+    <string name="gps_signal">Signal ng GPS</string>
+    <string name="gps_signal_sub">Naka-off: walang nakukuhang fix ang guest, tulad sa tunnel o basement.</string>
+    <string name="gps_move">Gumalaw</string>
+    <string name="gps_heading">Direksyon (°, 0 = hilaga)</string>
+    <string name="gps_start">Simulan</string>
+    <string name="gps_stop">Ihinto</string>
+    <string name="gps_moving">Gumagalaw: direksyon %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Lakad</string>
+    <string name="gps_pace_run">Takbo</string>
+    <string name="gps_pace_bike">Bisikleta</string>
+    <string name="gps_pace_city">Lungsod</string>
+    <string name="gps_pace_highway">Highway</string>
+    <string name="gps_pace_train">Tren</string>
+    <string name="gps_err_range">Dapat −90…90 ang latitude, −180…180 ang longitude, 0…5000 m ang katumpakan, at numero o walang laman ang altitude.</string>
+    <string name="gps_err_heading">Ang direksyon ay numerong mula 0 hanggang 360.</string>
+    <string name="gps_log">Aktibidad</string>
+    <string name="gps_log_empty">Wala pa.</string>
+    <string name="gps_copy">Kopyahin</string>
+    <string name="gps_clear">I-clear</string>
+    <string name="gps_log_typed">tinipa ang posisyon</string>
+    <string name="gps_log_map">pinili sa mapa</string>
+    <string name="gps_map_title">Pumili ng lokasyon</string>
+    <string name="gps_map_hint">I-tap ang mapa para maglagay ng pin. Asul: kung nasaan ang guest.</string>
+    <string name="gps_map_picked">Pin sa %1$s</string>
+    <string name="gps_map_use">Gamitin ang lokasyong ito</string>
+    <string name="gps_map_online">Mapa ng kalye</string>
+    <string name="gps_map_attr_online">© Mga contributor ng OpenStreetMap. Naka-cache sa telepono ang mga tile; gumagana offline ang mga outline.</string>
+    <string name="gps_map_attr_offline">Mga offline na outline: Natural Earth (public domain). I-on ang mapa ng kalye para sa detalye.</string>
+    <string name="m_nfc">Tagapamahala ng NFC</string>
+    <string name="vs_nfc">Na-emulate na NFC</string>
+    <string name="vs_nfc_sub">Binibigyan ang guest ng NFC adapter at nagdaragdag ng NFC manager sa ⋮ menu: pakainin ito ng mga virtual na tag o ng sarili nitong reader ng telepono. Android 4.4–13. Naaaplay sa susunod na buong boot.</string>
+    <string name="nfc_mode_emulated">Na-emulate</string>
+    <string name="nfc_mode_host">NFC ng telepono</string>
+    <string name="nfc_mode_emulated_hint">Bumuo ng virtual na tag, ilagay sa harap ng guest at tingnan kung ano ang ginagawa ng guest dito.</string>
+    <string name="nfc_mode_host_hint">Idikit ang tunay na tag sa likod ng telepono; binabasa, sinusulatan at kinakausap ng guest ang tag na iyon.</string>
+    <string name="nfc_guest_linked">Nakakonekta ang NFC service ng guest.</string>
+    <string name="nfc_guest_waiting">Hinihintay ang NFC service ng guest (nagsisimula ito kasabay ng system).</string>
+    <string name="nfc_guest_adapter">Naka-on ang NFC sa guest</string>
+    <string name="nfc_host_none">Walang NFC reader ang teleponong ito.</string>
+    <string name="nfc_host_off">Naka-off ang NFC sa telepono.</string>
+    <string name="nfc_host_on">Naka-on ang NFC ng telepono: binabasa ang mga tag habang bukas ang window na ito.</string>
+    <string name="nfc_open_settings">Buksan ang mga setting ng NFC</string>
+    <string name="nfc_allow_writes">Payagan ang guest na magsulat sa mga tag ng telepono</string>
+    <string name="nfc_allow_writes_sub">Naka-off bilang default: maaaring mapatungan ng isang app ng guest ang tunay na card. Hindi kailanman pinapayagan ang paggawang read-only ng tag.</string>
+    <string name="nfc_tag_type">Tag</string>
+    <string name="nfc_kind_ntag">NTAG215 (Type 2)</string>
+    <string name="nfc_kind_type4">Type 4</string>
+    <string name="nfc_kind_isodep">Card na ISO-DEP</string>
+    <string name="nfc_kind_blank">Blangko</string>
+    <string name="nfc_c_text">Teksto</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Uri ng MIME</string>
+    <string name="nfc_c_payload">Payload</string>
+    <string name="nfc_c_hex">Raw na NDEF (hex)</string>
+    <string name="nfc_aar">Record ng Android app (package)</string>
+    <string name="nfc_aar_hint">Opsyonal: binubuksan ng Android ang app na ito kapag nabasa ang tag</string>
+    <string name="nfc_script">Script na APDU</string>
+    <string name="nfc_script_hint">prefix ng command = sagot, hex, isa bawat linya; sinasagot ng * ang lahat ng iba pa</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Iwanang walang laman para sa random</string>
+    <string name="nfc_err_hex">Hindi wastong NDEF message ang hex.</string>
+    <string name="nfc_err_uid">Dapat na %1$d byte ng hex ang UID.</string>
+    <string name="nfc_tap">I-tap</string>
+    <string name="nfc_hold">Hawakan</string>
+    <string name="nfc_remove">Alisin ang tag</string>
+    <string name="nfc_beam_out">Beam: papadalahin ang guest</string>
+    <string name="nfc_beam_in">Beam: ipadala sa guest</string>
+    <string name="nfc_in_range">Nasa saklaw: %1$s, UID %2$s</string>
+    <string name="nfc_log">Aktibidad</string>
+    <string name="nfc_log_empty">Wala pa. Dito lumilitaw ang output ng guest (kung ano ang isinusulat, ipinapadala o itinatanong nito sa tag).</string>
+    <string name="nfc_copy">Kopyahin</string>
+    <string name="nfc_clear">I-clear</string>
+    <string name="submit_ip_locked_text">Ikinakandado ng website na ito ang mga download sa iisang IP address. Maaaring gumana ang link sa iyo, pero walang ibang makaka-download ng file, kaya hindi namin maproseso ang isinumite.\n\nPaki-upload ang ROM sa lugar na may pampublikong direktang link. Inirerekomenda namin ang archive.org.</string>
+    <string name="submit_ip_locked_title">Hindi magagamit ang link na ito</string>
+    <string name="vi_gamepad">Gamepad</string>
+    <string name="vi_gamepad_left_stick">Kaliwang stick</string>
+    <string name="vi_gamepad_right_stick">Kanang stick</string>
+    <string name="vi_gamepad_sub">Nagrerehistro ng external na game controller (AEmulator Gamepad) sa guest, na parang may pad na nakasaksak sa telepono, at nagdaragdag ng button sa navigation bar na nagbubukas ng lumulutang na controller: D-pad, A, B, X, Y, L1, R1, mga analog trigger na L2 at R2, L3, R3, Select, Mode, Start at dalawang analog stick. Napapagana rin ito ng pisikal na controller na nakakonekta sa teleponong ito. Sarili itong device, kaya patuloy na gumagana ang touch at mga key at puwede itong isabay sa ibang paraan ng input. Kailangan ang Android 3.1 o mas bago at buong pag-restart ng VM.</string>
+    <string name="vi_gamepad_title">Gamepad</string>
+    <string name="vi_gamepad_toggle">Gamepad</string>
+    <string name="vkd_automatic">I-reset sa awtomatiko</string>
+    <string name="vkd_cancel">Kanselahin</string>
+    <string name="vkd_extensions">Mga extension</string>
+    <string name="vkd_extensions_hint">Ang extension na hindi kaya ng GPU ng telepono ay hindi isinasama kahit naka-tsek.</string>
+    <string name="vkd_hwui_gl">⚠ Sa mga setting na ito, tatakbo ang HWUI sa GL.</string>
+    <string name="vkd_instance">Extension ng instance</string>
+    <string name="vkd_required">Kailangan ng hwui sa Vulkan</string>
+    <string name="vkd_save">I-save</string>
+    <string name="vkd_save_failed">Hindi ma-save ang mga setting ng driver.</string>
+    <string name="vkd_sub">Bersyon at mga extension na nakikita ng guest. Naka-save para sa system na ito, gagamitin mula sa susunod na pagsisimula.</string>
+    <string name="vkd_title">Editor ng Vulkan driver</string>
+    <string name="vkd_version">Iniulat na bersyon: %1$s</string>
+    <string name="vkd_version_hint">Ang mga naka-gray na bersyon ay hindi available sa bersyong ito ng Android (hindi ipinatupad ng bridge ang 1.4). Sa teleponong walang Vulkan 1.3 driver, ipinapakita ang 1.2 at 1.3 bilang 1.1. Nirereset ng paggalaw ng slider ang listahan sa ibaba.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Naka-disable</string>
+    <string name="vs_selinux_disabled_sub">Walang SELinux ang kernel ng guest: walang patakaran, walang label. Para sa firmware na mas maayos mag-boot kapag wala ito. Magkakabisa pagkatapos ng buong pag-restart ng VM.</string>
+    <string name="vs_selinux_enforcing">Nagpapatupad</string>
+    <string name="vs_selinux_enforcing_sub">Talagang ipinapatupad ang patakaran, gaya sa teleponong binibili sa tindahan. Mas mahigpit kaysa sa pinagsubukan ng emulation, kaya maaaring tanggihan ang ilang app o serbisyo. Magkakabisa pagkatapos ng buong pag-restart ng VM.</string>
+    <string name="vs_selinux_permissive">Mapagpahintulot</string>
+    <string name="vs_selinux_permissive_sub">Nilo-load at kinokonsulta ang sariling patakaran ng SELinux ng firmware, pero walang kailanman tinatanggihan; itinatala lang ang mga paglabag. Magkakabisa pagkatapos ng buong pag-restart ng VM.</string>
+    <string name="storage_ignore_title">Sigurado ka bang gusto mong huwag itong pansinin?</string>
+    <string name="storage_ignore_text">Maaari itong magdulot ng mga hindi inaasahang problema</string>
+    <string name="import_retry">Subukan muli</string>
+    <string name="import_retry_missing">Hindi masubukan muli: wala na roon ang %1$s. Simulan muli ang import mula sa file o sa catalog.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Ipinapadaan sa proxy ang mga TCP connection ng guest: SOCKS5, HTTP (CONNECT) o HTTPS (CONNECT sa TLS; sinusuri ang certificate ng proxy). Ang proxy ang nagre-resolve ng mga pangalan, hindi ang phone na ito. Hindi nito dinadala ang UDP, ICMP at IPv6 (direktang lumalabas ang UDP at IPv6). Basic login ang gamit ng HTTP at HTTPS proxy. Gumagana kasama ng HTTP debugger at mga VPN app: habang bukas ang VPN tunnel, sa tunnel pumupunta ang traffic ng guest. Ilalapat sa susunod na buong pagsisimula.</string>
+    <string name="vs_socks_host">Address ng proxy</string>
+    <string name="vs_socks_need_host">Ilagay ang host name o IP address ng proxy.</string>
+    <string name="vs_socks_port">Port ng proxy</string>
+    <string name="vs_socks_need_port">Maglagay ng port mula 1 hanggang 65535.</string>
+    <string name="vs_socks_user">User name (opsyonal)</string>
+    <string name="vs_socks_pass">Password</string>
+    <string name="vs_a32jit">A32 JIT para sa mga 32-bit na program (eksperimental)</string>
+    <string name="vs_a32jit_sub">Pinatatakbo ang 32-bit ARM code gamit ang bagong JIT sa halip na translator ng QEMU. I-off kung nagka-crash o nagloloko ang mga app. Magkakabisa sa susunod na pagsisimula.</string>
+    <string name="vs_vr_headset">VR headset</string>
+    <string name="vs_vr_headset_sub">Mag-emulate ng VR headset na nakakonekta sa VM. Kino-configure ang sysfs switch state ng VR dock at headset at mga system property.</string>
+    <string name="m_vr_headset">VR headset manager</string>
+    <string name="vr_connected">Nakakonekta ang VR headset</string>
+    <string name="vr_connected_sub">Ikonekta o idiskonekta ang na-emulate na VR headset</string>
+    <string name="vr_type_title">Modelo ng VR headset</string>
+    <string name="vr_status_connected">Nakakonekta bilang %1$s</string>
+    <string name="vr_status_disconnected">Nadiskonekta ang VR headset</string>
+    <string name="vs_samsung_dex">I-emulate ang Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Nagdaragdag ng opsyong Samsung DeX sa VM ⋮ menu para i-toggle ang koneksyon ng DeX at pumili sa DeX Station, DeX Pad, Wireless DeX, o koneksyon sa monitor.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">Nakakonekta ang DeX</string>
+    <string name="dex_connected_sub">Ikonekta o idiskonekta ang na-emulate na Samsung DeX</string>
+    <string name="dex_type_title">Uri ng koneksyon</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Wireless DeX</string>
+    <string name="dex_type_monitor">Koneksyon sa monitor</string>
+    <string name="dex_status_connected">Nakakonekta sa pamamagitan ng %1$s</string>
+    <string name="dex_status_disconnected">Nadiskonekta ang DeX</string>
+    <string name="vs_desktop_mode">I-emulate ang Android desktop mode</string>
+    <string name="vs_desktop_mode_sub">Nagdaragdag ng toggle sa VM ⋮ menu para i-on o i-off ang Android desktop mode. Available sa Android 16 QPR3 (SDK 36.1) o mas bago.</string>
+    <string name="m_desktop_mode_on">I-enable ang desktop mode</string>
+    <string name="m_desktop_mode_off">I-disable ang desktop mode</string>
+    <string name="m_desktop_mode_enabled_toast">Na-enable ang Android desktop mode</string>
+    <string name="m_desktop_mode_disabled_toast">Na-disable ang Android desktop mode</string>
+    <string name="nfc_send_to_vm">Ipadala sa tumatakbong VM</string>
+    <string name="target_vm">Target na VM</string>
+    <string name="this_vm_current">VM na ito (Kasalukuyan)</string>
+    <string name="vm_slot_target_label">Slot %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">Naipadala ang SMS sa target na VM</string>
+    <string name="m_call_sent_to_vm">Naipadala ang tawag sa target na VM</string>
+    <string name="vs_sim_autoroute_intervm">Awtomatikong i-route ang tawag at SMS sa pagitan ng mga VM</string>
+    <string name="vs_sim_autoroute_intervm_sub">Kapag tumatawag o nagte-text sa numerong nakatakda sa ibang tumatakbong VM, awtomatikong iruruta ang aksyon sa VM na iyon</string>
+    <string name="import_view_log">Tingnan ang log</string>
+    <string name="import_log_title">Log ng import</string>
+    <string name="import_log_copy">Kopyahin</string>
+    <string name="import_log_share">I-share</string>
+    <string name="import_log_close">Isara</string>
+    <string name="import_log_copied">Nakopya ang log</string>
+    <string name="cap_section">Mga screenshot at recording</string>
+    <string name="cap_section_sub">Kung saan sine-save ang mga file mula sa screen ng machine. Magkahiwalay ang pagpili para sa screenshot at recording.</string>
+    <string name="cap_screenshots_title">Folder ng screenshot</string>
+    <string name="cap_videos_title">Folder ng screen recording</string>
+    <string name="cap_machine">machine</string>
+    <string name="cap_mode_phone">Phone (default)</string>
+    <string name="cap_mode_guest">Sariling folder ng machine</string>
+    <string name="cap_mode_custom">Custom na folder</string>
+    <string name="cap_custom_label">Path ng folder</string>
+    <string name="cap_custom_empty">Custom na folder (hindi nakatakda)</string>
+    <string name="cap_custom_hint">Path mula sa storage ng phone, hal. /sdcard/DCIM/Emulator. O i-tap ang Mag-browse at pindutin nang matagal ang folder para piliin ito.</string>
+    <string name="cap_browse">Mag-browse…</string>
+    <string name="cap_fallback_note">Kung hindi masulatan ang napiling folder, ang default na folder ng phone ang gagamitin.</string>
 </resources>

@@ -34,6 +34,13 @@ class AdbServer(private val vm: GuestVm) {
     private var nsd: NsdManager? = null
     private var nsdListener: NsdManager.RegistrationListener? = null
 
+    /**
+     * Modified for AEmulator Plus (2026-12-18): shells and exec commands run with the guest identity uid 0 (root) by default,
+     * as an adbd of a userdebug build does after `adb root`. `adb unroot` goes back to uid 2000 (shell), `adb root` to root again.
+     * Per server (it lives as long as the VM), not saved: every boot starts as root.
+     */
+    @Volatile var rootShell = true
+
     val running get() = server != null
 
     /** Personal patch, 2026-11-24: the mDNS instance name shown by `adb mdns services`. */
@@ -251,8 +258,10 @@ class AdbServer(private val vm: GuestVm) {
                 val reason = service.removePrefix("reboot:")
                 vm.onPower?.invoke(true, if (reason == "recovery") "recovery" else "")
             }
-            service.startsWith("root:") -> s.out.write("adbd is already running as root\n".toByteArray())
-            service.startsWith("unroot:") -> s.out.write("adbd cannot run as non-root in AEmulator\n".toByteArray())
+            // Switching is immediate (the next shell/exec gets the new identity), so there is no adbd to restart: the reply never says
+            // "restarting", which would make the adb client wait for the device to drop and come back, and a host-side server never drops.
+            service.startsWith("root:") -> { rootShell = true; s.out.write("adbd is already running as root\n".toByteArray()) }
+            service.startsWith("unroot:") -> { rootShell = false; s.out.write("adbd is now running as non-root (shell, uid 2000)\n".toByteArray()) }
             service.startsWith("remount:") -> s.out.write("remount succeeded\n".toByteArray())
             else -> vm.log("adb: unsupported service $service")
         }
@@ -260,19 +269,21 @@ class AdbServer(private val vm: GuestVm) {
 
     /** guest sh under qemu; stdout+stderr merged (legacy shell protocol has no separate stderr) */
     private fun shell(s: Stream, cmd: String, interactive: Boolean) {
-        if (!interactive && logcat(s, cmd)) return
         val r = vm.guestRunner
-        // N64 (5.0+ on the 64-bit engine) uses the host's tool wrappers; the 32-bit engines use the fork's shell functions
         val n64 = vm.engine == Engine.N64
         val prefix = if (n64) vm.shellPrefix else GuestRunner.scriptFns(vm.paths.root)
         val argv = if (interactive) listOf("/system/bin/sh", "-i") else listOf("/system/bin/sh", "-c", prefix + cmd)
         val pb = ProcessBuilder(r.cmdline(argv)).directory(vm.paths.bin).redirectErrorStream(true)
+        val p: Process
+        val pump: Thread
+
+        if (!interactive && logcat(s, cmd)) return
         pb.environment().clear()
-        pb.environment().putAll(r.env(mapOf("HOME" to "/data/local/tmp", "TERM" to "dumb")))
+        pb.environment().putAll(r.shellEnv(root = rootShell))
         if (!n64) pb.environment()["PATH"] = GuestRunner.shellPath(pb.environment()["PATH"])
-        val p = pb.start()
+        p = pb.start()
         if (interactive) runCatching { p.outputStream.write((prefix + "\n").toByteArray()); p.outputStream.flush() }
-        val pump = thread(isDaemon = true) {
+        pump = thread(isDaemon = true) {
             runCatching {
                 val buf = ByteArray(8192)
                 val o = p.outputStream

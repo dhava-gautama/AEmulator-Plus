@@ -57,7 +57,7 @@ struct attr {
     int on, size, type, norm, integer, stride, div; unsigned buf; const void *ptr;
     const void *sent; uint32_t sent_n; uint64_t sent_sum;     /* what the host's copy of this array holds */
 };
-struct map { unsigned target, access; long offset, length; void *ptr; };
+struct map { unsigned target, name, access; long offset, length; void *ptr; };   /* name: the buffer (0: not known here) */
 struct gstate {
     unsigned array, elem, vao, pack_buf, unpack_buf;
     int p_align, p_row, p_skip_rows, p_skip_pix;                     /* GL_PACK_* */
@@ -301,6 +301,8 @@ static void k_glDeleteBuffers(GLsizei n, const GLuint *b) {
         if (g->elem == b[i]) g->elem = 0;
         if (g->pack_buf == b[i]) g->pack_buf = 0;
         if (g->unpack_buf == b[i]) g->unpack_buf = 0;
+        /* (deleting a mapped buffer unmaps it; its bytes are not sent) */
+        for (int k = 0; k < 8; k++) if (g->maps[k].ptr && g->maps[k].name == b[i]) { free(g->maps[k].ptr); g->maps[k].ptr = 0; }
     }
 }
 static void k_glDeleteVertexArrays(GLsizei n, const GLuint *a) {
@@ -790,10 +792,25 @@ static void e_glReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format
     get(T, pixels, n);
 }
 
+/* The mapping of the buffer bound to target. A mapping is the buffer's, not the target's: Unity maps a chunk of its
+ * vertex buffer and one of its index buffer through GL_COPY_WRITE_BUFFER at once (bind VB, map, bind IB, map, write,
+ * bind VB, unmap, bind IB, unmap). With one mapping per target the second map failed and the index chunk was never
+ * sent: Pokemon TCG Live drew its UI, text and full-screen blits with stale or zero indices. When the bound buffer is
+ * not known here (an element buffer of a vertex array bound before), the one mapping made through that target. */
 static struct map *map_of(GLenum target, int make) {
     struct gstate *g = G();
-    for (int i = 0; i < 8; i++) if (g->maps[i].ptr && g->maps[i].target == target) return &g->maps[i];
-    if (make) for (int i = 0; i < 8; i++) if (!g->maps[i].ptr) return &g->maps[i];
+    int known;
+    unsigned name = bound_to(g, target, &known);
+    if (known && !name) return 0;           /* (no buffer bound) */
+    struct map *by_target = 0; int n_target = 0;
+    for (int i = 0; i < 8; i++) {
+        struct map *m = &g->maps[i];
+        if (!m->ptr) continue;
+        if (known && m->name) { if (m->name == name) return m; }
+        else if (m->target == target) { by_target = m; n_target++; }
+    }
+    if (n_target == 1) return by_target;
+    if (make) for (int i = 0; i < 8; i++) if (!g->maps[i].ptr) { g->maps[i].name = known ? name : 0; return &g->maps[i]; }
     return 0;
 }
 static void map_write(struct ts *T, GLenum target, long offset, const void *p, long length) {
@@ -807,11 +824,11 @@ static void map_write(struct ts *T, GLenum target, long offset, const void *p, l
 static void *e_glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access) {
     struct ts *T = TS();
     struct map *m = map_of(target, 1);
-    if (!m || m->ptr || length <= 0) return 0;
+    if (!m || m->ptr || length <= 0) return 0;      /* (m->ptr: that buffer is mapped already) */
     void *p = malloc((size_t)length);
     if (!p) return 0;
     if ((access & 1) || !(access & (4 | 8))) map_read(T, target, offset, length, p);
-    m->target = target; m->access = access; m->offset = offset; m->length = length; m->ptr = p;
+    m->target = target; m->access = access; m->offset = offset; m->length = length; m->ptr = p;     /* (m->name: map_of) */
     return p;
 }
 static GLboolean e_glUnmapBuffer(GLenum target) {
@@ -961,6 +978,9 @@ struct egl_native_window_t {
     void (*disconnect)(struct egl_native_window_t *);
 };
 _Static_assert(sizeof(void *) != 4 || __builtin_offsetof(struct egl_native_window_t, swapBuffers) == 104, "egl_native_window_t of 1.6");
+#ifdef AEMU_GLIBC
+#include "castwin.h"
+#endif
 static int (*ahb_lock)(void *b, uint64_t usage, int fence, const void *rect, void **va);
 static int (*ahb_unlock)(void *b, int *fence);
 static void *(*anwb_ahb)(struct ANativeWindowBuffer *b);
@@ -1043,6 +1063,9 @@ static void gr_refused(struct ANativeWindowBuffer *b, int usage, int served) {
 }
 static void *buf_lock(struct ANativeWindowBuffer *b, int write) {
     void *va = 0;
+#ifdef AEMU_GLIBC
+    (void)write; if (b == &cw.buf) return cw.pixels;
+#endif
     if (!buf_api()) return 0;
     int usage = write ? 0x30 : 0x3;
     t_foreign = 0;
@@ -1058,11 +1081,51 @@ static void *buf_lock(struct ANativeWindowBuffer *b, int write) {
     return va;
 }
 static void buf_unlock(struct ANativeWindowBuffer *b) {
+#ifdef AEMU_GLIBC
+    if (b == &cw.buf) return;
+#endif
     /* (the reference keeps the buffer, and so its mapping, alive while the pixels are written: a window that is resized or torn down
      * meanwhile - the launcher's all-apps surface going from 480x800 to 480x762 - unmaps the old buffers, which crashed the process) */
     if (t_foreign) { t_foreign = 0; b->common.decRef(&b->common); }
     else if (g_gr) g_gr->unlock(g_gr, b->handle);
     else ahb_unlock(ahb_of(b), 0);
+}
+
+
+/* The note of a buffer (note.h), also when the handle's published address cannot be trusted. meta_note_at() answers 0 for an
+ * address this process does not map (note.h's mincore check, added after SurfaceFlinger died reading a stale one) - and then
+ * a buffer the host GPU drew into looks like plain memory, whose zeros were uploaded: nothing rendered. The gralloc locks a
+ * buffer only through a handle that is registered here and answers with its real address in this process, so ask it:
+ * a stale handle is refused (no crash), a good one gets its note back. */
+static struct meta_note *buf_note(struct ANativeWindowBuffer *b) {
+    struct meta_note *n = meta_note_at(b->handle);
+    struct rgb_note_handle p;
+    uint8_t *va;
+    if (n || !b->handle) return n;
+    if (!note_handle_read_raw(b->handle, &p) || p.size < 4096 || (uint64_t)p.size < META_ROOM) return 0;
+    {   /* why the handle's own address was refused (once or twice: this is what the next log has to say) */
+        static int why;
+        if (why++ < 3) {
+            const int *w = (const int *)b->handle;
+            LOG("note refused: handle %d/%d/%d fds %d,%d magic %x tag %x base %llx pid %d (here %d) size %d; msync first %ld last %ld",
+                w[0], w[1], w[2], w[4], w[5], (unsigned)w[6], (unsigned)w[24], (unsigned long long)p.base,
+                w[30], (int)getpid(), p.size,
+                p.base ? note_mincore((unsigned long)p.base & ~4095ul, 4096ul, (unsigned char *)1ul) : -1000L,
+                p.base ? note_mincore(((unsigned long)p.base + (unsigned long)p.size - 1) & ~4095ul, 4096ul, (unsigned char *)1ul) : -1000L);
+        }
+    }
+    if (!(va = buf_lock(b, 0))) return 0;
+    {   static int why2;
+        if (why2++ < 3) LOG("note refused: gralloc lock gives %p, handle says %llx (%s); magic there %x", (void *)va, (unsigned long long)p.base,
+                            (uint64_t)(uintptr_t)va == p.base ? "the same" : "different", (unsigned)((struct meta_note *)(va + (size_t)p.size - META_ROOM))->magic);
+    }
+    n = (struct meta_note *)(va + (size_t)p.size - META_ROOM);
+    if (n->magic != META_NOTE) n = 0;
+    buf_unlock(b);      /* (the mapping stays: the buffer is registered, and the image or window holds a reference) */
+    {   static int said;
+        if (n && said++ < 4) LOG("note of buffer %p found through the gralloc (the handle's own address was refused)", (void *)b);
+    }
+    return n;
 }
 
 /* ---- SwiftShader behind ---- */
@@ -1074,8 +1137,23 @@ static void buf_unlock(struct ANativeWindowBuffer *b) {
 static struct { void *egl, *v2, *v1; void *t2[N_FUNCS], *t1[N_FUNCS], *enc[N_FUNCS], *enc1[N_FUNCS]; volatile int up; } SS;
 /* glGetString through the table of "no bridged context is current": the software side answers NULL without a context of its own */
 static const GLubyte *(*ss_gs2)(GLenum), *(*ss_gs1)(GLenum);
-static const GLubyte *ss_glGetString2(GLenum name) { const GLubyte *r = ss_gs2 ? ss_gs2(name) : 0; return r ? r : str_fallback(name); }
-static const GLubyte *ss_glGetString1(GLenum name) { const GLubyte *r = ss_gs1 ? ss_gs1(name) : 0; return r ? r : str_fallback(name); }
+/* Added for AEmulator Plus, 2026-12-06: GL_VENDOR / GL_RENDERER of a context that stays on SwiftShader (every GLES 1 context - a
+ * GLSurfaceView with no setEGLContextClientVersion(2), GL10.glGetString - the boot animation, the compositor below mode 3, the window
+ * toolkit's threads in mode 1) are the host's too: the VM's GPU identity from the SoC / GPU spoofer, else the phone's own. Without
+ * this an info app saw "Google SwiftShader" with the phone GPU on. Version and extensions stay SwiftShader's: they describe what
+ * that context can really do. Returns NULL when the host cannot be asked (the caller keeps SwiftShader's string). */
+static const GLubyte *host_ident(GLenum name) {
+    int i = name == 0x1F00 || name == 0x1F01 ? str_index(name) : -1;
+    if (i < 0) return 0;
+    if (!g_seen[i]) {
+        struct ts *T = ts_get();
+        char *s = T ? host_string(T, name, NIL) : 0;
+        if (s) { str_seen(i, s); free(s); }
+    }
+    return (const GLubyte *)g_seen[i];
+}
+static const GLubyte *ss_glGetString2(GLenum name) { const GLubyte *h = host_ident(name); if (h) return h; const GLubyte *r = ss_gs2 ? ss_gs2(name) : 0; return r ? r : str_fallback(name); }
+static const GLubyte *ss_glGetString1(GLenum name) { const GLubyte *h = host_ident(name); if (h) return h; const GLubyte *r = ss_gs1 ? ss_gs1(name) : 0; return r ? r : str_fallback(name); }
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static long nothing(void) { return 0; }
 static long not_carried(void) {
@@ -1485,6 +1563,9 @@ static void copy_attribs(struct esurf *s, const EGLint *a) {
     s->attribs[n] = EGL_NONE;
 }
 EXPORT EGLSurface eglCreateWindowSurface(EGLDisplay d, EGLConfig c, void *win, const EGLint *attribs) {
+#ifdef AEMU_GLIBC
+    win = castos_window();      /* (the firmware's own window is the Vivante driver's: see castwin.h) */
+#endif
     struct esurf *s = calloc(1, sizeof(*s));
     if (!s || !win) { free(s); t_err = EGL_BAD_ALLOC; return 0; }
     s->kind = S_WINDOW; s->dpy = d; s->cfg = c;
@@ -1494,9 +1575,18 @@ EXPORT EGLSurface eglCreateWindowSurface(EGLDisplay d, EGLConfig c, void *win, c
         s->ewin = win;
         s->ewin->incRef(s->ewin);
         s->w = s->ewin->width; s->h = s->ewin->height;
-    } else {
+    } else if (((struct ANativeWindow *)win)->common.incRef) {
         s->win = win;
         s->win->common.incRef(&s->win->common);
+    } else {
+        /* Neither shape of window (AEmulator Plus, 2026-12-17): its first word is not the egl_native_window_t magic and it has no incRef.
+         * Samsung's 1.5 libui makes one when EGLDisplaySurface's constructor gives up half way (mapFrameBuffer() failed on an s3c-fb
+         * ioctl the translator did not answer): jumping through the null incRef killed system_server (SIGSEGV, PC = 0) and with it zygote.
+         * An error to the caller (SurfaceFlinger reports it) leaves the cause readable in logcat. */
+        LOG("eglCreateWindowSurface: window %p is neither an egl_native_window_t (magic %08x) nor an ANativeWindow (no incRef)", win, *(uint32_t *)win);
+        free(s);
+        t_err = 0x300B;     /* EGL_BAD_NATIVE_WINDOW */
+        return 0;
     }
     return s;
 }
@@ -1593,8 +1683,18 @@ static void crash_logger_install(void) {
     int (*sa)(int, const void *, void *) = (int (*)(int, const void *, void *))libc_sym("sigaction");
     if (!sa) return;
     struct bsigaction a = { segv_log, 0, 4 /* SA_SIGINFO */ | 0x80000000u /* SA_RESETHAND */, 0 };
-    sa(11, &a, 0);
-    sa(7, &a, 0);
+    /* Only a signal nobody has taken. ART (5.0+) gets its implicit null checks from SIGSEGV: the fault at address 0 in compiled
+     * Java code is a NullPointerException that its handler (installed when the runtime starts, long before the first
+     * eglCreateContext) turns into a throw. Replacing that handler, and with SA_RESETHAND, made the first NPE of a process kill it:
+     * SystemUI of Samsung 5.1.1 died of "signal 11: fault address 00000000" with the pc in compiled code, three times in a row
+     * (the same pc, lr and registers each time), as soon as its RenderThread had made its GL context. The shim's own crash
+     * reporter (aemu_crash, with the maps and the stack) is on these signals too and is also kept this way. */
+    static const int sigs[] = { 11, 7 };
+    for (int i = 0; i < 2; i++) {
+        struct bsigaction old = { 0, 0, 0, 0 };
+        if (sa(sigs[i], 0, &old) == 0 && old.handler != 0 /* SIG_DFL */) continue;
+        sa(sigs[i], &a, 0);
+    }
 }
 #else
 static void crash_logger_install(void) {}
@@ -1939,10 +2039,20 @@ static const struct fbfmt *fb_layout(void) {
     }
     return g_fb.ok ? &g_fb : 0;
 }
-/* one row of RGBA (the host's readback) into the memory of a buffer of this layout */
-static void fb_row(uint8_t *dst, const uint8_t *src, uint32_t w, const struct fbfmt *f) {
+/* one row of RGBA (the host's readback) into the memory of a buffer of this layout. y: the row's place in the frame; a channel
+ * narrower than 8 bits (RGB_565) is dithered with the same 4x4 ordered pattern the host uses (host.c, kBayer4), not cut off:
+ * cut off, a smooth gradient shows as bands with faint red / green / blue edges. */
+static void fb_row(uint8_t *dst, const uint8_t *src, uint32_t w, uint32_t y, const struct fbfmt *f) {
+    static const uint8_t bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
     for (uint32_t x = 0; x < w; x++, src += 4) {
-        uint32_t v = (uint32_t)(src[0] >> (8 - f->rl)) << f->ro | (uint32_t)(src[1] >> (8 - f->gl)) << f->go | (uint32_t)(src[2] >> (8 - f->bl)) << f->bo;
+        uint32_t t = bayer[y & 3][x & 3], c[3];
+        const int n[3] = { f->rl, f->gl, f->bl };
+        for (int k = 0; k < 3; k++) {
+            uint32_t v = src[k];
+            if (n[k] < 8) { uint32_t step = 1u << (8 - n[k]); v += (t * step + step / 2) >> 4; if (v > 255) v = 255; }
+            c[k] = v >> (8 - n[k]);
+        }
+        uint32_t v = c[0] << f->ro | c[1] << f->go | c[2] << f->bo;
         if (f->al) v |= (uint32_t)(src[3] >> (8 - f->al)) << f->ao;
         if (f->bpp == 16) ((uint16_t *)dst)[x] = (uint16_t)v;
         else if (f->bpp == 24) { dst[x * 3] = (uint8_t)v; dst[x * 3 + 1] = (uint8_t)(v >> 8); dst[x * 3 + 2] = (uint8_t)(v >> 16); }
@@ -2008,7 +2118,7 @@ static EGLBoolean bridge_swap_egl(struct ts *T, struct esurf *s) {
             get(T, s->tmp, need);
             if (va && lay && s->tmp) {
                 uint32_t stride = e->stride >= (int)w ? (uint32_t)e->stride : w;
-                for (uint32_t y = 0; y < h; y++) fb_row(va + (size_t)y * stride * (uint32_t)(lay->bpp / 8), s->tmp + (size_t)(h - 1 - y) * w * 4, w, lay);
+                for (uint32_t y = 0; y < h; y++) fb_row(va + (size_t)y * stride * (uint32_t)(lay->bpp / 8), s->tmp + (size_t)(h - 1 - y) * w * 4, w, y, lay);
             }
         }
     }
@@ -2031,31 +2141,83 @@ static unsigned nz_pct(const uint8_t *p, size_t n) {
     for (size_t i = 0; i < n; i += 4, seen++) if (p[i] | p[i + 1 < n ? i + 1 : i]) hit++;
     return (unsigned)(hit * 100 / (seen ? seen : 1));
 }
+
+static int present_framebuffer(struct ts *T, const struct ANativeWindowBuffer *b) {
+    static __thread int enabled = -1;
+    static __thread int reported;
+    char property[96];
+    const char *program;
+    int presented;
+
+    if (!(T->caps & AEMU_CAP_PRESENT_FRAMEBUFFER) || !(b->usage_deprecated & 0x1000)) return 0;
+    if (enabled < 0) {
+        program = prog_name();
+        enabled = (!strcmp(program, "/system/bin/surfaceflinger") || !strcmp(program, "surfaceflinger")) &&
+            __system_property_get("ro.aemu.gl_fb_direct", property) > 0 && property[0] == '1';
+    }
+    if (!enabled) return 0;
+    begin(T, OP_PRESENT_FRAMEBUFFER, 8, 8);
+    put32(T, (uint32_t)b->width);
+    put32(T, (uint32_t)b->height);
+    rsync(T);
+    presented = get32v(T) != 0;
+    if (presented && !reported) {
+        LOG("SurfaceFlinger: framebuffer presented directly on the phone's GPU (%dx%d)", b->width, b->height);
+        reported = 1;
+    }
+    return presented;
+}
+
+static EGLBoolean queue_bridge_frame(struct ts *T, struct esurf *s, struct ANativeWindowBuffer *b) {
+    int width = b->width;
+    int height = b->height;
+
+    s->buf = 0;
+    w_queue(s->win, b);
+    win_dequeue(s);
+    if (s->buf && (s->w != width || s->h != height)) {
+        begin(T, OP_SURF_SIZE, 8, 8);
+        put32(T, (uint32_t)s->w);
+        put32(T, (uint32_t)s->h);
+    }
+    return 1;
+}
+
 static EGLBoolean bridge_swap(struct ts *T, struct esurf *s) {
+    struct ANativeWindowBuffer *b;
+    struct meta_note *note;
+    struct fbfmt own;
+    const struct fbfmt *lay;
+    uint32_t w, h, need;
+    uint64_t frame;
+    int hw_fb = 0;
+
     if (s->kind != S_WINDOW) return 1;
     if (s->ewin) return bridge_swap_egl(T, s);
     win_dequeue(s);
     if (!s->buf) { t_err = EGL_BAD_SURFACE; return 0; }
-    struct ANativeWindowBuffer *b = s->buf;
-    uint32_t w = (uint32_t)b->width, h = (uint32_t)b->height, need = w * h * 4;
+    b = s->buf;
+    w = (uint32_t)b->width;
+    h = (uint32_t)b->height;
+    need = w * h * 4;
+    if (present_framebuffer(T, b)) return queue_bridge_frame(T, s, b);
     /* A buffer of the engine's gralloc stays on the host: the frame is copied into the host's buffer of the same
      * number, and the note tells gralloc to fetch it if a program opens the memory (grallocwrap). */
-    struct meta_note *note = meta_note_at(b->handle);
+    note = buf_note(b);
     /* (a framebuffer buffer - 6.0's compositor posting to fb0 - is read back: the screen shows fb0's memory) */
     if (note && note->magic == META_NOTE && note->id && !(note->usage & 0x1000 /* GRALLOC_USAGE_HW_FB */) &&
         (b->format == 1 || b->format == 2 || b->format == 4)) {
-        uint64_t frame = ++note->pad[1];
-        begin(T, OP_SWAP_BUF, 32, 32); put32(T, w); put32(T, h); put64(T, note->id); put64(T, note->pad[0]); put64(T, frame);
+        frame = ++note->pad[1];
+        begin(T, OP_SWAP_BUF, 32, 32);
+        put32(T, w);
+        put32(T, h);
+        put64(T, note->id);
+        put64(T, note->pad[0]);
+        put64(T, frame);
         flush(T);
-        s->buf = 0;
-        w_queue(s->win, b);
-        win_dequeue(s);
-        if (s->buf && ((uint32_t)s->w != w || (uint32_t)s->h != h)) { begin(T, OP_SURF_SIZE, 8, 8); put32(T, (uint32_t)s->w); put32(T, (uint32_t)s->h); }
-        return 1;
+        return queue_bridge_frame(T, s, b);
     }
-    struct fbfmt own;
-    int hw_fb = 0;
-    const struct fbfmt *lay = buf_layout(b, &own, &hw_fb);
+    lay = buf_layout(b, &own, &hw_fb);
     {   static int said;
         if (said < 3) { said++; LOG("window buffer %dx%d stride %d format %d usage 0x%x -> %d bpp%s%s", b->width, b->height, b->stride, b->format, b->usage_deprecated, lay ? lay->bpp : 0, hw_fb ? " (framebuffer)" : "", (T->caps & AEMU_CAP_SWAP_FMT) ? ", converted by the host" : ""); }
     }
@@ -2087,15 +2249,11 @@ static EGLBoolean bridge_swap(struct ts *T, struct esurf *s) {
         if (!va && lay) { static int said; if (said++ < 5) LOG("a frame is dropped: the gralloc would not lock the window buffer (usage 0x%x)", b->usage_deprecated); }
         if (va) {
             if (lay) for (uint32_t y = 0; y < h; y++)
-                fb_row(va + (size_t)y * (uint32_t)b->stride * (uint32_t)(lay->bpp / 8), s->tmp + (size_t)(h - 1 - y) * w * 4, w, lay);
+                fb_row(va + (size_t)y * (uint32_t)b->stride * (uint32_t)(lay->bpp / 8), s->tmp + (size_t)(h - 1 - y) * w * 4, w, y, lay);
             buf_unlock(b);
         }
     }
-    s->buf = 0;
-    w_queue(s->win, b);
-    win_dequeue(s);
-    if (s->buf && ((uint32_t)s->w != w || (uint32_t)s->h != h)) { begin(T, OP_SURF_SIZE, 8, 8); put32(T, (uint32_t)s->w); put32(T, (uint32_t)s->h); }
-    return 1;
+    return queue_bridge_frame(T, s, b);
 }
 /* A bridged context's window is queued by this driver: the interval goes to the window itself (0: the program does
  * not wait for the display) */
@@ -2157,8 +2315,8 @@ static uint8_t *yuv_take(struct ANativeWindowBuffer *b, const struct meta_note *
     uint8_t *va = buf_lock(b, 0);
     int locked = va != 0;
     if (!va) {
-        const struct rgb_note_handle *p = note_handle_of(b->handle);
-        if (p && p->base && p->size > 0 && (uint64_t)p->size >= need) va = (uint8_t *)(uintptr_t)p->base;
+        struct rgb_note_handle p;
+        if (note_handle_read(b->handle, &p) && p.base && p.size > 0 && (uint64_t)p.size >= need) va = (uint8_t *)(uintptr_t)p.base;
         if (va && said < 5) LOG("a YUV buffer would not lock: read through the note's base");
     }
     if (!va) { free(out); return 0; }
@@ -2202,6 +2360,10 @@ static EGLImageKHR own_image(struct ANativeWindowBuffer *b) {
     b->common.incRef(&b->common);
     return h;
 }
+/* 2026-12-11: SwiftShader keeps its images of a display in a red-black tree it does not lock; SurfaceFlinger (RenderEngine and the
+ * buffer queues) creates and destroys images from several threads, and two inserts at once corrupted the tree (SIGSEGV in the
+ * rebalance, libEGL_swiftshader eglCreateImageKHR). One lock for every create/destroy that reaches SwiftShader. */
+static pthread_mutex_t g_ssimg = PTHREAD_MUTEX_INITIALIZER;
 EXPORT EGLImageKHR eglCreateImageKHR(EGLDisplay d, EGLContext context, EGLenum target, EGLClientBuffer buffer, const EGLint *attribs) {
     struct ectx *c = context;
     SSF(EGLImageKHR, CreateImageKHR, (EGLDisplay, EGLContext, EGLenum, EGLClientBuffer, const EGLint *));
@@ -2230,10 +2392,15 @@ EXPORT EGLImageKHR eglCreateImageKHR(EGLDisplay d, EGLContext context, EGLenum t
         if (!h || id) { free(h); t_err = EGL_BAD_ALLOC; return 0; }
         return h;
     }
-    void *img = CreateImageKHR ? CreateImageKHR(d, c ? c->ss : 0, target, buffer, attribs) : 0;
+    void *img = 0;
+    if (CreateImageKHR) {
+        pthread_mutex_lock(&g_ssimg);
+        img = CreateImageKHR(d, c ? c->ss : 0, target, buffer, attribs);
+        pthread_mutex_unlock(&g_ssimg);
+    }
     /* SwiftShader may decline a YUV buffer: the image is then ours, and only carries the buffer to the upload */
     if (!img && target == 0x3140 /* EGL_NATIVE_BUFFER_ANDROID */ && buffer &&
-        yuv_kind_of(buffer, meta_note_at(((struct ANativeWindowBuffer *)buffer)->handle)))
+        yuv_kind_of(buffer, buf_note((struct ANativeWindowBuffer *)buffer)))
         return own_image(buffer);
     if (img && target == 0x3140 /* EGL_NATIVE_BUFFER_ANDROID */) {
         struct ANativeWindowBuffer *b = buffer;
@@ -2259,7 +2426,11 @@ EXPORT EGLBoolean eglDestroyImageKHR(EGLDisplay d, EGLImageKHR img) {
         return 1;
     }
     SSF(EGLBoolean, DestroyImageKHR, (EGLDisplay, EGLImageKHR));
-    return DestroyImageKHR ? DestroyImageKHR(d, img) : 0;
+    if (!DestroyImageKHR) return 0;
+    pthread_mutex_lock(&g_ssimg);
+    EGLBoolean r = DestroyImageKHR(d, img);
+    pthread_mutex_unlock(&g_ssimg);
+    return r;
 }
 static void image_upload(GLenum target, GLeglImageOES image) {
     struct ts *T = TS();
@@ -2274,7 +2445,7 @@ static void image_upload(GLenum target, GLeglImageOES image) {
     /* A buffer of the engine's gralloc has a number and a count of writes (grallocwrap/note.h): the host keeps a
      * buffer of its own under that number, shared by every context that binds it, and the pixels go there only
      * when the guest's memory changed - what a GPU context drew into it stays. */
-    struct meta_note *note = meta_note_at(b->handle);
+    struct meta_note *note = buf_note(b);
     int bpp = b->format == 1 || b->format == 2 ? 4 : b->format == 3 ? 3 : b->format == 4 ? 2 : 0;
     if (note && note->magic == META_NOTE && note->id) {
         uint64_t count = note->pad[0];
@@ -2363,7 +2534,7 @@ static void tex_mirror(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GL
     for (int i = 0; i < 256; i++) if (g_img[i].img == img) { b = g_img[i].host ? 0 : g_img[i].buf; break; }
     pthread_mutex_unlock(&g_lock);
     if (!b || x + w > b->width || y + h > b->height || b->stride < x + w || (b->format != 1 && b->format != 2 && b->format != 5)) return;
-    struct meta_note *note = meta_note_at(b->handle);
+    struct meta_note *note = buf_note(b);
     if (note && note->magic == META_NOTE && note->id) return;       /* (the host keeps this buffer's pixels itself) */
     long align = g->u_align < 1 ? 4 : g->u_align, rowlen = g->u_row > 0 ? g->u_row : w;
     long stride = (rowlen * 4 + align - 1) / align * align;
@@ -2438,9 +2609,10 @@ EXPORT EGLBoolean eglDestroySyncKHR(EGLDisplay d, EGLSyncKHR s) {
 }
 EXPORT EGLint eglClientWaitSyncKHR(EGLDisplay d, EGLSyncKHR s, EGLint flags, uint64_t timeout) {
     if (s == BRIDGE_SYNC) {
-        struct ts *T = t_ts;
-        if (T && T->ctx) { begin(T, OP_PING, 0, 0); rsync(T); get32v(T); }
-        return 0x30F6;      /* EGL_CONDITION_SATISFIED_KHR */
+        /* (waiting on a bridged context's sync: the host has to have caught up, as it had when the sync was made. The shipped
+         * libGLES_aemu.so does this round trip; without it a client wait returns while the host is still drawing) */
+        if (t_ts && t_ts->ctx) { struct ts *T = t_ts; begin(T, OP_PING, 0, 0); rsync(T); get32v(T); }
+        return 0x30F6;
     }
     SSF(EGLint, ClientWaitSyncKHR, (EGLDisplay, EGLSyncKHR, EGLint, uint64_t));
     return ClientWaitSyncKHR ? ClientWaitSyncKHR(d, s, flags, timeout) : 0;
@@ -2454,7 +2626,13 @@ EXPORT EGLBoolean eglGetSyncAttribKHR(EGLDisplay d, EGLSyncKHR s, EGLint attr, E
     return GetSyncAttribKHR ? GetSyncAttribKHR(d, s, attr, value) : 0;
 }
 
+#ifdef AEMU_GLIBC
+#include "castfbdev.h"
+#endif
 EXPORT void *eglGetProcAddress(const char *name) {
+#ifdef AEMU_GLIBC
+    { void *f = name ? castos_proc(name) : 0; if (f) return f; }
+#endif
     if (!name) return 0;
     if (name[0] == 'g' && name[1] == 'l') {
         for (int i = 0; i < N_FUNCS; i++) if (!strcmp(kNames[i], name)) return kStubs[i];

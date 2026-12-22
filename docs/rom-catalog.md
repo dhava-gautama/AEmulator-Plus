@@ -66,6 +66,9 @@ HTTPS redirects cannot silently downgrade to HTTP.
 
 ## Submitting a ROM
 
+Links on `sf*.click`, `yhcres.top` and `sourceforge.net` (and their subdomains) are refused, including links that
+redirect there: these sites lock a download to one IP address, so the file cannot be fetched by anyone else.
+
 The plus button opens a form to share a ROM download link. Submissions are
 reviewed before they appear in the catalog. The categories (variants and
 version categories) come from the server.
@@ -93,7 +96,7 @@ The app talks to one server, with these endpoints:
 
 | Endpoint | Used for |
 | --- | --- |
-| `GET /api/roms` | the catalog: `{"roms":[{variant, version_category, name, rom_version, device, submitted_by, download_url, file_size_bytes, emulator_version, notes}]}` |
+| `GET /api/roms` | the catalog: `{"roms":[{variant, version_category, name, android_version, rom_version, device, submitted_by, download_url, file_size_bytes, emulator_version, notes}]}` |
 | `GET /api/categories` | the variants and version categories for the submit form |
 | `POST /api/submit` | a new submission (HTTP 201 when accepted, 400 / 409 / 429 on errors) |
 

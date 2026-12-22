@@ -48,6 +48,17 @@ val packEngines = tasks.register("packEngines") {
 }
 tasks.named("preBuild") { dependsOn(packEngines) }
 
+// Everything in src/main/assets except engines/ (packEngines handles that). The sourceSets block below replaces the
+// default assets directory, so without this copy attest/*.der (certificate swap), attest/libaemu_attest.*.so and
+// gps/world.bin never reached the APK: assets.open("attest/ec_inter.orig.der") threw and the VM log said
+// "attest: certificates not changed: attest/ec_inter.orig.der".
+val staticAssetsOut = layout.buildDirectory.dir("generated/staticAssets")
+val copyStaticAssets = tasks.register<Sync>("copyStaticAssets") {
+    from(file("src/main/assets")) { exclude("engines/**") }
+    into(staticAssetsOut)
+}
+tasks.named("preBuild") { dependsOn(copyStaticAssets) }
+
 android {
     namespace = "app.aemu"
     compileSdk = 36
@@ -58,10 +69,8 @@ android {
         // 28: гостевые бинарники запускаются из каталога данных приложения (W^X для targetSdk>=29)
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        // Personal patch, 2026-11-23: a distinct, ever-increasing code/name so a CI build can replace the previous
-        // personal build (same signing key) and the in-app updater compares against this fork's own tags.
-        versionCode = 316014
-        versionName = "0.0.0.3.16-personal.14" // <AEmulator base>.<Plus release>-personal.<patch release>
+        versionCode = 316015
+        versionName = "0.0.0.3.23-personal.15" // <AEmulator base>.<Plus release>
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -87,7 +96,7 @@ android {
     }
 
     // skinAssets/skins: the device skin themes bundled with the app (see VmThemes.skins)
-    sourceSets["main"].assets.setSrcDirs(listOf(engineOut, legalAssetsDir, file("src/main/skinAssets")))
+    sourceSets["main"].assets.setSrcDirs(listOf(engineOut, legalAssetsDir, staticAssetsOut, file("src/main/skinAssets")))
 
     packaging {
         // исполняемые файлы движка лежат как lib*.so и должны распаковываться на диск
@@ -111,9 +120,6 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     lint { abortOnError = false; checkReleaseBuilds = false }
-    // Personal patch, 2026-11-23: the unit tests exercise real org.json round-trips and one 64 MiB LZMA dictionary;
-    // the default test worker heap is too small and android.jar's org.json stubs throw "not mocked".
-    testOptions { unitTests.all { it.maxHeapSize = "2g" } }
 }
 
 dependencies {
@@ -137,7 +143,8 @@ dependencies {
     implementation("org.anarres.lzo:lzo-commons:1.0.6")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20251224") // real org.json in JVM tests (android.jar only has stubs)
+    testImplementation(kotlin("test"))
+    testImplementation("org.json:json:20240303")   // the emulated Bluetooth store tests read and write JSON on the JVM
 }
 
 tasks.named("preBuild") { dependsOn(copyLegalNotices) }

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="vs_hide_menu">Hide menu button</string>
     <string name="vs_hide_menu_sub">Hide the … button. The phone’s Back button or back gesture opens the emulator menu instead of sending Back to Android. Guest navigation buttons still control Android.</string>
     <string name="vs_vibration">Guest vibration</string>
@@ -18,6 +18,9 @@
     <string name="nav_left">D-pad left</string>
     <string name="nav_right">D-pad right</string>
     <string name="nav_center">D-pad center</string>
+    <string name="nav_call">Call</string>
+    <string name="nav_end_call">End call</string>
+    <string name="nav_lock">Lock</string>
     <string name="nav_trackball">Trackball</string>
     <string name="nav_trackball_sub">Swipe the circle above the navigation bar to roll; tap to select.</string>
     <string name="nav_dpad_mode">Arrow-key mode</string>
@@ -42,6 +45,12 @@
     <string name="vi_xperia_play_sub">Registers the Xperia Play\'s slider switch in the guest and adds a button to the navigation bar that slides the keypad out and in. While it is out, a floating gamepad (D-pad, Cross, Circle, Square, Triangle, L, R, Start, Select, Menu, Play) sends its keys to the guest, and the firmware sees the slider open (the keyguard is bypassed). The analog touchpads are not emulated. Only for an R800 machine (R800i, R800a, R800at, R800x); needs a full VM restart.</string>
     <string name="vi_xperia_play_toggle">Slide out the Xperia Play gamepad</string>
     <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vi_gamepad">Gamepad</string>
+    <string name="vi_gamepad_sub">Registers an external game controller (AEmulator Gamepad) in the guest, as if a pad were plugged into the phone, and adds a button to the navigation bar that shows on-screen controls. The layout is yours to edit: add, move, resize and remove buttons, a D-pad and sticks, set their opacity, bind each one to a gamepad button, a keyboard key or a point of the screen, keep several profiles, choose one per machine, and import or export them as files. A physical controller connected to this phone drives the pad as well. It is a device of its own, so touch and the keys keep working and it can be combined with the other input methods. Needs Android 3.1 or newer and a full VM restart.</string>
+    <string name="vi_gamepad_toggle">Gamepad</string>
+    <string name="vi_gamepad_title">Gamepad</string>
+    <string name="vi_gamepad_left_stick">Left stick</string>
+    <string name="vi_gamepad_right_stick">Right stick</string>
     <string name="vi_keyboard">Keyboard</string>
     <string name="vi_keypad_title">Keypad</string>
     <string name="vi_close">Close</string>
@@ -50,5 +59,7 @@
     <string name="m_resize_screen">Resize screen</string>
     <string name="m_resize_done">Done resizing</string>
     <string name="m_resize_reset">Reset screen size</string>
+    <string name="m_scale_1x_on" tools:ignore="MissingTranslation">Use 1× pixel size</string>
+    <string name="m_scale_1x_off" tools:ignore="MissingTranslation">Fit screen to window</string>
     <string name="vi_resize_hint">Drag a corner of the screen to resize it. Open the menu and tap Done resizing when finished.</string>
 </resources>

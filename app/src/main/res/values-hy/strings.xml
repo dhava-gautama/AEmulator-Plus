@@ -153,7 +153,7 @@
     <string name="vs_strace">Ծառայությունների համակարգային կանչերի հետագծում</string>
     <string name="vs_strace_sub">Ծառայությունների անունները՝ ստորակետերով, օր.՝ mediaserver,zygote։ Դանդաղեցնում է այդ ծառայությունները և հետագծումը գրում է դրանց մատյաններում։ Կիրառվում է հաջորդ բեռնման ժամանակ։</string>
     <string name="vs_wifi">Wi-Fi ցանց</string>
-    <string name="vs_wifi_sub">Հոսթի ինտերնետը VM-ին ցույց է տալիս որպես միացված Wi-Fi ցանց՝ Ethernet-ի փոխարեն։ Android 2.3, 4.0–17 (8–17: փորձարարական)։ Կիրառվում է հաջորդ բեռնման ժամանակ։</string>
+    <string name="vs_wifi_sub">Հոսթի ինտերնետը VM-ին ցույց է տալիս որպես միացված Wi-Fi ցանց՝ Ethernet-ի փոխարեն։ Android 1.0–17 (8–17: փորձարարական)։ Կիրառվում է հաջորդ բեռնման ժամանակ։</string>
     <string name="vs_wifi_ssid">Ցանցի անուն (SSID)</string>
     <string name="vs_wifi_ssid_sub">Մինչև 32 բայթ</string>
     <string name="vs_wifi_ssid_error">Ցանցի անունը չի կարող դատարկ լինել</string>
@@ -454,14 +454,10 @@
     <string name="m_vnc_started">VNC՝ %1$s, գաղտնաբառ՝ %2$s</string>
     <string name="m_record">Գրանցել էկրանը</string>
     <string name="m_record_stop">Դադարեցնել գրանցումը</string>
-    <string name="vs_native32">Ապարատային 32-բիթանոց կատարում</string>
-    <string name="vs_native32_sub">Անմիջական կատարում պրոցեսորի վրա (AArch32 EL0)՝ շրջանցելով թարգմանիչները. արտադրողականության մեծ աճ։</string>
-    <string name="vs_native32_unsupported">Ապարատային 32-բիթանոց ռեժիմը (AArch32 EL0) չի աջակցվում ձեր սարքի պրոցեսորի կողմից. օգտագործվում է QEMU թարգմանությունը։</string>
     <string name="m_terminal">Տերմինալ</string>
     <string name="vmos_add_title">Ավելացնել վիրտուալ մեքենա</string>
     <string name="vmos_tab_roms">Տեղադրված ROM-եր</string>
     <string name="vmos_preset_title">Արտադրողականության նախադրյալ</string>
-    <string name="vmos_preset_perf">Արտադրողականություն</string>
     <string name="vmos_preset_balanced">Հավասարակշռված</string>
     <string name="vmos_preset_lite">Թեթև / ցածր RAM</string>
     <string name="lib_title">Որոնվածքի գրադարան</string>
@@ -562,7 +558,7 @@
     <string name="vs_soc">Հյուրին հայտնված չիպը (SoC)</string>
     <string name="vs_soc_sub">Գրվում է /proc/cpuinfo և /sys/devices/soc0-ում, ինչպես նաև ro.board.platform (Android-ի բոլոր տարբերակները) և ro.soc.model / ro.soc.manufacturer (Android 12+) հատկություններում։ Միջուկների քանակը և CPU հաճախականությունները դրան են հետևում։ Ուժի մեջ է մտնում վիրտուալ մեքենայի լրիվ վերագործարկումից հետո։</string>
     <string name="vs_soc_default">Լռելյայն (%1$s)</string>
-    <string name="vs_soc_host">Այս սարքը (այս հեռախոսը)</string>
+    <string name="vs_soc_host">Լռելյայն</string>
     <string name="vs_soc_custom">Սեփական</string>
     <string name="vs_soc_preset">Պատրաստ հավաքածու</string>
     <string name="vs_soc_preset_title">Ընտրեք չիպ</string>
@@ -586,4 +582,538 @@
     <string name="vs_gl_trace_sub">Հիշողության մեջ պահում է GPU-կամրջի վերջին 16 000 կանչերը՝ GL սխալով և յուրաքանչյուր նկարչության վիճակով, և ավելացնում է դրանք գրանցամատյանների արտահանմանը որպես gl-trace.txt։ Մի փոքր դանդաղեցնում է նկարելը, ուստի սովորաբար թողեք անջատված։ Բացեք սխալ նկարվող էկրանը, ապա արտահանեք գրանցամատյանները։ Ուժի մեջ է մտնում հաջորդ գործարկման ժամանակ։</string>
     <string name="vs_folder_share">Պանակի ընդհանուր օգտագործում</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Բեռնման լրացուցիչ հատկություններ</string>
+    <string name="vs_boot_props_sub">Մեկ key=value մեկ տողում, փոխանցվում է համակարգին բեռնման պահին, ինչպես հեռախոսի bootloader-ը (MIUI-ն դրանցից ընտրում է անունը, տարածաշրջանը, պաստառները և նախապես տեղադրված հավելվածները)։ Պատճենեք իրական հեռախոսից getprop-ով, օր.՝ ro.boot.hwc, ro.boot.hwversion և ro.boot.product.hardware.sku։ Կիրառվում է հաջորդ բեռնման ժամանակ։</string>
+    <string name="vs_wifi_network_n">Ցանց %1$d</string>
+    <string name="vs_wifi_extra_dup">Այս անունն արդեն օգտագործում է այլ ցանց</string>
+    <string name="vs_wifi_extra_remove">Հեռացնել</string>
+    <string name="vs_wifi_count">Ցանցերի քանակը</string>
+    <string name="vs_wifi_count_sub">+ ավելացնում է ցանց վերջում, − հեռացնում է վերջինը</string>
+    <string name="vs_wifi_security">Անվտանգություն</string>
+    <string name="vs_wifi_sec_none">Չկա (բաց)</string>
+    <string name="vs_wifi_secure_sub">8–63 նիշ</string>
+    <string name="vs_wifi_password_need">Օգտագործեք 8–63 նիշ</string>
+    <string name="vs_wifi_auto">Ավտոմատ միացում</string>
+    <string name="vs_wifi_auto_sub">Բեռնման պահին միանում է առաջին ցանցին։ Անջատված՝ VM-ը մեկնարկում է առանց Wi-Fi-ի (առանց ինտերնետի), քանի դեռ չեք միացել որևէ ցանցի իր սեփական կարգավորումներում։ Ցանցերի փոփոխությունները գործում են VM-ի աշխատանքի ընթացքում։</string>
+    <string name="vs_wifi_speed">Արագության սահման</string>
+    <string name="vs_wifi_speed_hint">օր.՝ 50</string>
+    <string name="vs_wifi_speed_none">Սահման չկա</string>
+    <string name="vs_wifi_speed_set">Կապի արագություն %1$s</string>
+    <string name="vs_wifi_speed_error">Մուտքագրեք թիվ (մինչև 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Սա A/B թարմացում է (payload.bin)։ Հին %1$s պատկերը վերակառուցելու համար հավելվածին անհրաժեշտ է այն ամբողջական firmware-ը, որից ներմուծվել է այս VM-ը (դրա OTA zip կամ payload.bin)։ Այն միայն ընթերցվում է և թարմացման ընթացքում ազատ տեղ է պահանջում։</string>
+    <string name="vs_ota_pick_base">Ընտրել հիմնական firmware-ը…</string>
+    <string name="vs_ota_base_chosen">Հիմնական firmware-ը ընտրված է (փոփոխելու համար սեղմեք)</string>
+    <string name="vs_wifi_band">Հաճախականության գոտի</string>
+    <string name="vs_wifi_standard">Wi-Fi ստանդարտ</string>
+    <string name="ota_auto_title">Համակարգի թարմացում</string>
+    <string name="ota_auto_preparing">Թարմացման փաթեթի ստուգում…</string>
+    <string name="ota_auto_working">Թարմացման տեղադրում… %1$s</string>
+    <string name="ota_auto_failed_title">Չհաջողվեց տեղադրել թարմացումը</string>
+    <string name="ota_auto_failed">%1$s\n\nՀամակարգը մնաց նույնը։</string>
+    <string name="ota_auto_boot">Մեկնարկել համակարգը</string>
+    <string name="ota_auto_recovery">Բացել recovery-ն</string>
+    <string name="th_brand_other">Այլ ապրանքանիշեր</string>
+    <string name="sk_dpi">Խտություն (dpi)</string>
+    <string name="sk_dpi_sub">Դատարկ = ավտոմատ՝ իրական հեռախոսը, որի անունով այս skin-ն է, այլապես չափից գնահատում։</string>
+    <string name="sk_dpi_auto">Դատարկ = ավտոմատ (այս չափի համար %1$d dpi)։</string>
+    <string name="sk_cutout">Կամերայի կտրվածք</string>
+    <string name="sk_cutout_none">Չկա</string>
+    <string name="sk_cutout_notch">Կտրվածք (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Անցք կենտրոնում (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Անցք ձախում (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Կաթիլային կտրվածք</string>
+    <string name="sk_overlay_pick">Շերտային պատկեր…</string>
+    <string name="sk_overlay_remove">Հեռացնել շերտը</string>
+    <string name="sk_overlay_note">Թափանցիկ հատվածներով PNG՝ ձգված այս skin-ի համակարգի էկրանի վրա և գծված կտրվածքից հետո։ Միայն նկար՝ համակարգը դեռ տեսնում է ամբողջ էկրանը։</string>
+    <string name="nav_dock">Խարիսխ դնել լողացող կոճակների շերտին</string>
+    <string name="vs_sec_emulation">Էմուլյացիա</string>
+    <string name="vs_sec_memory">Հիշողություն</string>
+    <string name="vs_sec_os_behavior">ՕՀ վարքագիծ</string>
+    <string name="vs_sec_hardware">Սարքային ապահովում</string>
+    <string name="vs_sec_os_image">ՕՀ պատկեր</string>
+    <string name="vs_sec_input">Մուտք</string>
+    <string name="vs_sec_debug">Ախտորոշում</string>
+    <string name="vs_vpn">VPN հավելվածներ</string>
+    <string name="vs_vpn_sub">Թույլ է տալիս համակարգի ներսում VPN հավելվածին ստեղծել իր թունելը։ Թունելի ակտիվ ժամանակ TCP, UDP և DNS (IPv4 և IPv6) անցնում են դրա միջով։ Անջատված է, քանի դեռ HTTP դեբագերը միացած է։ Կիրառվում է հաջորդ լրիվ մեկնարկին։</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Ինքնաշխատ</string>
+
+    <string name="setting_btn_export">Արտահանել…</string>
+
+    <string name="setting_btn_import">Ներմուծել…</string>
+
+    <string name="setting_btn_browse">Թերթել…</string>
+
+    <string name="setting_btn_reset">Վերականգնել…</string>
+
+    <string name="vm_export_sub">Պահեք այս VM-ը որպես ‎.aessvm‎ ֆայլ, որը կարող եք պահել որպես պահուստ կամ տեղափոխել այլ սարք։ Դուք եք որոշում՝ ներառե՞լ համակարգը, VM-ի կարգավորումները և օգտատիրոջ տվյալները։</string>
+
+    <string name="vm_import_settings_sub">Բեռնել VM-ի կարգավորումները ‎.aessvm‎ ֆայլից այս VM-ի մեջ։ Այս VM-ի պրոշիվկան և տվյալները չեն փոխվում։</string>
+
+    <string name="vmf_browse_sub">Դիտեք այս VM-ի ներսի ֆայլերը։ Պատճենեք դրանք ձեր սարքում, ավելացրեք ֆայլեր սարքից և ստեղծեք, վերանվանեք կամ ջնջեք ֆայլեր ու պանակներ։</string>
+
+    <string name="vm_reset_sub">Ընդմիշտ ջնջում է հյուրի հավելվածները, հաշիվները, կարգավորումները և ներքին տվյալները (‎/data‎ և ‎/cache‎)։ Պրոշիվկան, VM-ի կարգավորումները և ընդհանուր SD քարտի պանակը մնում են։ Սկզբում անջատեք VM-ը։</string>
+
+    <string name="vmf_import_host">Ֆայլերի ներմուծում սարքից</string>
+
+    <string name="vmf_importing">Ֆայլերը ներմուծվում են…</string>
+
+    <string name="vmf_import_destination">Ֆայլերը պատճենվում են VM-ի ‎/data/local/tmp‎ ուղղությամբ։ Սկզբում կանգնեցրեք բոլոր աշխատող VM-երը։</string>
+
+    <string name="vmf_import_done">Ներմուծվել է %1$d ֆայլ։</string>
+
+    <string name="vs_skin">Էկրանի կերպարանք</string>
+
+    <string name="vs_skin_default">Լռելյայն կերպարանք՝ %1$s</string>
+
+    <string name="vs_skin_size">Հյուրի լռելյայն էկրան՝ %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Կերպարանքի լուծաչափը (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Կերպարանքի լուծաչափը (այս կերպարանքը չի նշում)</string>
+
+    <string name="th_vm_title">Կերպարանք այս VM-ի համար</string>
+
+    <string name="th_vm_sub">Ընտրեք սարքի կերպարանք միայն այս VM-ի համար կամ թողեք լռելյայնը։ Կերպարանքը հյուրի էկրանը դնում է ներկայացվող հեռախոսի կամ պլանշետի լուծաչափին։</string>
+
+    <string name="th_vm_default">Լռելյայն կերպարանք</string>
+
+    <string name="th_vm_default_sub">Հիմա՝ %1$s (ընտրված է հավելվածի կարգավորումներում)</string>
+
+    <string name="th_default_hint">Սա յուրաքանչյուր VM-ի լռելյայն կերպարանքն է. VM-ը կարող է իր կարգավորումներում կրել սեփական կերպարանքը։ Յուրաքանչյուր կերպարանք նշում է ներկայացվող իրական սարքի հյուրի էկրանի չափը։</string>
+
+    <string name="vi_mouse">Մկնիկ</string>
+
+    <string name="vi_mouse_sub">Էմուլացված touchpad-ը փոխարինում է սենսորային էկրանին. էկրանը դառնում է մկնիկի գորգ։ Կիրառվում է հաջորդ լրիվ բեռնարկման ժամանակ։</string>
+
+    <string name="vi_keyboard_sub">Էմուլացված ապարատային ստեղնաշար և ստեղնաշարի կոճակ (կամ կերպարանքի գծած ստեղներ)։ Հպումն ու մկնիկը մնում են նույնը։ Կիրառվում է հաջորդ լրիվ բեռնարկման ժամանակ։</string>
+
+    <string name="sk_key_mode">Փոխել ցուցադրման ռեժիմը</string>
+
+    <string name="sk_key_mode_short">Ռեժիմ</string>
+
+    <string name="sk_key_spen">S-Pen անջատիչ</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">S-Pen կողային կոճակ</string>
+
+    <string name="sk_key_spen_button_short">Գրիչի կոճակ</string>
+
+    <string name="sk_keys_keyboard">Ստեղնաշարի ստեղներ</string>
+
+    <string name="sk_keys_keypad">Թվային ստեղնաշարի ստեղներ</string>
+
+    <string name="sk_keys_gamepad">Խաղային վահանակի ստեղներ (Xperia Play)</string>
+
+    <string name="sk_keys_back">Հետ</string>
+
+    <string name="sk_mode_n">Ռեժիմ %1$d</string>
+
+    <string name="sk_mode_add">Ավելացնել երկրորդ ցուցադրման ռեժիմ</string>
+
+    <string name="sk_mode_remove">Հեռացնել երկրորդ ցուցադրման ռեժիմը</string>
+
+    <string name="sk_pad_sub">Ընտրեք ստեղն, ապա նկարում դեղին շրջանակը քաշեք դրա վրա։ Աշխատում է այնքան, քանի դեռ այդ մուտքագրման եղանակը միացված է սարքի կարգավորումներում. նրա լողացող պատուհանը չի բացվում։</string>
+
+    <string name="sk_help">Օգնություն</string>
+
+    <string name="sk_help_next">Հաջորդ</string>
+
+    <string name="sk_help_done">Պատրաստ է</string>
+
+    <string name="sk_help_skip">Բաց թողնել</string>
+
+    <string name="sk_help_page">%1$d՝ %2$d-ից</string>
+
+    <string name="sk_help_1_t">1. Ավելացրեք հեռախոսի նկարը</string>
+
+    <string name="sk_help_2_t">2. Հարմարեցրեք էկրանը</string>
+
+    <string name="sk_help_3_t">3. Լուծաչափ և խտություն</string>
+
+    <string name="sk_help_4_t">4. Ստեղներ նկարի վրա</string>
+
+    <string name="sk_help_5_t">5. LED, կտրվածք և ոճ</string>
+
+    <string name="sk_help_6_t">6. Երկրորդ ցուցադրման ռեժիմ (ըստ ցանկության)</string>
+
+    <string name="sk_help_1">Հպեք «Ավելացնել նոր PNG» (ներքևի աջ) և ընտրեք հեռախոսի նկար։ Թափանցիկ էկրանով PNG-ն լավագույնն է։ Հավելվածն ինքն է փորձում գտնել էկրանը։</string>
+
+    <string name="sk_help_2">Կապույտ մասը հյուրի էկրանի ցուցադրման վայրն է. Քաշեք այն տեղափոխելու համար, քաշեք անկյունի սպիտակ կետը չափը փոխելու համար։ ⋮ ընտրացանկի «Ինքնաշխատ գտնել էկրանը» նորից փորձում է։</string>
+
+    <string name="sk_help_3">Հպեք «Ընտրել լուծաչափ» (ներքևի ձախ) և սահմանեք նկարի հեռախոսի էկրանի չափն ու dpi-ն։ Կապույտ մասը պահում է այդ ձևը չափը փոխելիս։ Ավտոմատ արժեքի համար dpi-ն թողեք դատարկ։</string>
+
+    <string name="fb_title_save">Պահել պանակում</string>
+
+    <string name="fb_file_name">Ֆայլի անվանում</string>
+
+    <string name="fb_replace_title">Փոխարինե՞լ ֆայլը</string>
+
+    <string name="fb_replace_text">%1$s արդեն կա այս պանակում։ Փոխարինե՞լ</string>
+
+    <string name="fb_replace">Փոխարինել</string>
+
+    <string name="fb_not_writable">Հնարավոր չէ գրել այս պանակում։ Ընտրեք ուրիշը։</string>
+
+    <string name="fb_search_truncated">Ցուցադրվում են առաջին %1$d համընկնումները։ Որոնումը նեղացնելու համար ավելի շատ անուն գրեք։</string>
+
+    <string name="m_install_app">Տեղադրել հավելված հեռախոսից…</string>
+
+    <string name="m_install_app_sub">Պատճենեք այս հեռախոսում արդեն տեղադրված հավելվածի APK-ն համակարգում և տեղադրեք այն։</string>
+
+    <string name="m_install_app_title">Ընտրեք հավելված այս հեռախոսից</string>
+
+    <string name="m_install_app_search">Փնտրել հավելվածներ</string>
+
+    <string name="m_install_app_empty">Հավելվածներ չեն գտնվել</string>
+
+    <string name="m_install_app_done">%1$s-ը տեղադրված է</string>
+
+    <string name="m_install_app_start">%1$s-ը տեղադրվում է…</string>
+
+    <string name="m_install_app_no_apk">Այս հավելվածի APK-ն չի կարդացվում</string>
+
+    <string name="m_install_obb">Խաղի տվյալները պատճենվում են…</string>
+
+    <string name="m_install_bundle_empty">Այս ֆայլում տեղադրելի APK չկա</string>
+
+    <string name="m_install_bundle_needs_api21">Այս ֆայլը բաժանված է մի քանի APK-ի և պահանջում է Android 5.0 կամ նոր</string>
+
+    <string name="m_install_abi_hint">Հավելվածի նատիվ գրադարանները (%1$s) չեն համապատասխանում այս համակարգին, ուստի այն կարող է չաշխատել։</string>
+
+    <string name="catalog_search">Փնտրել ROM-ներ</string>
+
+    <string name="catalog_search_hint">Անվանում, տարբերակ, հեղինակ, նկարագրություն</string>
+
+    <string name="catalog_search_close">Փակել որոնումը</string>
+
+    <string name="catalog_search_clear">Մաքրել որոնումը</string>
+
+    <string name="catalog_search_empty">Ոչ մի ROM չի համապատասխանում որոնմանը։</string>
+
+    <string name="vmf_add_from_device">Ավելացնել ֆայլ սարքից</string>
+
+    <string name="vmf_replace_from_device">Փոխարինել սարքից</string>
+
+    <string name="vmf_replace_confirm_title">Փոխարինե՞լ ֆայլը</string>
+
+    <string name="vmf_replace_confirm">«%1$s»-ը VM-ում փոխարինե՞լ սարքից «%2$s»-ով։ Հին բովանդակությունը կկորչի։</string>
+
+    <string name="vmf_result_added">Ավելացվել է՝ %1$d։ Զբաղված անվանը տրվեց համար։</string>
+
+    <string name="vmf_result_replaced">«%1$s»-ը փոխարինվեց։</string>
+
+    <string name="vmf_working_add">Ավելացվում է…</string>
+
+    <string name="vmf_working_replace">Փոխարինվում է…</string>
+
+    <string name="sk_help_6">⋮ ընտրացանկի «Ավելացնել երկրորդ ցուցադրման ռեժիմ» կերպարանքին այլ տեսք է տալիս, օրինակ՝ դուրս քաշված ստեղնաշար կամ բացված ծալվող սարք։ Չիպերով անցեք Ռեժիմ 1-ի և Ռեժիմ 2-ի միջև, որպեսզի խմբագրեք յուրաքանչյուրը, և ամեն մեկին ավելացրեք «Փոխել ցուցադրման ռեժիմը» ստեղն, որ VM-ը կարողանա փոխել։ Ավարտելիս հպեք Պահել։ Այս օգնությունը միշտ վերևի ?-ի հետևում է։</string>
+
+    <string name="vmf_replace_not_file">Փոխարինել հնարավոր է միայն սովորական ֆայլ։</string>
+
+    <string name="vi_xperia_play_sub">Գրանցում է Xperia Play-ի սահիչի անջատիչը հյուրի մեջ և ավելացնում կոճակ նավիգացիոն շերտում, որը դուրս և ներս է հանում թվային ստեղնաշարը։ Քանի դեռ այն դուրս է, լողացող խաղային վահանակը ուղարկում է իր ստեղները հյուրին, և պրոշիվկան սահիչը տեսնում է բաց (էկրանի կողպեքը շրջանցվում է)։ Անալոգային touchpad-ները չեն էմուլացվում։ Միայն R800-ի համար. պահանջվում է VM-ի լրիվ վերագործարկում։</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d արդյունք</item>
+        <item quantity="other">%d արդյունք</item>
+    </plurals>
+
+    <string name="sk_help_4">⋮ ընտրացանկից ընտրեք «Ավելացնել ապարատային ստեղն»՝ Back, Home, ստեղնաշար, թվային ստեղնաշար, խաղային վահանակ կամ S-Pen անջատիչ։ Էկրանի տակ հայտնվում է դեղին շրջանակ. քաշեք այն նկարի կոճակի վրա և փոխեք չափը։ Այդ տեղը VM-ում հպելը սեղմում է ստեղնը, և նրա լողացող պատուհանը չի ցուցադրվում։ Հպեք շրջանակին ընտրելու համար, ապա «Հեռացնել ընտրված ստեղնը»։</string>
+
+    <string name="sk_help_5">Քաշեք կարմիր LED կետը հեռախոսի ծանուցման լույսի տեղը։ Սահիչների պատկերակը (ներքևի աջ) բացում է գույներ, էկրանի անկյուններ, տեսախցիկի կտրվածք և վերադրության նկար։</string>
+
+    <string name="vi_xperia_play">Xperia Play-ի սահիչ և խաղային վահանակ</string>
+
+    <string name="vi_xperia_play_toggle">Դուրս քաշել Xperia Play-ի խաղային վահանակը</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Vulkan-ի ռենդերեր</string>
+    <string name="vs_vulkan_sub">Android 7.0+ 64-բիթանոց հյուրերին տալիս է Vulkan 1.0 դրայվեր, որն աշխատում է հեռախոսի GPU-ի վրա։ Փորձնական։ Ուժի մեջ է մտնում հաջորդ գործարկման ժամանակ։</string>
+    <string name="vs_wifi_emulated_ssid_sub">Մինչև 32 UTF-16 միավոր կամ որոշ Unicode անունների համար 96 UTF-8 բայթ</string>
+    <string name="m_sms_sender_hint">Մուտքագրեք հեռախոսահամար կամ ուղարկողի անուն։ Մոդեմի սահմանները գերազանցող անունները ուղիղ գնում են հյուրի մուտքային արկղ։</string>
+    <string name="m_sms_inbox_saved">SMS-ը ավելացվեց հյուրի մուտքային արկղին</string>
+    <string name="vs_sd">SD քարտ</string>
+    <string name="vs_sd_off">Անջատված (միայն ընդհանուր թղթապանակ)</string>
+    <string name="vs_sd_dir">Հոսթի թղթապանակ</string>
+    <string name="vs_sd_img">Սկավառակի պատկեր (.img)</string>
+    <string name="vs_sd_sub">Ձեր ընտրած չափի հիշող քարտ, որի հետևում հեռախոսի թղթապանակն է (լռելյայն AEmuPlus-SD հեռախոսի պահեստում)։ Ազատ տարածքը երբեք չի գերազանցում այն, ինչ հեռախոսն իրականում ունի, իսկ օգտագործված = չափ − ազատ. եթե հեռախոսի 256 ԳԲ-ից 254-ը լցված է, 16 ԳԲ քարտը ցույց է տալիս 16-ից 14 ԳԲ օգտագործված։ Ուժի մեջ է մտնում VM-ի լրիվ վերագործարկումից հետո։</string>
+    <string name="vs_sd_dir_label">Թղթապանակ հեռախոսում</string>
+    <string name="vs_sd_size">Քարտի չափ</string>
+    <string name="vs_sd_custom">Սեփական</string>
+    <string name="vs_sd_custom_hint">Սեփական չափ (ԳԲ)</string>
+    <string name="vs_sd_brand">Քարտի ապրանքանիշ</string>
+    <string name="vs_sd_brand_sub">Արտադրողը, որին քարտը հայտնում է (արտադրողի id, OEM id և ապրանքի անուն /sys-ում)։</string>
+    <string name="vs_sd_kind">Քարտի տեսակ</string>
+    <string name="vs_sd_kind_auto">Ըստ չափի</string>
+    <string name="vs_sd_kind_sub">SD, SDHC կամ SDXC։ Ըստ չափի՝ SD մինչև 2 ԳԲ, SDHC մինչև 32 ԳԲ, SDXC՝ դրանից ավելի։</string>
+    <string name="vs_camera_custom">Տեսախցիկի սեփական բնութագրեր</string>
+    <string name="vs_camera_custom_sub">Անջատված. հեռախոսի տեսախցիկների առաջարկած ամեն ինչ փոխանցվում է։ Միացված. կարգավորեք յուրաքանչյուր տեսախցիկ ստորև։ Հեռախոսի արժեքից ցածր արժեքը հայտնվում է և տալիս է ավելի քիչ. դրանից բարձր արժեքը հայտնվում է այնպես, ինչպես սահմանված է, և տալիս է առավելագույնը, ինչ հեռախոսը կարող է։ Դատարկ = հեռախոսի սեփականը։</string>
+    <string name="vs_camera_none">Հոսթի տեսախցիկ չի գտնվել (կամ տեսախցիկի թույլտվությունը դեռ չի տրվել)</string>
+    <string name="vs_camera_rear">Հետևի</string>
+    <string name="vs_camera_front">Առջևի</string>
+    <string name="vs_camera_summary">Լուսանկարներ մինչև %1$s ՄՊ (%2$s), նախադիտում %3$s, տեսանյութ %4$s, %5$d fps, մասշտաբ մինչև %6$.1f×</string>
+    <string name="vs_camera_photo">Լուսանկարի չափ (մինչև)</string>
+    <string name="vs_camera_preview">Նախադիտման չափ</string>
+    <string name="vs_camera_video">Տեսանյութի չափ</string>
+    <string name="vs_camera_fps">Կադրերի հաճախականություն (մինչև)</string>
+    <string name="vs_camera_zoom">Մասշտաբ (մինչև)</string>
+    <string name="vs_camera_host_auto">Հոսթ (ավտոմատ)</string>
+    <string name="vs_camera_same_preview">Ինչպես նախադիտումը</string>
+    <string name="vs_camera_host_value">Հոսթ. %1$s</string>
+    <string name="vs_camera_modules">Տեսախցիկի մոդուլներ</string>
+    <string name="vs_camera_lens">Տեսախցիկ %1$d · %2$s (հոսթի ոսպնյակ %3$s)</string>
+    <string name="vs_camera_gives">(հեռախոսը տալիս է %1$s)</string>
+    <string name="vs_camera_custom_value">Սեփական</string>
+    <string name="vs_camera_host_details">Հեռախոսի տեսախցիկ</string>
+    <string name="vs_camera_d_res">Թույլատրելիություն %1$s ՄՊ · առավելագույն թույլատրելիություն %2$s ՄՊ</string>
+    <string name="vs_camera_d_aperture">Դիաֆրագմա f/%1$s</string>
+    <string name="vs_camera_d_focal">Կիզակետային հեռավորություն %1$s մմ (35 մմ համարժեք %2$s մմ)</string>
+    <string name="vs_camera_d_sensor">Սենսոր %1$s × %2$s մմ, անկյունագիծ %3$s մմ, պիքսել ~%4$s µm</string>
+    <string name="vs_camera_d_view">Դիտման անկյուն %1$s° (D), %2$s° (H) · կտրման գործակից %3$s×</string>
+    <string name="vs_camera_d_focus">Կենտրոնացման ռեժիմներ. %1$s</string>
+    <string name="vs_camera_d_zoom">Մասշտաբ մինչև %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Գունային ֆիլտր %1$s · կողմնորոշում %2$d° · բռնկում %3$s</string>
+    <string name="vs_camera_d_video">Տեսանյութ մինչև %1$s</string>
+    <string name="vs_camera_d_level">Camera2 մակարդակ. %1$s</string>
+    <string name="vs_camera_d_formats">Փոխանցվում է հյուրին. %1$s</string>
+    <string name="vs_camera_d_formats_host">Միայն հեռախոսում (դեռ չի փոխանցվում). %1$s</string>
+    <string name="vs_camera_yes">այո</string>
+    <string name="vs_camera_no">ոչ</string>
+    <string name="vs_camera_aperture">Դիաֆրագմա (f թիվ)</string>
+    <string name="vs_camera_focal">Կիզակետային հեռավորություն (մմ)</string>
+    <string name="vs_camera_sensor_w">Սենսորի լայնություն (մմ)</string>
+    <string name="vs_camera_iso_min">ISO, ամենացածր</string>
+    <string name="vs_camera_iso_max">ISO, ամենաբարձր</string>
+    <string name="vs_camera_cfa">Գունային ֆիլտր</string>
+    <string name="vs_camera_orientation">Սենսորի կողմնորոշում</string>
+    <string name="vs_camera_flash">Բռնկում</string>
+    <string name="vs_camera_level">Հայտնվող Camera2 սարքային մակարդակ</string>
+    <string name="vs_camera_level_auto">Ինչ է աջակցում այս տեսախցիկը (limited)</string>
+    <string name="vs_camera_focus_modes">Կենտրոնացման ռեժիմներ</string>
+    <string name="vs_fingerprint">Մատնահետքի սենսոր</string>
+    <string name="vs_fingerprint_sub">Հյուրում էմուլյացնում է մատնահետքի սենսոր՝ BiometricPrompt և FingerprintManager օգտագործող հավելվածների համար։</string>
+    <string name="m_fingerprint">Մատնահետքի սենսոր</string>
+    <string name="m_fingerprint_hint">Նմանակում է մատնահետքի սենսորին դիպչելը՝ հյուրի հավելվածներում կենսաչափական նույնականացման համար։</string>
+    <string name="m_fingerprint_id">Մատի ID</string>
+    <string name="m_fingerprint_match">Հպում (համընկնում)</string>
+    <string name="m_fingerprint_reject">Հպում (մերժում)</string>
+    <string name="m_fingerprint_enroll">Գրանցել մատը</string>
+    <string name="m_fingerprint_remove">Մաքրել մատնահետքերը</string>
+    <string name="m_fingerprint_match_sent">Ուղարկվեց համընկնող հպում %1$d մատի համար</string>
+    <string name="m_fingerprint_reject_sent">Ուղարկվեց չճանաչված հպման իրադարձություն</string>
+    <string name="m_fingerprint_enrolled">%1$d մատը գրանցվեց</string>
+    <string name="m_fingerprint_removed">%1$d մատը մաքրվեց</string>
+    <string name="vs_scale_1x">1× պիքսելային մասշտաբ</string>
+    <string name="vs_scale_1x_sub">Ցուցադրում է VM-ը իր կարգավորված պիքսելային չափով (1:1 ֆիզիկական պիքսելներ) առանց ձգելու, փոքրացնելով միայն եթե պատուհանն ավելի փոքր է։ Անտեսվում է, քանի դեռ սարքի կերպարանքն ակտիվ է։</string>
+    <string name="m_fold_screen">Ծալել էկրանը</string>
+    <string name="m_fold_title">Ծալվող էկրանի դիրք</string>
+    <string name="m_fold_unfolded">Բացված (Flat)</string>
+    <string name="m_fold_half">Կիսաբաց (Flex)</string>
+    <string name="m_fold_closed">Ծալված (Closed)</string>
+    <string name="m_fold_simulated">Ծալվող էկրանի դիրք. %1$s</string>
+    <string name="sk_hide_led">Թաքցնել LED-ը</string>
+    <string name="sk_show_led">Ցուցադրել LED-ը</string>
+    <string name="vs_sec_all">Բոլորը</string>
+    <string name="vs_expand">Ընդլայնել ընտրացանկը</string>
+    <string name="vs_contract">Ծալել ընտրացանկը</string>
+    <string name="vs_resize">Քաշեք՝ պատուհանի չափը փոխելու համար</string>
+    <string name="vs_columns">Սյունակներ</string>
+    <string name="vs_col_auto">Ավտոմատ</string>
+    <string name="vs_col_n">%1$d սյուն.</string>
+    <string name="m_gps">GPS կառավարիչ</string>
+    <string name="vs_gps">Էմուլյացված GPS</string>
+    <string name="vs_gps_sub">Հյուրին տալիս է GPS ընդունիչ և ⋮ ընտրացանկում ավելացնում է GPS կառավարիչ. մուտքագրեք կոորդինատներ, ընտրեք կետ քարտեզի վրա կամ թողեք դիրքը շարժվի, մինչ VM-ն աշխատում է։ Հավելվածները ստանում են իրական GPS դիրք արբանյակներով և NMEA-ով, ոչ թե կեղծ տեղադրություն։ Եթե նրանք հայտնում են, որ GPS չկա, միացրեք «Տեղադրություն»-ը հյուրում։ Android 1.0–17։</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Հյուրի GPS ընդունիչը միացված է։</string>
+    <string name="gps_guest_waiting">Սպասում է հյուրի GPS ընդունիչին (այն միանում է հյուրի բեռնվելուց հետո)։</string>
+    <string name="gps_now">Հյուրը գտնվում է %1$s</string>
+    <string name="gps_lat">Լայնություն</string>
+    <string name="gps_lon">Երկայնություն</string>
+    <string name="gps_alt">Բարձրություն (մ)</string>
+    <string name="gps_acc">Ճշգրտություն (մ)</string>
+    <string name="gps_apply">Սահմանել դիրքը</string>
+    <string name="gps_map">Ընտրել քարտեզի վրա</string>
+    <string name="gps_paste">Տեղադրել</string>
+    <string name="gps_paste_bad">Clipboard-ում կոորդինատներ չկան։ Օգտագործեք «lat, lon», աստիճան-րոպե-վայրկյան կամ քարտեզի հղում։</string>
+    <string name="gps_places">Վայրեր</string>
+    <string name="gps_signal">GPS ազդանշան</string>
+    <string name="gps_signal_sub">Անջատված. հյուրը դիրք չի ստանում, ինչպես թունելում կամ նկուղում։</string>
+    <string name="gps_move">Շարժվել</string>
+    <string name="gps_heading">Ուղղություն (°, 0 = հյուսիս)</string>
+    <string name="gps_start">Սկսել</string>
+    <string name="gps_stop">Կանգնեցնել</string>
+    <string name="gps_moving">Շարժվում է. ուղղություն %1$d°, %2$s կմ/ժ</string>
+    <string name="gps_pace_walk">Քայլք</string>
+    <string name="gps_pace_run">Վազք</string>
+    <string name="gps_pace_bike">Հեծանիվ</string>
+    <string name="gps_pace_city">Քաղաք</string>
+    <string name="gps_pace_highway">Մայրուղի</string>
+    <string name="gps_pace_train">Գնացք</string>
+    <string name="gps_err_range">Լայնությունը պետք է լինի −90…90, երկայնությունը −180…180, ճշգրտությունը 0…5000 մ, բարձրությունը՝ թիվ կամ դատարկ։</string>
+    <string name="gps_err_heading">Ուղղությունը 0-ից 360 թիվ է։</string>
+    <string name="gps_log">Գործունեություն</string>
+    <string name="gps_log_empty">Դեռ ոչինչ չկա։</string>
+    <string name="gps_copy">Պատճենել</string>
+    <string name="gps_clear">Մաքրել</string>
+    <string name="gps_log_typed">դիրքը մուտքագրվեց</string>
+    <string name="gps_log_map">ընտրվեց քարտեզի վրա</string>
+    <string name="gps_map_title">Ընտրեք տեղադրություն</string>
+    <string name="gps_map_hint">Հպեք քարտեզին՝ գնդասեղ դնելու համար։ Կապույտ. որտեղ է հյուրը։</string>
+    <string name="gps_map_picked">Գնդասեղ %1$s կետում</string>
+    <string name="gps_map_use">Օգտագործել այս տեղադրությունը</string>
+    <string name="gps_map_online">Փողոցների քարտեզ</string>
+    <string name="gps_map_attr_online">© OpenStreetMap-ի ներդրողներ։ Սալիկները քեշավորվում են հեռախոսում. ուրվագծերն աշխատում են անցանց։</string>
+    <string name="gps_map_attr_offline">Անցանց ուրվագծեր. Natural Earth (հանրային սեփականություն)։ Մանրամասների համար միացրեք փողոցների քարտեզը։</string>
+    <string name="m_nfc">NFC կառավարիչ</string>
+    <string name="vs_nfc">Էմուլյացված NFC</string>
+    <string name="vs_nfc_sub">Հյուրին տալիս է NFC ադապտեր և ⋮ ընտրացանկում ավելացնում է NFC կառավարիչ. տվեք նրան վիրտուալ պիտակներ կամ հեռախոսի սեփական ընթերցիչը։ Android 4.4–13։ Կիրառվում է հաջորդ լրիվ բեռնման ժամանակ։</string>
+    <string name="nfc_mode_emulated">Էմուլյացված</string>
+    <string name="nfc_mode_host">Հեռախոսի NFC</string>
+    <string name="nfc_mode_emulated_hint">Կազմեք վիրտուալ պիտակ, դրեք այն հյուրի առաջ և նայեք, թե ինչ է անում հյուրն այդ պիտակի հետ։</string>
+    <string name="nfc_mode_host_hint">Իրական պիտակը մոտեցրեք հեռախոսի հետևի մասին. հյուրը կարդում է, գրում և շփվում է այդ պիտակի հետ։</string>
+    <string name="nfc_guest_linked">Հյուրի NFC ծառայությունը միացված է։</string>
+    <string name="nfc_guest_waiting">Սպասում է հյուրի NFC ծառայությանը (այն սկսվում է համակարգի հետ)։</string>
+    <string name="nfc_guest_adapter">NFC-ն միացված է հյուրում</string>
+    <string name="nfc_host_none">Այս հեռախոսը NFC ընթերցիչ չունի։</string>
+    <string name="nfc_host_off">NFC-ն անջատված է հեռախոսում։</string>
+    <string name="nfc_host_on">Հեռախոսի NFC-ն միացված է. պիտակները կարդացվում են, քանի դեռ այս պատուհանը բաց է։</string>
+    <string name="nfc_open_settings">Բացել NFC-ի կարգավորումները</string>
+    <string name="nfc_allow_writes">Թույլատրել հյուրին գրել հեռախոսի պիտակներում</string>
+    <string name="nfc_allow_writes_sub">Լռելյայն անջատված է. հյուրի հավելվածը կարող է վերագրել իրական քարտը։ Պիտակը միայն կարդալու դարձնելը երբեք թույլատրված չէ։</string>
+    <string name="nfc_tag_type">Պիտակ</string>
+    <string name="nfc_kind_ntag">NTAG215 (Տիպ 2)</string>
+    <string name="nfc_kind_type4">Տիպ 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP քարտ</string>
+    <string name="nfc_kind_blank">Դատարկ</string>
+    <string name="nfc_c_text">Տեքստ</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME տիպ</string>
+    <string name="nfc_c_payload">Բեռնվածք</string>
+    <string name="nfc_c_hex">Չմշակված NDEF (hex)</string>
+    <string name="nfc_aar">Android հավելվածի գրառում (փաթեթ)</string>
+    <string name="nfc_aar_hint">Ըստ ցանկության. Android-ը բացում է այս հավելվածը, երբ պիտակը կարդացվում է</string>
+    <string name="nfc_script">APDU սկրիպտ</string>
+    <string name="nfc_script_hint">հրամանի նախածանց = պատասխան, hex, մեկական տողով. * պատասխանում է մնացած ամեն ինչին</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Թողեք դատարկ՝ պատահականի համար</string>
+    <string name="nfc_err_hex">Այս hex-ը վավեր NDEF հաղորդագրություն չէ։</string>
+    <string name="nfc_err_uid">UID-ը պետք է լինի %1$d բայթ hex։</string>
+    <string name="nfc_tap">Հպել</string>
+    <string name="nfc_hold">Պահել</string>
+    <string name="nfc_remove">Հեռացնել պիտակը</string>
+    <string name="nfc_beam_out">Beam. խնդրել հյուրին ուղարկել</string>
+    <string name="nfc_beam_in">Beam. ուղարկել հյուրին</string>
+    <string name="nfc_in_range">Տիրույթում. %1$s, UID %2$s</string>
+    <string name="nfc_log">Գործունեություն</string>
+    <string name="nfc_log_empty">Դեռ ոչինչ չկա։ Հյուրի ելքը (ինչ նա գրում է, ուղարկում կամ հարցնում է պիտակին) երևում է այստեղ։</string>
+    <string name="nfc_copy">Պատճենել</string>
+    <string name="nfc_clear">Մաքրել</string>
+    <string name="submit_ip_locked_text">Այս կայքը ներբեռնումները կապում է մեկ IP հասցեի հետ։ Հղումը կարող է աշխատել ձեզ մոտ, բայց ուրիշ ոչ ոք չի կարող ներբեռնել ֆայլը, ուստի չենք կարող մշակել ուղարկվածը։\n\nԽնդրում ենք ROM-ը վերբեռնել այնպիսի տեղ, որտեղ կա հանրային ուղիղ հղում։ Խորհուրդ ենք տալիս archive.org-ը։</string>
+    <string name="submit_ip_locked_title">Այս հղումը հնարավոր չէ օգտագործել</string>
+    <string name="vi_gamepad">Խաղային կառավարիչ</string>
+    <string name="vi_gamepad_left_stick">Ձախ լծակ</string>
+    <string name="vi_gamepad_right_stick">Աջ լծակ</string>
+    <string name="vi_gamepad_sub">Հյուր համակարգում գրանցում է արտաքին խաղային կառավարիչ (AEmulator Gamepad), կարծես կառավարիչը միացված լինի հեռախոսին, և նավիգացիայի գոտում ավելացնում է կոճակ, որը բացում է լողացող կառավարիչ՝ ուղղության խաչուկ, A, B, X, Y, L1, R1, L2 և R2 անալոգային ձգաններ, L3, R3, Select, Mode, Start և երկու անալոգային լծակ։ Այն կառավարվում է նաև այս հեռախոսին միացված ֆիզիկական կառավարիչով։ Սա առանձին սարք է, ուստի հպումն ու ստեղները շարունակում են աշխատել, և այն կարելի է համատեղել մուտքագրման այլ եղանակների հետ։ Պահանջում է Android 3.1 կամ ավելի նոր և ՎՄ-ի ամբողջական վերագործարկում։</string>
+    <string name="vi_gamepad_title">Խաղային կառավարիչ</string>
+    <string name="vi_gamepad_toggle">Խաղային կառավարիչ</string>
+    <string name="vkd_automatic">Վերականգնել ավտոմատը</string>
+    <string name="vkd_cancel">Չեղարկել</string>
+    <string name="vkd_extensions">Ընդլայնումներ</string>
+    <string name="vkd_extensions_hint">Ընդլայնումը, որը հեռախոսի GPU-ն չի աջակցում, բաց է թողնվում, նույնիսկ եթե նշված է։</string>
+    <string name="vkd_hwui_gl">⚠ Այս կարգավորումներով HWUI-ը կաշխատի GL-ի միջոցով։</string>
+    <string name="vkd_instance">Նմուշի ընդլայնում</string>
+    <string name="vkd_required">Անհրաժեշտ է hwui-ին Vulkan-ով</string>
+    <string name="vkd_save">Պահել</string>
+    <string name="vkd_save_failed">Չհաջողվեց պահել դրայվերի կարգավորումները։</string>
+    <string name="vkd_sub">Տարբերակն ու ընդլայնումները, որոնք տեսնում է հյուրը։ Պահվում են այս համակարգի համար և կիրառվում հաջորդ գործարկումից։</string>
+    <string name="vkd_title">Vulkan դրայվերի խմբագիր</string>
+    <string name="vkd_version">Հաղորդվող տարբերակ՝ %1$s</string>
+    <string name="vkd_version_hint">Մոխրագույն տարբերակները հասանելի չեն Android-ի այս տարբերակի համար (կամուրջը չի իրականացնում 1.4-ը)։ Առանց Vulkan 1.3 դրայվերի հեռախոսում 1.2-ն ու 1.3-ը ցուցադրվում են որպես 1.1։ Սահիչը շարժելը վերակայում է ստորև ցանկը։</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Անջատված</string>
+    <string name="vs_selinux_disabled_sub">Հյուրի միջուկում SELinux ընդհանրապես չկա՝ ոչ քաղաքականություն, ոչ պիտակներ։ Այն ծրագրաշարերի համար, որոնք առանց դրա ավելի լավ են բեռնվում։ Գործում է ՎՄ-ի ամբողջական վերագործարկումից հետո։</string>
+    <string name="vs_selinux_enforcing">Հարկադրող</string>
+    <string name="vs_selinux_enforcing_sub">Քաղաքականությունը իսկապես կիրառվում է, ինչպես խանութից գնված հեռախոսում։ Դա ավելի խիստ է, քան այն պայմանները, որոնցում փորձարկվել է էմուլյացիան, ուստի որոշ հավելվածներ կամ ծառայություններ կարող են մերժվել։ Գործում է ՎՄ-ի ամբողջական վերագործարկումից հետո։</string>
+    <string name="vs_selinux_permissive">Թույլատրող</string>
+    <string name="vs_selinux_permissive_sub">Ծրագրաշարի սեփական SELinux քաղաքականությունը բեռնվում և ստուգվում է, բայց ոչինչ երբեք չի մերժվում. խախտումները միայն գրանցվում են։ Գործում է ՎՄ-ի ամբողջական վերագործարկումից հետո։</string>
+    <string name="storage_ignore_title">Վստա՞հ եք, որ ուզում եք անտեսել։</string>
+    <string name="storage_ignore_text">Սա կարող է անսպասելի խնդիրներ առաջացնել</string>
+    <string name="import_retry">Կրկնել</string>
+    <string name="import_retry_missing">Հնարավոր չէ կրկնել․ %1$s-ն այլևս այնտեղ չէ։ Սկսեք ներմուծումը նորից՝ ֆայլից կամ կատալոգից։</string>
+    <string name="vs_socks">Պրոքսի</string>
+    <string name="vs_socks_sub">Հյուրի TCP կապերն ուղարկում է պրոքսիի միջոցով՝ SOCKS5, HTTP (CONNECT) կամ HTTPS (CONNECT TLS-ի վրայով. պրոքսիի վկայագիրը ստուգվում է)։ Անունները լուծում է պրոքսին, ոչ թե այս հեռախոսը։ UDP, ICMP և IPv6 չեն փոխանցվում դրա միջոցով (UDP-ն և IPv6-ը դուրս են գալիս ուղղակիորեն)։ HTTP և HTTPS պրոքսիներն օգտագործում են Basic մուտք։ Աշխատում է HTTP վրիպազերծիչի և VPN հավելվածների հետ․ երբ VPN թունելը միացված է, հյուրի թրաֆիկը փոխարենը գնում է թունել։ Կիրառվում է հաջորդ լրիվ գործարկման ժամանակ։</string>
+    <string name="vs_socks_host">Պրոքսիի հասցե</string>
+    <string name="vs_socks_need_host">Մուտքագրեք պրոքսիի հոստի անունը կամ IP հասցեն։</string>
+    <string name="vs_socks_port">Պրոքսիի պորտ</string>
+    <string name="vs_socks_need_port">Մուտքագրեք պորտ 1-ից 65535։</string>
+    <string name="vs_socks_user">Օգտանուն (ոչ պարտադիր)</string>
+    <string name="vs_socks_pass">Գաղտնաբառ</string>
+    <string name="vs_a32jit">A32 JIT 32-բիթանոց ծրագրերի համար (փորձնական)</string>
+    <string name="vs_a32jit_sub">32-բիթանոց ARM կոդը գործարկում է նոր JIT-ով՝ QEMU-ի թարգմանիչի փոխարեն։ Անջատեք, եթե հավելվածները խափանվում են կամ սխալ են աշխատում։ Ուժի մեջ կմտնի հաջորդ գործարկման ժամանակ։</string>
+    <string name="vs_vr_headset">VR սաղավարտ</string>
+    <string name="vs_vr_headset_sub">Էմուլացնել VM-ին միացված VR սաղավարտ։ Կարգավորում է VR դոկի և սաղավարտի sysfs անջատիչի վիճակը և համակարգի հատկությունները։</string>
+    <string name="m_vr_headset">VR սաղավարտի կառավարիչ</string>
+    <string name="vr_connected">VR սաղավարտը միացված է</string>
+    <string name="vr_connected_sub">Միացնել կամ անջատել էմուլացված VR սաղավարտը</string>
+    <string name="vr_type_title">VR սաղավարտի մոդել</string>
+    <string name="vr_status_connected">Միացված է որպես %1$s</string>
+    <string name="vr_status_disconnected">VR սաղավարտն անջատված է</string>
+    <string name="vs_samsung_dex">Էմուլացնել Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">VM ⋮ ընտրացանկում ավելացնում է Samsung DeX տարբերակ՝ DeX կապը փոխարկելու և DeX Station, DeX Pad, Wireless DeX կամ մոնիտորի կապի միջև ընտրելու համար։</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX-ը միացված է</string>
+    <string name="dex_connected_sub">Միացնել կամ անջատել էմուլացված Samsung DeX-ը</string>
+    <string name="dex_type_title">Կապի տեսակ</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Անլար DeX</string>
+    <string name="dex_type_monitor">Մոնիտորի կապ</string>
+    <string name="dex_status_connected">Միացված է %1$s-ով</string>
+    <string name="dex_status_disconnected">DeX-ն անջատված է</string>
+    <string name="vs_desktop_mode">Էմուլացնել Android-ի աշխատասեղանի ռեժիմը</string>
+    <string name="vs_desktop_mode_sub">VM ⋮ ընտրացանկում ավելացնում է փոխարկիչ՝ Android-ի աշխատասեղանի ռեժիմը միացնելու կամ անջատելու համար։ Հասանելի է Android 16 QPR3 (SDK 36.1) կամ ավելի նոր տարբերակներում։</string>
+    <string name="m_desktop_mode_on">Միացնել աշխատասեղանի ռեժիմը</string>
+    <string name="m_desktop_mode_off">Անջատել աշխատասեղանի ռեժիմը</string>
+    <string name="m_desktop_mode_enabled_toast">Android-ի աշխատասեղանի ռեժիմը միացված է</string>
+    <string name="m_desktop_mode_disabled_toast">Android-ի աշխատասեղանի ռեժիմն անջատված է</string>
+    <string name="nfc_send_to_vm">Ուղարկել աշխատող VM</string>
+    <string name="target_vm">Թիրախ VM</string>
+    <string name="this_vm_current">Այս VM-ը (ընթացիկ)</string>
+    <string name="vm_slot_target_label">Բնիկ %1$d․ %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS-ն ուղարկվեց թիրախ VM</string>
+    <string name="m_call_sent_to_vm">Զանգն ուղարկվեց թիրախ VM</string>
+    <string name="vs_sim_autoroute_intervm">Ավտոմատ ուղղորդել զանգերն ու SMS-ները VM-ների միջև</string>
+    <string name="vs_sim_autoroute_intervm_sub">Երբ զանգում կամ գրում եք այլ աշխատող VM-ում սահմանված համարին, գործողությունն ավտոմատ ուղղորդվում է այդ VM</string>
+    <string name="import_view_log">Դիտել մատյանը</string>
+    <string name="import_log_title">Ներմուծման մատյան</string>
+    <string name="import_log_copy">Պատճենել</string>
+    <string name="import_log_share">Կիսվել</string>
+    <string name="import_log_close">Փակել</string>
+    <string name="import_log_copied">Մատյանը պատճենվեց</string>
+    <string name="cap_section">Սքրինշոթներ և ձայնագրումներ</string>
+    <string name="cap_section_sub">Որտեղ են պահվում մեքենայի էկրանից ստացված ֆայլերը։ Սքրինշոթների և տեսագրումների համար ընտրվում է առանձին։</string>
+    <string name="cap_screenshots_title">Սքրինշոթների պանակ</string>
+    <string name="cap_videos_title">Էկրանի տեսագրման պանակ</string>
+    <string name="cap_machine">մեքենա</string>
+    <string name="cap_mode_phone">Հեռախոս (լռելյայն)</string>
+    <string name="cap_mode_guest">Մեքենայի սեփական պանակ</string>
+    <string name="cap_mode_custom">Հատուկ պանակ</string>
+    <string name="cap_custom_label">Պանակի ուղի</string>
+    <string name="cap_custom_empty">Հատուկ պանակ (սահմանված չէ)</string>
+    <string name="cap_custom_hint">Ուղի հեռախոսի հիշողությունից, օր.՝ /sdcard/DCIM/Emulator։ Կամ հպեք «Թերթել» և երկար սեղմեք պանակը՝ այն ընտրելու համար։</string>
+    <string name="cap_browse">Թերթել…</string>
+    <string name="cap_fallback_note">Եթե ընտրված պանակում հնարավոր չէ գրել, փոխարենը օգտագործվում է հեռախոսի լռելյայն պանակը։</string>
 </resources>

@@ -153,7 +153,7 @@
     <string name="vs_strace">Rekja kerfiskall þjónusta</string>
     <string name="vs_strace_sub">Heiti þjónusta aðgreind með kommum, t.d. mediaserver,zygote. Hægir á þessum þjónustum og skrifar slóðina í annála þeirra. Tekur gildi við næstu ræsingu.</string>
     <string name="vs_wifi">Wi-Fi net</string>
-    <string name="vs_wifi_sub">Sýnir nettengingu hýsilsins fyrir sýndarvélinni sem tengt Wi-Fi net í stað Ethernet. Android 2.3, 4.0–17 (8–17: á tilraunastigi). Tekur gildi við næstu ræsingu.</string>
+    <string name="vs_wifi_sub">Sýnir nettengingu hýsilsins fyrir sýndarvélinni sem tengt Wi-Fi net í stað Ethernet. Android 1.0–17 (8–17: á tilraunastigi). Tekur gildi við næstu ræsingu.</string>
     <string name="vs_wifi_ssid">Heiti nets (SSID)</string>
     <string name="vs_wifi_ssid_sub">Allt að 32 bæti</string>
     <string name="vs_wifi_ssid_error">Heiti nets má ekki vera autt</string>
@@ -346,7 +346,7 @@
     <string name="as_cutout_barrier_sub">Halda skjá sýndarvélarinnar frá hakinu eða útskoti myndavélar. Slökkt leyfir heilskjá fyrir aftan það. Gildir þegar sýndarvél er opnuð aftur.</string>
     <string name="as_navbar_style">Stíll leiðsagnarstiku</string>
     <string name="as_navbar_original">Upprunalegur</string>
-    <string name="as_navbar_sunset">Sunset</string>
+    <string name="as_navbar_sunset">Sólarlag</string>
     <string name="as_navbar_holo">Holo</string>
     <string name="m_rotate_failed">Android gestsins gat ekki snúið skjánum. Athugaðu annála sýndarvélarinnar.</string>
     <string name="vs_disable_google">Slökkva á Google-forritum</string>
@@ -455,14 +455,10 @@
     <string name="m_vnc_started">VNC: %1$s, lykilorð %2$s</string>
     <string name="m_record">Taka upp skjá</string>
     <string name="m_record_stop">Stöðva upptöku</string>
-    <string name="vs_native32">32 bita vélbúnaðarkeyrsla</string>
-    <string name="vs_native32_sub">Bein keyrsla á örgjörva (AArch32 EL0) framhjá þýðendum; mikil afkastaaukning.</string>
-    <string name="vs_native32_unsupported">Örgjörvi tækisins þíns styður ekki 32 bita vélbúnaðarkeyrslu (AArch32 EL0); QEMU-þýðing notuð.</string>
     <string name="m_terminal">Skipanagluggi</string>
     <string name="vmos_add_title">Bæta við sýndarvél</string>
     <string name="vmos_tab_roms">Uppsett ROM</string>
     <string name="vmos_preset_title">Afkastasnið</string>
-    <string name="vmos_preset_perf">Afköst</string>
     <string name="vmos_preset_balanced">Jafnvægi</string>
     <string name="vmos_preset_lite">Létt / lítið vinnsluminni</string>
     <string name="lib_title">Fastbúnaðarsafn</string>
@@ -561,7 +557,7 @@
     <string name="vs_soc">Kubbur (SoC) sem gesturinn sér</string>
     <string name="vs_soc_sub">Skrifað í /proc/cpuinfo og /sys/devices/soc0 og í eiginleikana ro.board.platform (allar Android-útgáfur) og ro.soc.model / ro.soc.manufacturer (Android 12+). Fjöldi kjarna og CPU-tíðni fylgja honum. Gildir eftir fulla endurræsingu sýndarvélarinnar.</string>
     <string name="vs_soc_default">Sjálfgefið (%1$s)</string>
-    <string name="vs_soc_host">Þetta tæki (þessi sími)</string>
+    <string name="vs_soc_host">Sjálfgefið</string>
     <string name="vs_soc_custom">Eigið</string>
     <string name="vs_soc_preset">Tilbúið safn</string>
     <string name="vs_soc_preset_title">Veldu kubb</string>
@@ -585,4 +581,538 @@
     <string name="vs_gl_trace_sub">Heldur síðustu 16 000 köllum GPU-brúarinnar með GL-villunni og stöðu hverrar teikningar í minni og bætir þeim við annálaútflutninginn sem gl-trace.txt. Hægir aðeins á teikningu, svo hafðu það venjulega slökkt. Opnaðu skjáinn sem teiknast rangt og flyttu svo út annálana. Gildir við næstu ræsingu.</string>
     <string name="vs_folder_share">Deiling möppu</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Viðbótar ræsingareiginleikar</string>
+    <string name="vs_boot_props_sub">Eitt key=value á hverri línu, sent kerfinu við ræsingu eins og stýrikerfisræsir síma gerir (MIUI velur nafn, svæði, bakgrunna og foruppsett forrit út frá þeim). Afritaðu þau af alvöru símanum með getprop, t.d. ro.boot.hwc, ro.boot.hwversion og ro.boot.product.hardware.sku. Tekur gildi við næstu ræsingu.</string>
+    <string name="vs_wifi_network_n">Net %1$d</string>
+    <string name="vs_wifi_extra_dup">Þetta heiti er þegar notað af öðru neti</string>
+    <string name="vs_wifi_extra_remove">Fjarlægja</string>
+    <string name="vs_wifi_count">Fjöldi neta</string>
+    <string name="vs_wifi_count_sub">+ bætir neti við í lokin, − fjarlægir síðasta</string>
+    <string name="vs_wifi_security">Öryggi</string>
+    <string name="vs_wifi_sec_none">Ekkert (opið)</string>
+    <string name="vs_wifi_secure_sub">8–63 stafir</string>
+    <string name="vs_wifi_password_need">Notaðu 8–63 stafi</string>
+    <string name="vs_wifi_auto">Tengja sjálfkrafa</string>
+    <string name="vs_wifi_auto_sub">Tengist fyrsta netinu við ræsingu. Slökkt: VM ræsist án Wi-Fi (án internets) þar til þú tengist einu í eigin stillingum þess. Breytingar á netum gilda á meðan VM keyrir.</string>
+    <string name="vs_wifi_speed">Hraðatakmörkun</string>
+    <string name="vs_wifi_speed_hint">t.d. 50</string>
+    <string name="vs_wifi_speed_none">Engin takmörk</string>
+    <string name="vs_wifi_speed_set">Hraði tengingar %1$s</string>
+    <string name="vs_wifi_speed_error">Sláðu inn tölu (allt að 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Þetta er A/B uppfærsla (payload.bin). Til að endurgera gamla %1$s ímyndina þarf forritið allt fastbúnaðið sem þetta VM var flutt inn frá (OTA-zip eða payload.bin þess). Það er aðeins lesið og þarf laust pláss á meðan uppfærslan stendur.</string>
+    <string name="vs_ota_pick_base">Veldu grunnfastbúnað…</string>
+    <string name="vs_ota_base_chosen">Grunnfastbúnaður valinn (snertu til að breyta)</string>
+    <string name="vs_wifi_band">Tíðnisvið</string>
+    <string name="vs_wifi_standard">Wi-Fi staðall</string>
+    <string name="ota_auto_title">Kerfisuppfærsla</string>
+    <string name="ota_auto_preparing">Athugar uppfærslupakkann…</string>
+    <string name="ota_auto_working">Setur upp uppfærsluna… %1$s</string>
+    <string name="ota_auto_failed_title">Ekki tókst að setja upp uppfærsluna</string>
+    <string name="ota_auto_failed">%1$s\n\nKerfið var látið óbreytt.</string>
+    <string name="ota_auto_boot">Ræsa kerfið</string>
+    <string name="ota_auto_recovery">Opna recovery</string>
+    <string name="th_brand_other">Önnur vörumerki</string>
+    <string name="sk_dpi">Þéttleiki (dpi)</string>
+    <string name="sk_dpi_sub">Tómt = sjálfvirkt: raunverulegi síminn sem þessi skinn er nefndur eftir, annars mat út frá stærð.</string>
+    <string name="sk_dpi_auto">Tómt = sjálfvirkt (%1$d dpi fyrir þessa stærð).</string>
+    <string name="sk_cutout">Kameraskurður</string>
+    <string name="sk_cutout_none">Ekkert</string>
+    <string name="sk_cutout_notch">Skarð (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Gat miðja (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Gat vinstri (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Dropi skarð</string>
+    <string name="sk_overlay_pick">Yfirlagningarmynd…</string>
+    <string name="sk_overlay_remove">Fjarlægja yfirlagningu</string>
+    <string name="sk_overlay_note">PNG með gegnsæ svæði, teygt yfir skjá kerfis þessa skins og teiknað eftir skurðinn. Aðeins teikning: kerfið sér enn allan skjáinn.</string>
+    <string name="nav_dock">Festa fljótandi hnappastikuna</string>
+    <string name="vs_sec_emulation">Hermun</string>
+    <string name="vs_sec_memory">Minni</string>
+    <string name="vs_sec_os_behavior">Hegðun stýrikerfis</string>
+    <string name="vs_sec_hardware">Vélbúnaður</string>
+    <string name="vs_sec_os_image">Stýrikerfisímynd</string>
+    <string name="vs_sec_input">Inntak</string>
+    <string name="vs_sec_debug">Aflúsun</string>
+    <string name="vs_vpn">VPN-forrit</string>
+    <string name="vs_vpn_sub">Leyfir VPN-forriti inni í kerfinu að búa til göng sín. Á meðan gönnin eru upp fara TCP, UDP og DNS (IPv4 og IPv6) í gegnum þau. Slökkt á meðan HTTP-debuggerinn er í gangi. Tekur gildi við næstu fullu ræsingu.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Sjálfvirkt</string>
+
+    <string name="setting_btn_export">Flytja út…</string>
+
+    <string name="setting_btn_import">Flytja inn…</string>
+
+    <string name="setting_btn_browse">Vafra…</string>
+
+    <string name="setting_btn_reset">Endurstilla…</string>
+
+    <string name="vm_export_sub">Vistaðu þessa VM sem ‎.aessvm‎-skrá sem þú getur tekið öryggisafrit af eða flutt á annað tæki. Þú velur hvort kerfið, VM-stillingar og notandagögn fylgja.</string>
+
+    <string name="vm_import_settings_sub">Hladdu VM-stillingunum úr ‎.aessvm‎-skrá inn í þessa VM. Fastbúnaður og gögn þessarar VM breytast ekki.</string>
+
+    <string name="vmf_browse_sub">Skoðaðu skrárnar inni í þessari VM. Afritaðu þær á tækið þitt, bættu við skrám úr tækinu og búðu til, endurnefndu eða eyddu skrám og möppum.</string>
+
+    <string name="vm_reset_sub">Eyðir varanlega forritum gests, reikningum, stillingum og innri gögnum (‎/data‎ og ‎/cache‎). Fastbúnaður, VM-stillingar og sameiginlega SD-kortamappan varðveitast. Slökktu fyrst á VM.</string>
+
+    <string name="vmf_import_host">Flytja inn skrár úr tækinu</string>
+
+    <string name="vmf_importing">Flyt inn skrár…</string>
+
+    <string name="vmf_import_destination">Skrárnar eru afritaðar í VM-ið í ‎/data/local/tmp‎. Stöðvaðu fyrst allar VM:ir sem eru í gangi.</string>
+
+    <string name="vmf_import_done">Fluttar inn %1$d skrár.</string>
+
+    <string name="vs_skin">Skjáskinn</string>
+
+    <string name="vs_skin_default">Sjálfgefið skinn: %1$s</string>
+
+    <string name="vs_skin_size">Sjálfgefin skjár gests: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Upplausn skins (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Upplausn skins (þetta skinn tilgreinir enga)</string>
+
+    <string name="th_vm_title">Skinn fyrir þessa VM</string>
+
+    <string name="th_vm_sub">Veldu tækjaskinn fyrir þessa VM eingöngu, eða hafðu sjálfgefna skinnið. Skinn stillir skjá gests á upplausn símtækisins eða spjaldtölvunnar sem það sýnir.</string>
+
+    <string name="th_vm_default">Sjálfgefið skinn</string>
+
+    <string name="th_vm_default_sub">Núna: %1$s (valið í stillingum appsins)</string>
+
+    <string name="th_default_hint">Þetta er sjálfgefna skinnið fyrir hverja VM; VM getur klæðst sínu eigin skinni í stillingum sínum. Hvert skinn tilgreinir stærð skjás gests á raunverulega tækinu sem það sýnir.</string>
+
+    <string name="vi_mouse">Mús</string>
+
+    <string name="vi_mouse_sub">Emúlað touchpad kemur í stað snertiskjásins: skjárinn verður músarmotta. Tekur gildi við næstu fullu ræsingu.</string>
+
+    <string name="vi_keyboard_sub">Emúlað vélbúnaðarhljómborð og hljómborðshnappur (eða hnapparnir sem skinn teiknar). Snerting og mús haldast óbreytt. Tekur gildi við næstu fullu ræsingu.</string>
+
+    <string name="sk_key_mode">Skipta skjástillingu</string>
+
+    <string name="sk_key_mode_short">Stilling</string>
+
+    <string name="sk_key_spen">S-Pen rofi</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">S-Pen hliðarhnappur</string>
+
+    <string name="sk_key_spen_button_short">Pennahappur</string>
+
+    <string name="sk_keys_keyboard">Hljómborðshnappar</string>
+
+    <string name="sk_keys_keypad">Talnahnappar</string>
+
+    <string name="sk_keys_gamepad">Leikstýringarhnappar (Xperia Play)</string>
+
+    <string name="sk_keys_back">Til baka</string>
+
+    <string name="sk_mode_n">Stilling %1$d</string>
+
+    <string name="sk_mode_add">Bæta við annarri skjástillingu</string>
+
+    <string name="sk_mode_remove">Fjarlægja aðra skjástillingu</string>
+
+    <string name="sk_pad_sub">Veldu hnapp og dragðu gula kassann yfir hann á myndinni. Hann virkar meðan sú inntaksaðferð er virk í stillingum vélarinnar; fljótandi glugginn hennar opnast ekki.</string>
+
+    <string name="sk_help">Hjálp</string>
+
+    <string name="sk_help_next">Áfram</string>
+
+    <string name="sk_help_done">Lokið</string>
+
+    <string name="sk_help_skip">Sleppa</string>
+
+    <string name="sk_help_page">%1$d af %2$d</string>
+
+    <string name="sk_help_1_t">1. Bættu við símtækismyndinni</string>
+
+    <string name="sk_help_2_t">2. Stilltu skjáinn</string>
+
+    <string name="sk_help_3_t">3. Upplausn og þéttleiki</string>
+
+    <string name="sk_help_4_t">4. Hnappar á myndinni</string>
+
+    <string name="sk_help_5_t">5. LED, skurður og stíll</string>
+
+    <string name="sk_help_6_t">6. Önnur skjástilling (valfrjálst)</string>
+
+    <string name="sk_help_1">Ýttu á "Bæta við nýrri PNG" (neðst til hægri) og veldu mynd af síma. PNG með gegnsæjum skjá virkar best. Appið reynir sjálft að finna skjáinn.</string>
+
+    <string name="sk_help_2">Bláa svæðið sýnir skjá gests. Dragðu það til að færa, dragðu hvíta punktinn í horninu til að breyta stærð. "Finna skjá sjálfkrafa" í ⋮ valmyndinni reynir aftur.</string>
+
+    <string name="sk_help_3">Ýttu á "Velja upplausn" (neðst til vinstri) og stilltu skjástærð og dpi sem síminn á myndinni hafði. Bláa svæðið heldur þessari lögun við stærðarbreytingu. Skildu dpi eftir autt fyrir sjálfgefið gildi.</string>
+
+    <string name="fb_title_save">Vista í möppu</string>
+
+    <string name="fb_file_name">Skráarheiti</string>
+
+    <string name="fb_replace_title">Skipta um skrá?</string>
+
+    <string name="fb_replace_text">%1$s er þegar í þessari möppu. Skipta um?</string>
+
+    <string name="fb_replace">Skipta um</string>
+
+    <string name="fb_not_writable">Ekki er hægt að skrifa í þessa möppu. Veldu aðra.</string>
+
+    <string name="fb_search_truncated">Sýnd eru fyrstu %1$d samsvaranir. Skrifaðu meira af heitinu til að þrengja leitina.</string>
+
+    <string name="m_install_app">Setja upp forrit úr símanum…</string>
+
+    <string name="m_install_app_sub">Afritaðu APK forrits sem er þegar uppsett í þessum síma inn í kerfið og settu það upp.</string>
+
+    <string name="m_install_app_title">Veldu forrit úr þessum síma</string>
+
+    <string name="m_install_app_search">Leita í forritum</string>
+
+    <string name="m_install_app_empty">Engin forrit fundust</string>
+
+    <string name="m_install_app_done">%1$s uppsett</string>
+
+    <string name="m_install_app_start">Setur upp %1$s…</string>
+
+    <string name="m_install_app_no_apk">Ekki er hægt að lesa APK þessa forrits</string>
+
+    <string name="m_install_obb">Afrita spillgögn…</string>
+
+    <string name="m_install_bundle_empty">Engin uppsetanleg APK í þessari skrá</string>
+
+    <string name="m_install_bundle_needs_api21">Þessi skrá er skipt í nokkrar APK og krefst Android 5.0 eða nýrri</string>
+
+    <string name="m_install_abi_hint">Innbyggðu bókasöfn forritsins (%1$s) passa ekki við þetta kerfi, svo það keyrir kannski ekki.</string>
+
+    <string name="catalog_search">Leita í ROM</string>
+
+    <string name="catalog_search_hint">Heiti, útgáfa, höfundur, lýsing</string>
+
+    <string name="catalog_search_close">Loka leit</string>
+
+    <string name="catalog_search_clear">Hreinsa leit</string>
+
+    <string name="catalog_search_empty">Ekkert ROM passar við leitina.</string>
+
+    <string name="vmf_add_from_device">Bæta við skrá úr tækinu</string>
+
+    <string name="vmf_replace_from_device">Skipta um úr tækinu</string>
+
+    <string name="vmf_replace_confirm_title">Skipta um skrá?</string>
+
+    <string name="vmf_replace_confirm">Skipta um «%1$s» í VM-inu fyrir «%2$s» úr tækinu? Gamla efnið tapast.</string>
+
+    <string name="vmf_result_added">Bætt við: %1$d. Upptekið heiti fékk númer.</string>
+
+    <string name="vmf_result_replaced">Skipt um «%1$s».</string>
+
+    <string name="vmf_working_add">Bæti við…</string>
+
+    <string name="vmf_working_replace">Skiptir um…</string>
+
+    <string name="sk_help_6">Í ⋮ valmyndinni skaltu velja "Bæta við annarri skjástillingu": hún gefur skinninu annað útlit, t.d. útdregið hljómborð eða opnað samanbrjótanlegt tæki. Skiptu um milli Stillingar 1 og Stillingar 2 með flögum til að breyta hvorri, og bættu "Skipta um skjástillingu"-hnappi við hvora svo VM geti skipt. Ýttu á Vista þegar þú ert búin. Þessi hjálp er alltaf bak við ? efst.</string>
+
+    <string name="vmf_replace_not_file">Aðeins venjulegri skrá er hægt að skipta um.</string>
+
+    <string name="vi_xperia_play_sub">Skráir Xperia Play sleðarofann í gestinum og bætir hnappi í stýrikerfisstiku sem dregur talnaborðið út og inn. Meðan það er úti sendir fljótandi leikstýring hnappa sína til gestsins og fastbúnaðurinn sér sleðann opinn (slökkvað er á skjávarðinum). Analogu snertiplöturnar eru ekki hermdar. Aðeins fyrir R800; þarf fulla endurræsingu VM.</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d niðurstaða</item>
+        <item quantity="other">%d niðurstöður</item>
+    </plurals>
+
+    <string name="sk_help_4">Í ⋮ valmyndinni skaltu velja "Bæta við vélbúnaðarhnappi": Back, Home, hljómborð, talnahnappaborð, leikstýringu eða S-Pen rofa. Gul kassi birtist undir skjánum: dragðu hann yfir hnappinn á myndinni og breyttu stærð. Snerting á þann stað í VM ýtir hnappnum og fljótandi glugginn hans birtist ekki. Ýttu á kassa til að velja hann, síðan "Fjarlægja valinn hnapp".</string>
+
+    <string name="sk_help_5">Dragðu rauða LED-punktinn þangað sem tilkynningarljós símtækisins er. Sleðatáknið (neðst til hægri) opnar liti, skjáhorn, myndavélarskorið og yfirlagningarmynd.</string>
+
+    <string name="vi_xperia_play">Xperia Play sleði og leikstýring</string>
+
+    <string name="vi_xperia_play_toggle">Skrúfa Xperia Play-leikstýringuna út</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Vulkan-teiknari</string>
+    <string name="vs_vulkan_sub">Gefur 64 bita Android 7.0+ gestum Vulkan 1.0 rekil sem keyrir á GPU símans. Tilraunaeiginleiki. Tekur gildi við næstu ræsingu.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Allt að 32 UTF-16 einingar, eða 96 UTF-8 bæti fyrir sum Unicode-nöfn</string>
+    <string name="m_sms_sender_hint">Sláðu inn símanúmer eða nafn sendanda. Nöfn umfram takmörk mótaldsins fara beint í innhólf gestsins.</string>
+    <string name="m_sms_inbox_saved">SMS bætt við innhólf gestsins</string>
+    <string name="vs_sd">SD-kort</string>
+    <string name="vs_sd_off">Slökkt (aðeins sameiginleg mappa)</string>
+    <string name="vs_sd_dir">Mappa hýsils</string>
+    <string name="vs_sd_img">Diskmynd (.img)</string>
+    <string name="vs_sd_sub">Minniskort af þeirri stærð sem þú velur, með mappa í símanum að baki (sjálfgefið AEmuPlus-SD í geymslu símans). Laust pláss er aldrei meira en síminn hefur í raun, og notað = stærð − laust: þegar 254 af 256 GB eru full í símanum sýnir 16 GB kort 14 af 16 GB notuð. Tekur gildi eftir fulla endurræsingu sýndarvélarinnar.</string>
+    <string name="vs_sd_dir_label">Mappa í símanum</string>
+    <string name="vs_sd_size">Stærð korts</string>
+    <string name="vs_sd_custom">Eigin</string>
+    <string name="vs_sd_custom_hint">Eigin stærð (GB)</string>
+    <string name="vs_sd_brand">Tegund korts</string>
+    <string name="vs_sd_brand_sub">Framleiðandinn sem kortið gefur upp (auðkenni framleiðanda, OEM-auðkenni og vöruheiti í /sys).</string>
+    <string name="vs_sd_kind">Gerð korts</string>
+    <string name="vs_sd_kind_auto">Eftir stærð</string>
+    <string name="vs_sd_kind_sub">SD, SDHC eða SDXC. Eftir stærð: SD allt að 2 GB, SDHC allt að 32 GB, SDXC þar fyrir ofan.</string>
+    <string name="vs_camera_custom">Sérsniðnar upplýsingar um myndavél</string>
+    <string name="vs_camera_custom_sub">Slökkt: allt sem myndavélar símans bjóða upp á er látið ganga í gegn. Kveikt: stilltu hverja myndavél hér að neðan. Gildi undir gildi símans er gefið upp og skilar minna; gildi yfir því er gefið upp eins og það er stillt og skilar mestu sem síminn getur. Autt = gildi símans sjálfs.</string>
+    <string name="vs_camera_none">Engin myndavél hýsils fannst (eða myndavélarheimild hefur ekki verið veitt enn)</string>
+    <string name="vs_camera_rear">Aftari</string>
+    <string name="vs_camera_front">Fremri</string>
+    <string name="vs_camera_summary">Myndir allt að %1$s MP (%2$s), forskoðun %3$s, myndskeið %4$s, %5$d fps, aðdráttur allt að %6$.1f×</string>
+    <string name="vs_camera_photo">Stærð mynda (allt að)</string>
+    <string name="vs_camera_preview">Stærð forskoðunar</string>
+    <string name="vs_camera_video">Stærð myndskeiða</string>
+    <string name="vs_camera_fps">Rammahraði (allt að)</string>
+    <string name="vs_camera_zoom">Aðdráttur (allt að)</string>
+    <string name="vs_camera_host_auto">Hýsill (sjálfvirkt)</string>
+    <string name="vs_camera_same_preview">Eins og forskoðun</string>
+    <string name="vs_camera_host_value">Hýsill: %1$s</string>
+    <string name="vs_camera_modules">Myndavélaeiningar</string>
+    <string name="vs_camera_lens">Myndavél %1$d · %2$s (linsa hýsils %3$s)</string>
+    <string name="vs_camera_gives">(síminn gefur %1$s)</string>
+    <string name="vs_camera_custom_value">Eigin</string>
+    <string name="vs_camera_host_details">Myndavél símans</string>
+    <string name="vs_camera_d_res">Upplausn %1$s MP · hámarksupplausn %2$s MP</string>
+    <string name="vs_camera_d_aperture">Ljósop f/%1$s</string>
+    <string name="vs_camera_d_focal">Brennivídd %1$s mm (jafngildi 35 mm: %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Skynjari %1$s × %2$s mm, ská %3$s mm, díll ~%4$s µm</string>
+    <string name="vs_camera_d_view">Sjónarhorn %1$s° (D), %2$s° (H) · skurðarstuðull %3$s×</string>
+    <string name="vs_camera_d_focus">Fókusstillingar: %1$s</string>
+    <string name="vs_camera_d_zoom">Aðdráttur allt að %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Litasía %1$s · stefna %2$d° · flass %3$s</string>
+    <string name="vs_camera_d_video">Myndskeið allt að %1$s</string>
+    <string name="vs_camera_d_level">Camera2-stig: %1$s</string>
+    <string name="vs_camera_d_formats">Látið ganga til gestsins: %1$s</string>
+    <string name="vs_camera_d_formats_host">Aðeins í símanum (ekki látið ganga áfram enn): %1$s</string>
+    <string name="vs_camera_yes">já</string>
+    <string name="vs_camera_no">nei</string>
+    <string name="vs_camera_aperture">Ljósop (f-tala)</string>
+    <string name="vs_camera_focal">Brennivídd (mm)</string>
+    <string name="vs_camera_sensor_w">Breidd skynjara (mm)</string>
+    <string name="vs_camera_iso_min">ISO, lægst</string>
+    <string name="vs_camera_iso_max">ISO, hæst</string>
+    <string name="vs_camera_cfa">Litasía</string>
+    <string name="vs_camera_orientation">Stefna skynjara</string>
+    <string name="vs_camera_flash">Flass</string>
+    <string name="vs_camera_level">Camera2-vélbúnaðarstig sem gefið er upp</string>
+    <string name="vs_camera_level_auto">Það sem þessi myndavél styður (limited)</string>
+    <string name="vs_camera_focus_modes">Fókusstillingar</string>
+    <string name="vs_fingerprint">Fingrafaraskynjari</string>
+    <string name="vs_fingerprint_sub">Hermir eftir fingrafaraskynjara í gestinum fyrir forrit sem nota BiometricPrompt og FingerprintManager.</string>
+    <string name="m_fingerprint">Fingrafaraskynjari</string>
+    <string name="m_fingerprint_hint">Hermdu eftir að snerta fingrafaraskynjarann fyrir líffræðilega auðkenningu í forritum gestsins.</string>
+    <string name="m_fingerprint_id">Auðkenni fingurs</string>
+    <string name="m_fingerprint_match">Snerta (samsvörun)</string>
+    <string name="m_fingerprint_reject">Snerta (hafna)</string>
+    <string name="m_fingerprint_enroll">Skrá fingur</string>
+    <string name="m_fingerprint_remove">Hreinsa fingraför</string>
+    <string name="m_fingerprint_match_sent">Samsvörunarsnerting send fyrir fingur %1$d</string>
+    <string name="m_fingerprint_reject_sent">Óþekkt snertiatburður sendur</string>
+    <string name="m_fingerprint_enrolled">Fingur %1$d skráður</string>
+    <string name="m_fingerprint_removed">Fingur %1$d hreinsaður</string>
+    <string name="vs_scale_1x">1× díla-skölun</string>
+    <string name="vs_scale_1x_sub">Sýnir sýndarvélina í stilltri dílastærð (1:1 eðlisfræðilegir dílar) án þess að teygja, og minnkar aðeins ef glugginn er minni. Hunsað meðan tækjaskin er virkt.</string>
+    <string name="m_fold_screen">Brjóta saman skjá</string>
+    <string name="m_fold_title">Staða samanbrjótanlegs skjás</string>
+    <string name="m_fold_unfolded">Opinn (Flat)</string>
+    <string name="m_fold_half">Hálfopinn (Flex)</string>
+    <string name="m_fold_closed">Samanbrotinn (Closed)</string>
+    <string name="m_fold_simulated">Staða samanbrjótanlegs skjás: %1$s</string>
+    <string name="sk_hide_led">Fela LED</string>
+    <string name="sk_show_led">Sýna LED</string>
+    <string name="vs_sec_all">Allt</string>
+    <string name="vs_expand">Stækka valmynd</string>
+    <string name="vs_contract">Fella saman valmynd</string>
+    <string name="vs_resize">Dragðu til að breyta stærð gluggans</string>
+    <string name="vs_columns">Dálkar</string>
+    <string name="vs_col_auto">Sjálfvirkt</string>
+    <string name="vs_col_n">%1$d dálkar</string>
+    <string name="m_gps">GPS-stjórnandi</string>
+    <string name="vs_gps">Hermt GPS</string>
+    <string name="vs_gps_sub">Gefur gestinum GPS-móttakara og bætir GPS-stjórnanda við ⋮ valmyndina: sláðu inn hnit, veldu punkt á korti eða láttu staðsetninguna hreyfast meðan sýndarvélin keyrir. Forrit fá raunverulega GPS-staðsetningu með gervitunglum og NMEA, ekki gervistaðsetningu. Ef þau tilkynna ekkert GPS skaltu kveikja á staðsetningu í gestinum. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">GPS-móttakari gestsins er tengdur.</string>
+    <string name="gps_guest_waiting">Bíð eftir GPS-móttakara gestsins (hann tengist þegar gesturinn hefur ræst).</string>
+    <string name="gps_now">Gesturinn er á %1$s</string>
+    <string name="gps_lat">Breiddargráða</string>
+    <string name="gps_lon">Lengdargráða</string>
+    <string name="gps_alt">Hæð (m)</string>
+    <string name="gps_acc">Nákvæmni (m)</string>
+    <string name="gps_apply">Stilla staðsetningu</string>
+    <string name="gps_map">Velja á korti</string>
+    <string name="gps_paste">Líma</string>
+    <string name="gps_paste_bad">Klippiborðið inniheldur engin hnit. Notaðu „breidd, lengd“, gráður-mínútur-sekúndur eða kortatengil.</string>
+    <string name="gps_places">Staðir</string>
+    <string name="gps_signal">GPS-merki</string>
+    <string name="gps_signal_sub">Slökkt: gesturinn fær enga staðsetningu, eins og í göngum eða kjallara.</string>
+    <string name="gps_move">Hreyfa</string>
+    <string name="gps_heading">Stefna (°, 0 = norður)</string>
+    <string name="gps_start">Byrja</string>
+    <string name="gps_stop">Stöðva</string>
+    <string name="gps_moving">Á hreyfingu: stefna %1$d°, %2$s km/klst.</string>
+    <string name="gps_pace_walk">Ganga</string>
+    <string name="gps_pace_run">Hlaup</string>
+    <string name="gps_pace_bike">Hjól</string>
+    <string name="gps_pace_city">Borg</string>
+    <string name="gps_pace_highway">Hraðbraut</string>
+    <string name="gps_pace_train">Lest</string>
+    <string name="gps_err_range">Breiddargráða verður að vera −90…90, lengdargráða −180…180, nákvæmni 0…5000 m og hæð tala eða autt.</string>
+    <string name="gps_err_heading">Stefnan er tala frá 0 til 360.</string>
+    <string name="gps_log">Virkni</string>
+    <string name="gps_log_empty">Ekkert enn.</string>
+    <string name="gps_copy">Afrita</string>
+    <string name="gps_clear">Hreinsa</string>
+    <string name="gps_log_typed">staðsetning slegin inn</string>
+    <string name="gps_log_map">valið á korti</string>
+    <string name="gps_map_title">Veldu staðsetningu</string>
+    <string name="gps_map_hint">Pikkaðu á kortið til að setja nælu. Blátt: þar sem gesturinn er.</string>
+    <string name="gps_map_picked">Næla á %1$s</string>
+    <string name="gps_map_use">Nota þessa staðsetningu</string>
+    <string name="gps_map_online">Götukort</string>
+    <string name="gps_map_attr_online">© þátttakendur OpenStreetMap. Kortaflísar eru í skyndiminni í símanum; útlínur virka án nettengingar.</string>
+    <string name="gps_map_attr_offline">Útlínur án nettengingar: Natural Earth (almenningseign). Kveiktu á götukortinu til að sjá smáatriði.</string>
+    <string name="m_nfc">NFC-stjórnandi</string>
+    <string name="vs_nfc">Hermt NFC</string>
+    <string name="vs_nfc_sub">Gefur gestinum NFC-millistykki og bætir NFC-stjórnanda við ⋮ valmyndina: gefðu honum sýndarmerki eða lesara símans sjálfs. Android 4.4–13. Tekur gildi við næstu fullu ræsingu.</string>
+    <string name="nfc_mode_emulated">Hermt</string>
+    <string name="nfc_mode_host">NFC símans</string>
+    <string name="nfc_mode_emulated_hint">Búðu til sýndarmerki, settu það fyrir framan gestinn og fylgstu með hvað gesturinn gerir við það.</string>
+    <string name="nfc_mode_host_hint">Haltu raunverulegu merki við bakhlið símans; gesturinn les, skrifar og talar við það merki.</string>
+    <string name="nfc_guest_linked">NFC-þjónusta gestsins er tengd.</string>
+    <string name="nfc_guest_waiting">Bíð eftir NFC-þjónustu gestsins (hún ræsist með kerfinu).</string>
+    <string name="nfc_guest_adapter">Kveikt á NFC í gestinum</string>
+    <string name="nfc_host_none">Þessi sími er ekki með NFC-lesara.</string>
+    <string name="nfc_host_off">Slökkt er á NFC í símanum.</string>
+    <string name="nfc_host_on">Kveikt er á NFC símans: merki eru lesin meðan þessi gluggi er opinn.</string>
+    <string name="nfc_open_settings">Opna NFC-stillingar</string>
+    <string name="nfc_allow_writes">Leyfa gestinum að skrifa á merki símans</string>
+    <string name="nfc_allow_writes_sub">Slökkt sjálfgefið: forrit í gestinum gæti skrifað yfir raunverulegt kort. Aldrei er leyft að gera merki skrifvarið.</string>
+    <string name="nfc_tag_type">Merki</string>
+    <string name="nfc_kind_ntag">NTAG215 (gerð 2)</string>
+    <string name="nfc_kind_type4">Gerð 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP-kort</string>
+    <string name="nfc_kind_blank">Autt</string>
+    <string name="nfc_c_text">Texti</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME-gerð</string>
+    <string name="nfc_c_payload">Gagnahleðsla</string>
+    <string name="nfc_c_hex">Hrátt NDEF (hex)</string>
+    <string name="nfc_aar">Android-forritsskrá (pakki)</string>
+    <string name="nfc_aar_hint">Valfrjálst: Android opnar þetta forrit þegar merkið er lesið</string>
+    <string name="nfc_script">APDU-skripta</string>
+    <string name="nfc_script_hint">forskeyti skipunar = svar, hex, eitt í hverri línu; * svarar öllu öðru</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Skildu eftir autt fyrir handahófskennt</string>
+    <string name="nfc_err_hex">Hex-ið er ekki gild NDEF-skilaboð.</string>
+    <string name="nfc_err_uid">UID verður að vera %1$d bæti af hex.</string>
+    <string name="nfc_tap">Pikka</string>
+    <string name="nfc_hold">Halda</string>
+    <string name="nfc_remove">Fjarlægja merki</string>
+    <string name="nfc_beam_out">Beam: biðja gestinn að senda</string>
+    <string name="nfc_beam_in">Beam: senda til gestsins</string>
+    <string name="nfc_in_range">Í færi: %1$s, UID %2$s</string>
+    <string name="nfc_log">Virkni</string>
+    <string name="nfc_log_empty">Ekkert enn. Úttak gestsins (það sem hann skrifar, sendir eða spyr merkið um) birtist hér.</string>
+    <string name="nfc_copy">Afrita</string>
+    <string name="nfc_clear">Hreinsa</string>
+    <string name="submit_ip_locked_text">Þessi vefsíða bindur niðurhal við eina IP-tölu. Tengillinn virkar kannski hjá þér en enginn annar getur sótt skrána, svo við getum ekki unnið úr innsendingunni.\n\nHladdu ROM-skránni upp einhvers staðar með opinberum beinum tengli. Við mælum með archive.org.</string>
+    <string name="submit_ip_locked_title">Ekki er hægt að nota þennan tengil</string>
+    <string name="vi_gamepad">Leikjafjarstýring</string>
+    <string name="vi_gamepad_left_stick">Vinstri pinni</string>
+    <string name="vi_gamepad_right_stick">Hægri pinni</string>
+    <string name="vi_gamepad_sub">Skráir ytri leikjafjarstýringu (AEmulator Gamepad) í gestakerfinu, eins og fjarstýring væri tengd við símann, og bætir hnappi við leiðsagnarstikuna sem opnar fljótandi fjarstýringu: stefnukross, A, B, X, Y, L1, R1, hliðrænu gikkina L2 og R2, L3, R3, Select, Mode, Start og tvo hliðræna pinna. Raunveruleg fjarstýring sem er tengd þessum síma stýrir henni líka. Þetta er sjálfstætt tæki, svo snerting og lyklar virka áfram og hægt er að nota það með öðrum innsláttaraðferðum. Krefst Android 3.1 eða nýrra og fullrar endurræsingar sýndarvélarinnar.</string>
+    <string name="vi_gamepad_title">Leikjafjarstýring</string>
+    <string name="vi_gamepad_toggle">Leikjafjarstýring</string>
+    <string name="vkd_automatic">Endurstilla á sjálfvirkt</string>
+    <string name="vkd_cancel">Hætta við</string>
+    <string name="vkd_extensions">Viðbætur</string>
+    <string name="vkd_extensions_hint">Viðbót sem GPU símans ræður ekki við er sleppt þótt hakað sé við hana.</string>
+    <string name="vkd_hwui_gl">⚠ Með þessum stillingum keyrir HWUI í gegnum GL.</string>
+    <string name="vkd_instance">Tilviksviðbót</string>
+    <string name="vkd_required">Nauðsynleg fyrir hwui á Vulkan</string>
+    <string name="vkd_save">Vista</string>
+    <string name="vkd_save_failed">Ekki tókst að vista stillingar rekilsins.</string>
+    <string name="vkd_sub">Útgáfa og viðbætur sem gesturinn sér. Vistað fyrir þetta kerfi og notað frá næstu ræsingu.</string>
+    <string name="vkd_title">Ritill fyrir Vulkan-rekil</string>
+    <string name="vkd_version">Uppgefin útgáfa: %1$s</string>
+    <string name="vkd_version_hint">Gráar útgáfur eru ekki í boði fyrir þessa Android-útgáfu (brúin útfærir ekki 1.4). Í síma án Vulkan 1.3-rekils birtast 1.2 og 1.3 sem 1.1. Þegar sleðinn er færður endurstillist listinn fyrir neðan.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Óvirkt</string>
+    <string name="vs_selinux_disabled_sub">Kjarni gestsins er alls ekki með SELinux: engin stefna og engin merki. Fyrir fastbúnað sem ræsist betur án þess. Tekur gildi eftir fulla endurræsingu sýndarvélarinnar.</string>
+    <string name="vs_selinux_enforcing">Framfylgjandi</string>
+    <string name="vs_selinux_enforcing_sub">Stefnunni er framfylgt af alvöru, eins og í síma úr verslun. Það er strangara en hermunin var prófuð með, svo sumum forritum eða þjónustum gæti verið hafnað. Tekur gildi eftir fulla endurræsingu sýndarvélarinnar.</string>
+    <string name="vs_selinux_permissive">Leyfandi</string>
+    <string name="vs_selinux_permissive_sub">SELinux-stefna fastbúnaðarins er hlaðin og skoðuð, en engu er nokkurn tíma hafnað; brot eru aðeins skráð. Tekur gildi eftir fulla endurræsingu sýndarvélarinnar.</string>
+    <string name="storage_ignore_title">Ertu viss um að þú viljir hunsa?</string>
+    <string name="storage_ignore_text">Þetta gæti valdið óvæntum vandamálum</string>
+    <string name="import_retry">Reyna aftur</string>
+    <string name="import_retry_missing">Ekki hægt að reyna aftur: %1$s er ekki lengur til staðar. Byrjaðu innflutninginn aftur úr skránni eða vörulistanum.</string>
+    <string name="vs_socks">Staðgengill</string>
+    <string name="vs_socks_sub">Sendir TCP-tengingar gestsins í gegnum staðgengilsþjón: SOCKS5, HTTP (CONNECT) eða HTTPS (CONNECT yfir TLS; skilríki staðgengilsins er sannreynt). Staðgengillinn flettir upp nöfnum, ekki þessi sími. UDP, ICMP og IPv6 fara ekki um hann (UDP og IPv6 fara beint út). HTTP- og HTTPS-staðgenglar nota Basic-innskráningu. Virkar með HTTP-kembiforritinu og VPN-forritum: meðan VPN-göng eru virk fer umferð gestsins í göngin í staðinn. Tekur gildi við næstu fullu ræsingu.</string>
+    <string name="vs_socks_host">Vistfang staðgengils</string>
+    <string name="vs_socks_need_host">Sláðu inn hýsilheiti eða IP-tölu staðgengilsins.</string>
+    <string name="vs_socks_port">Gátt staðgengils</string>
+    <string name="vs_socks_need_port">Sláðu inn gátt frá 1 til 65535.</string>
+    <string name="vs_socks_user">Notandanafn (valfrjálst)</string>
+    <string name="vs_socks_pass">Lykilorð</string>
+    <string name="vs_a32jit">A32 JIT fyrir 32 bita forrit (tilraun)</string>
+    <string name="vs_a32jit_sub">Keyrir 32 bita ARM-kóða með nýjum JIT í stað þýðanda QEMU. Slökktu á þessu ef forrit hrynja eða haga sér illa. Tekur gildi við næstu ræsingu.</string>
+    <string name="vs_vr_headset">VR-höfuðbúnaður</string>
+    <string name="vs_vr_headset_sub">Herma eftir VR-höfuðbúnaði sem er tengdur við sýndarvélina. Stillir sysfs-rofastöðu VR-dokku og höfuðbúnaðar og kerfiseiginleika.</string>
+    <string name="m_vr_headset">Stjórnun VR-höfuðbúnaðar</string>
+    <string name="vr_connected">VR-höfuðbúnaður tengdur</string>
+    <string name="vr_connected_sub">Tengja eða aftengja hermda VR-höfuðbúnaðinn</string>
+    <string name="vr_type_title">Gerð VR-höfuðbúnaðar</string>
+    <string name="vr_status_connected">Tengt sem %1$s</string>
+    <string name="vr_status_disconnected">VR-höfuðbúnaður aftengdur</string>
+    <string name="vs_samsung_dex">Herma eftir Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Bætir Samsung DeX-valkosti við ⋮ valmynd sýndarvélarinnar til að kveikja eða slökkva á DeX-tengingu og velja á milli DeX Station, DeX Pad, Wireless DeX eða skjátengingar.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX tengt</string>
+    <string name="dex_connected_sub">Tengja eða aftengja hermt Samsung DeX</string>
+    <string name="dex_type_title">Tegund tengingar</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Þráðlaust DeX</string>
+    <string name="dex_type_monitor">Skjátenging</string>
+    <string name="dex_status_connected">Tengt um %1$s</string>
+    <string name="dex_status_disconnected">DeX aftengt</string>
+    <string name="vs_desktop_mode">Herma eftir skjáborðsstillingu Android</string>
+    <string name="vs_desktop_mode_sub">Bætir rofa við ⋮ valmynd sýndarvélarinnar til að kveikja eða slökkva á skjáborðsstillingu Android. Í boði á Android 16 QPR3 (SDK 36.1) eða nýrra.</string>
+    <string name="m_desktop_mode_on">Kveikja á skjáborðsstillingu</string>
+    <string name="m_desktop_mode_off">Slökkva á skjáborðsstillingu</string>
+    <string name="m_desktop_mode_enabled_toast">Kveikt á skjáborðsstillingu Android</string>
+    <string name="m_desktop_mode_disabled_toast">Slökkt á skjáborðsstillingu Android</string>
+    <string name="nfc_send_to_vm">Senda í sýndarvél í keyrslu</string>
+    <string name="target_vm">Marksýndarvél</string>
+    <string name="this_vm_current">Þessi sýndarvél (núverandi)</string>
+    <string name="vm_slot_target_label">Rauf %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS sent í marksýndarvélina</string>
+    <string name="m_call_sent_to_vm">Símtal sent í marksýndarvélina</string>
+    <string name="vs_sim_autoroute_intervm">Beina símtölum og SMS sjálfvirkt á milli sýndarvéla</string>
+    <string name="vs_sim_autoroute_intervm_sub">Þegar hringt er eða sent skilaboð í símanúmer sem er stillt á annarri sýndarvél í keyrslu er aðgerðinni beint sjálfvirkt þangað</string>
+    <string name="import_view_log">Skoða annál</string>
+    <string name="import_log_title">Innflutningsannáll</string>
+    <string name="import_log_copy">Afrita</string>
+    <string name="import_log_share">Deila</string>
+    <string name="import_log_close">Loka</string>
+    <string name="import_log_copied">Annáll afritaður</string>
+    <string name="cap_section">Skjámyndir og upptökur</string>
+    <string name="cap_section_sub">Hvar skrárnar af skjá vélar eru vistaðar. Valið sérstaklega fyrir skjámyndir og upptökur.</string>
+    <string name="cap_screenshots_title">Mappa fyrir skjámyndir</string>
+    <string name="cap_videos_title">Mappa fyrir skjáupptökur</string>
+    <string name="cap_machine">vél</string>
+    <string name="cap_mode_phone">Sími (sjálfgefið)</string>
+    <string name="cap_mode_guest">Eigin mappa vélarinnar</string>
+    <string name="cap_mode_custom">Sérsniðin mappa</string>
+    <string name="cap_custom_label">Slóð möppu</string>
+    <string name="cap_custom_empty">Sérsniðin mappa (ekki stillt)</string>
+    <string name="cap_custom_hint">Slóð úr geymslu símans, t.d. /sdcard/DCIM/Emulator. Eða ýttu á Fletta og haltu inni möppu til að velja hana.</string>
+    <string name="cap_browse">Fletta…</string>
+    <string name="cap_fallback_note">Ef ekki er hægt að skrifa í völdu möppuna er sjálfgefin mappa símans notuð í staðinn.</string>
 </resources>

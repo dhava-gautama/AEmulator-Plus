@@ -214,6 +214,9 @@ struct audio_hw_device {
 
 struct out {
     struct audio_stream_out s;   /* первым полем: указатель на out == указатель на поток */
+    /* Хвост потока у AudioFlinger новее 4.4 (6.0+: get_presentation_position, 8.0+: start/stop/mmap/metadata) читает слоты
+       за последним нашим: без запаса там лежал бы fd и прочие поля, а не NULL. Запас — только нули. */
+    fnp tail_pad[12];
     int fd;
     uint32_t device;
     uint64_t frames;
@@ -221,6 +224,10 @@ struct out {
 
 struct in {
     struct audio_stream_in s;    /* первым полем: указатель на in == указатель на поток */
+    /* 6.0+ (7.1 в том числе): после get_input_frames_lost идёт get_capture_position, дальше (8.0+) start/stop/mmap.
+       AudioFlinger зовёт слот, если он не NULL: на месте fd (-1) это был прыжок на 0xffffffff, SIGSEGV в AudioIn_xx
+       при первой же записи (Google «OK Google» / любой микрофон), audioserver падал. Запас — только нули. */
+    fnp tail_pad[12];
     int fd;
     uint32_t rate;
     uint32_t channels;           /* 1 или 2 */
@@ -615,7 +622,7 @@ static void d_close_in(struct audio_hw_device *d, struct audio_stream_in *in) {
     free(in);
 }
 
-#ifdef AEMU_MTK
+#if defined(AEMU_MTK) || defined(AEMU_MTK_TAIL)
 /* MediaTek extends audio_hw_device with vendor calls (SetAudioCommand, VoiceUnlock...) after the AOSP slots;
    AudioFlinger calls them under its hardware lock. Give it a zeroed tail of harmless stubs. */
 #define MTK_EXTRA 48
@@ -623,7 +630,7 @@ static long d_mtk_stub(void) { return 0; }
 #endif
 static int d_close(struct hw_device *dev) { free(dev); return 0; }
 
-#if !defined(AEMU_ICS) && !defined(AEMU_MTK) && !defined(AEMU_QCOM) && !defined(AEMU_FMVOL)
+#if !defined(AEMU_ICS) && !defined(AEMU_MTK) && !defined(AEMU_MTK_TAIL) && !defined(AEMU_QCOM) && !defined(AEMU_FMVOL)
 #define AEMU_SLOTFILE 1
 /*
  * Samsung KitKat AudioFlinger calls open_output_stream at a larger offset of audio_hw_device than AOSP (108): the
@@ -655,7 +662,7 @@ static int hal_open(const struct hw_module *m, const char *id, struct hw_device 
         if (id[i] != want[i]) return -EINVAL;
         if (!id[i]) break;
     }
-    #ifdef AEMU_MTK
+    #if defined(AEMU_MTK) || defined(AEMU_MTK_TAIL)
     struct audio_hw_device *d = (struct audio_hw_device *)calloc(1, sizeof(struct audio_hw_device) + MTK_EXTRA * sizeof(void *));
     if (d) { void **x = (void **)(d + 1); for (int i = 0; i < MTK_EXTRA; i++) x[i] = (void *)d_mtk_stub; }
 #else
@@ -707,7 +714,7 @@ static int hal_open(const struct hw_module *m, const char *id, struct hw_device 
     d->set_master_mute = d_set_master_mute;
     d->get_master_mute = d_get_master_mute;
 #endif
-#if !defined(AEMU_MTK)
+#if !defined(AEMU_MTK) && !defined(AEMU_MTK_TAIL)
     if (shift) {
         /*
          * set_parameters..get_master_mute move up by [shift]; the slots left in front of them answer 0.

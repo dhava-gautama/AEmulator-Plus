@@ -18,6 +18,8 @@
     <string name="nav_left">D-pad venstre</string>
     <string name="nav_right">D-pad højre</string>
     <string name="nav_center">D-pad midte</string>
+    <string name="nav_call">Ring op</string>
+    <string name="nav_end_call">Læg på</string>
     <string name="nav_trackball">Trackball</string>
     <string name="nav_trackball_sub">Stryg i cirkler over navigationslinjen for at rulle; tryk for at vælge.</string>
     <string name="nav_dpad_mode">Piletastfunktion</string>
@@ -47,4 +49,11 @@
     <string name="vi_spen_button">S-Pen-knap (Air Command)</string>
     <string name="vi_spen_sub">Registrerer en S-Pen-digitiser (sec_e-pen) i gæsten ved siden af pegefeltet og tilføjer to knapper i navigationslinjen. S-Pen-tilstand: Mens den er tændt, når hver berøring på skærmen gæsten som S-Pen (værktøjstypen stylus, tryk, hover lige før og efter kontakt; én kontakt ad gangen, ingen multi-touch), og en værtsstylus svæver også, og dens sideknap virker. S-Pen-knap: Et tryk trykker penens sideknap ned og slipper den, mens den svæver, hvilket åbner Air Command på Samsung-firmware, der har det. Kræver Android 4.0 eller nyere og en fuld genstart af VM\'en.</string>
     <string name="vi_spen_toggle">S-Pen-tilstand</string>
+    <string name="vi_xperia_play">Xperia Play-skyder og gamepad</string>
+    <string name="vi_xperia_play_sub">Registrerer Xperia Plays skyderkontakt i gæsten og tilføjer en knap i navigationslinjen, der skyder tastatursættet ud og ind. Mens det er ude, sender en flydende gamepad (retningsknap, Kryds, Cirkel, Firkant, Trekant, L, R, Start, Select, Menu, Play) sine taster til gæsten, og firmwaren ser skyderen som åben (tastelåsen omgås). De analoge touchpads emuleres ikke. Kun til en R800-maskine (R800i, R800a, R800at, R800x); kræver en fuld genstart af VM\'en.</string>
+    <string name="vi_xperia_play_toggle">Skyd Xperia Play-gamepad ud</string>
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="m_scale_1x_on">Brug 1× pixelstørrelse</string>
+    <string name="m_scale_1x_off">Tilpas skærmen til vinduet</string>
+    <string name="nav_lock">Lås</string>
 </resources>

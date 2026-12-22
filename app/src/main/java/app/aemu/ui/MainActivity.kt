@@ -110,6 +110,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.layout.heightIn
 import app.aemu.core.GuestImage
 import app.aemu.AppPrefs
 import app.aemu.R
@@ -218,6 +222,7 @@ private fun HomeWithTabs(model: LibraryModel) {
 fun Library(model: LibraryModel) {
     val images by model.images.collectAsState()
     val imp by model.import.collectAsState()
+    val romNote by model.romNote.collectAsState()
     val ctx = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var activeVmIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -354,7 +359,7 @@ fun Library(model: LibraryModel) {
                 item(span = full) { StorageAccessCard() }
                 item(span = full) {
                     AnimatedVisibility(imp.active || imp.error != null || imp.done != null) {
-                        ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport)
+                        ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport, canRetry = model.canRetry(), onRetry = model::retryImport)
                     }
                 }
                 if (images.isEmpty() && !imp.active) item(span = full) { EmptyState(onHelp = { help = true }) }
@@ -400,7 +405,7 @@ fun Library(model: LibraryModel) {
                     if (!imp.active) FirmwareFolderCard(onImport = { f -> model.import(android.net.Uri.fromFile(f)) })
                     AnimatedVisibility(imp.active || imp.error != null || imp.done != null) {
                         Box(Modifier.padding(bottom = 12.dp)) {
-                            ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport)
+                            ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport, canRetry = model.canRetry(), onRetry = model::retryImport)
                         }
                     }
                     // imported firmwares first, then the containers made from them; remembered so the carousel is not
@@ -414,6 +419,7 @@ fun Library(model: LibraryModel) {
                         onSettings = { settingsFor = it },
                         onRename = { renameFor = it },
                         onDelete = { deleteFor = it },
+                        onMoveToFolder = { moveFor = it },
                     )
                 } else {
                     val listState = rememberLazyListState()
@@ -446,7 +452,7 @@ fun Library(model: LibraryModel) {
                         item {
                             AnimatedVisibility(imp.active || imp.error != null || imp.done != null) {
                                 Box(Modifier.padding(bottom = 12.dp)) {
-                                    ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport)
+                                    ImportCard(imp, onCancel = model::cancelImport, onDismiss = model::dismissImport, canRetry = model.canRetry(), onRetry = model::retryImport)
                                 }
                             }
                         }
@@ -559,11 +565,20 @@ fun Library(model: LibraryModel) {
             onNew = { openNewFolder(img.id); moveFor = null })
     }
     if (help) HelpDialog(onDismiss = { help = false })
+    // the note of an imported VM archive: shown once, when the import is done (it is cleared from the saved VM at that point)
+    romNote?.let { note ->
+        AlertDialog(
+            onDismissRequest = model::dismissRomNote,
+            title = { Text(stringResource(R.string.vm_rom_note)) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(note) } },
+            confirmButton = { TextButton(onClick = model::dismissRomNote) { Text(stringResource(R.string.ok)) } },
+        )
+    }
     if (!newHome && addMenu) AddSheet(images, onDismiss = { addMenu = false },
         onImport = { addMenu = false; pick.launch(arrayOf("*/*")) },
         onCatalog = { addMenu = false; ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },
         onContainer = { addMenu = false; containerFrom = it },
-        onNewFolder = if (view3d) null else ({ addMenu = false; openNewFolder() }))
+        onNewFolder = { addMenu = false; openNewFolder() })
     if (newHome && library) LibrarySheet(images.filter { it.baseId.isEmpty() }, onDismiss = { library = false },
         onImportFile = { library = false; pick.launch(arrayOf("*/*")) },
         onImportFolder = { f -> library = false; model.import(android.net.Uri.fromFile(f)) },
@@ -638,16 +653,14 @@ private fun ContainerDialog(
     var from by remember(src.id) { mutableStateOf(src) }
     var name by remember(from) { mutableStateOf("${from.name} (${images.count { it.baseId == from.id || it.baseId == from.baseId.ifEmpty { "-" } } + 2})") }
     var copy by remember { mutableStateOf(false) }
-    var preset by remember { mutableStateOf(1) } // 0: Perf, 1: Balanced, 2: Lite
+    var preset by remember { mutableStateOf(1) } // 1: Balanced, 2: Lite
     var settings by remember(from) { mutableStateOf(from.settings) }
-    val has32 = app.aemu.core.CpuInfo.hasAArch32
 
     fun applyPreset(p: Int) {
         preset = p
         settings = when (p) {
-            0 -> settings.copy(gpu = true, hwui = true, jit = true, lowRam = false, native32 = has32)
-            1 -> settings.copy(gpu = true, hwui = true, jit = true, lowRam = false, native32 = false)
-            else -> settings.copy(gpu = false, hwui = false, jit = true, lowRam = true, width = 480, height = 800, native32 = false)
+            1 -> settings.copy(gpu = true, hwui = true, jit = true, lowRam = false)
+            else -> settings.copy(gpu = false, hwui = false, jit = true, lowRam = true, width = 480, height = 800)
         }
     }
 
@@ -711,13 +724,6 @@ private fun ContainerDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     FilterChip(
-                        selected = preset == 0,
-                        onClick = { applyPreset(0) },
-                        label = { Text(stringResource(R.string.vmos_preset_perf)) },
-                        leadingIcon = { Icon(Icons.Rounded.PlayArrow, null, Modifier.size(16.dp)) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    FilterChip(
                         selected = preset == 1,
                         onClick = { applyPreset(1) },
                         label = { Text(stringResource(R.string.vmos_preset_balanced)) },
@@ -738,21 +744,6 @@ private fun ContainerDialog(
                 ) {
                     Checkbox(copy, { copy = it })
                     Text(stringResource(R.string.container_copy_data), style = MaterialTheme.typography.bodyMedium)
-                }
-
-                if (has32) {
-                    Row(
-                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable {
-                            settings = settings.copy(native32 = !settings.native32)
-                        },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(settings.native32, { settings = settings.copy(native32 = it) })
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.vs_native32), style = MaterialTheme.typography.bodyMedium)
-                            Text(stringResource(R.string.vs_native32_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
                 }
 
                 Text(
@@ -787,19 +778,41 @@ private fun StorageAccessCard() {
         life.lifecycle.addObserver(obs)
         onDispose { life.lifecycle.removeObserver(obs) }
     }
-    if (granted) return
+    var ignored by remember { mutableStateOf(app.aemu.AppPrefs.storageWarningIgnored(ctx)) }
+    var confirmIgnore by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (granted || ignored) return
+    if (confirmIgnore) {
+        AlertDialog(
+            onDismissRequest = { confirmIgnore = false },
+            title = { Text(stringResource(R.string.storage_ignore_title)) },
+            text = { Text(stringResource(R.string.storage_ignore_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    app.aemu.AppPrefs.setStorageWarningIgnored(ctx, true)
+                    confirmIgnore = false
+                    ignored = true
+                }) { Text(stringResource(R.string.phantom_ignore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmIgnore = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
     Card(modifier = Modifier.padding(bottom = 12.dp), shape = MaterialTheme.shapes.large, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(20.dp)) {
             Text(stringResource(R.string.storage_title), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.storage_text), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))
-            Button(onClick = {
-                runCatching {
-                    ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                        android.net.Uri.parse("package:${ctx.packageName}")))
-                }.onFailure { ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
-            }) { Text(stringResource(R.string.allow)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { confirmIgnore = true }) { Text(stringResource(R.string.phantom_ignore)) }
+                Button(onClick = {
+                    runCatching {
+                        ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            android.net.Uri.parse("package:${ctx.packageName}")))
+                    }.onFailure { ctx.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+                }) { Text(stringResource(R.string.allow)) }
+            }
         }
     }
 }
@@ -850,8 +863,10 @@ private fun PartitionChoiceDialog(prompt: PartitionPrompt, onPick: (Int) -> Unit
 }
 
 @Composable
-private fun ImportCard(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Unit) {
+private fun ImportCard(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Unit, canRetry: Boolean = false, onRetry: () -> Unit = {}) {
     val ctx = LocalContext.current
+    var showLog by remember { mutableStateOf(false) }
+    if (showLog) ImportLogDialog(s.log, onClose = { showLog = false })
     Card(
         colors = CardDefaults.cardColors(containerColor = if (s.error != null) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.large,
@@ -873,7 +888,10 @@ private fun ImportCard(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Un
                     if (s.progress in 0f..1f) LinearWavyProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
                     else LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(8.dp))
-                    Text(s.step, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // "Unpacking <file>\n<N / M MB>": the name may be long and is cut, the amount below it always shows
+                    val stepLines = s.step.split('\n', limit = 2)
+                    Text(stepLines[0], style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (stepLines.size > 1) Text(stepLines[1], style = MaterialTheme.typography.bodySmall, maxLines = 1)
                 }
                 s.done != null -> {
                     Text("${s.done.name} · ${s.done.displayVersion} · ${s.done.skin}", style = MaterialTheme.typography.bodyMedium)
@@ -882,10 +900,57 @@ private fun ImportCard(s: ImportState, onCancel: () -> Unit, onDismiss: () -> Un
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                if (s.active) TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } else TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+                // Added for AEmulator Plus: the log of this import, on the running card and on the failure card (and after it, too)
+                if (s.log.isNotEmpty()) TextButton(onClick = { showLog = true }) { Text(stringResource(R.string.import_view_log)) }
+                if (s.active) TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } else {
+                    // Added for AEmulator Plus: run a failed import again at once (library files, catalog downloads and copies alike)
+                    if (s.error != null && canRetry) Button(onClick = onRetry) { Text(stringResource(R.string.import_retry)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+                }
             }
         }
     }
+}
+
+/** The log of an import: updates while the import runs, follows the end unless the person scrolled up, can be copied or shared. */
+@Composable
+private fun ImportLogDialog(lines: List<String>, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val text = remember(lines) { lines.joinToString("\n") }
+    val scroll = rememberScrollState()
+    var stick by remember { mutableStateOf(true) }
+    LaunchedEffect(scroll.isScrollInProgress) { if (!scroll.isScrollInProgress) stick = scroll.value >= scroll.maxValue - 80 }
+    LaunchedEffect(text) { if (stick && !scroll.isScrollInProgress) scroll.scrollTo(scroll.maxValue) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.import_log_title)) },
+        text = {
+            SelectionContainer {
+                Text(
+                    text,
+                    fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(scroll),
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = {
+                    val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("import log", text))
+                    android.widget.Toast.makeText(ctx, R.string.import_log_copied, android.widget.Toast.LENGTH_SHORT).show()
+                }) { Text(stringResource(R.string.import_log_copy)) }
+                TextButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, if (text.length > 200_000) text.takeLast(200_000) else text) // a Binder transaction is limited to 1 MB
+                    }
+                    runCatching { ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) { Text(stringResource(R.string.import_log_share)) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.import_log_close)) }
+            }
+        },
+    )
 }
 
 @Composable

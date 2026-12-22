@@ -220,7 +220,7 @@
     <string name="as_original_row">Asyl: %1$s</string>
     <string name="sms_default_body">AEmulator Plus-dan salam</string>
     <string name="theme_original">Asyl</string>
-    <string name="theme_sunset">Sunset</string>
+    <string name="theme_sunset">Gün ýaşmasy</string>
     <string name="sim_country_emulator">Emulýator</string>
     <string name="catalog_err_invalid_url">Katalog URL-i nädogry</string>
     <string name="catalog_err_too_many_redirects">Gaýtadan ugrukdyrmalar gaty köp</string>
@@ -237,4 +237,6 @@
     <string name="imp_no_system_partition_in_mbr">%1$s: MBR içinde ulgam bölümi ýok</string>
     <string name="warn_arm64">64-bit firmware: diňe 32-bit ARM goldanýar.</string>
     <string name="warn_no_healthd">Ýükleniş meýilnamasynda healthd ýok (/sbin/healthd ýok; importda ramdisk geçirildimi?): system_server BatteryService-de duralar.</string>
+    <string name="imp_castos_missing_library">CastOS: %1$s ýok. boot.img ramdisk-inde glibc we libc++ bolmaly: şu ulgama degişli boot.img ulanyň.</string>
+    <string name="vmfail_castos_program_exited">CastOS ýüklenme animasiýasy şowsuz boldy (kod %1$s). VM žurnal bukjasyndaky boot_animation žurnalyna serediň.</string>
 </resources>

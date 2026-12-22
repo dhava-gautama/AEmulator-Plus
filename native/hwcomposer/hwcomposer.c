@@ -127,6 +127,14 @@ static void read_refresh(void) {
     if (t) g_tick_ns = hz_to_ns(t); else if (r) g_tick_ns = g_report_ns;
 }
 #define DPI_MILLI 240000
+/* Added for AEmulator Plus (2026-12-03): the screen's physical density, spoofed. The app sets ro.aemu.dpi_x / ro.aemu.dpi_y (VM settings >
+ * Hardware > Screen size) to dpi * 1000. Unset or outside 20..1500 dpi: 240 dpi, as before. No division: see hz_to_ns. */
+static int32_t dpi_prop(const char *name, int32_t fallback) {
+    char v[92] = {0}; long n = 0;
+    if (__system_property_get(name, v) <= 0) return fallback;
+    for (int i = 0; v[i] >= '0' && v[i] <= '9'; i++) { n = n * 10 + (v[i] - '0'); if (n > 2000000) return fallback; }
+    return (n >= 20000 && n <= 1500000) ? (int32_t)n : fallback;
+}
 
 /* ---------------------------------------------------------------- state */
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -149,7 +157,12 @@ static HWC2_PFN_VSYNC_2_4 g_cb_vsync24; static hwc2_callback_data_t g_cbd_vsync2
 static int g_hotplug_pending;
 static int g_vsync_on;
 static int g_power = HWC2_POWER_MODE_ON;
-static int g_active_config = 1;
+/* The one display config's id. FIXED (Android 8/9 guests: system_server died in LocalDisplayAdapter.updatePhysicalDisplayInfoLocked
+ * with ArrayIndexOutOfBoundsException length=1; index=1, zygote followed): SurfaceFlinger of these releases returns the active
+ * config's HWC id to DisplayManager, which uses it as an index into the config array, so ids must be 0..n-1 like on real HALs.
+ * The only config used to be id 1, which indexed past the end of the 1-element array. */
+#define HWC_CONFIG_ID 0
+static int g_active_config = HWC_CONFIG_ID;
 static int g_thread_started;
 static int g_validated;
 
@@ -263,6 +276,21 @@ static int32_t vec_fill(struct mtk_vec *v, const void *vals, size_t esz, uint32_
     return HWC2_ERROR_NONE;
 }
 
+/* Modified for AEmulator Plus, 2026-12-21 (KaiOS black screen, log 48hh3v): the offset of lseek / mmap / pwrite is 32 bits in
+ * 32-bit bionic, but 64 bits in the musl headers build-zig.sh compiles against. Called through those headers, lseek(fd, 0,
+ * SEEK_END) reached bionic with a stray offset and whence = SEEK_SET, so every client target looked a few bytes long ("no
+ * mappable fd") and nothing was ever copied to fb0; mmap and pwrite took their offsets from the wrong place too. These are
+ * the same libc symbols with bionic's prototypes. An NDK build and a 64-bit build use the headers' own, which are right. */
+#if !defined(__BIONIC__) && !defined(__LP64__)
+extern long bionic_lseek(int fd, long off, int whence) __asm__("lseek");
+extern void *bionic_mmap(void *addr, size_t len, int prot, int flags, int fd, long off) __asm__("mmap");
+extern ssize_t bionic_pwrite(int fd, const void *buf, size_t len, long off) __asm__("pwrite");
+#else
+#define bionic_lseek lseek
+#define bionic_mmap mmap
+#define bionic_pwrite pwrite
+#endif
+
 /* ---------------------------------------------------------- framebuffer */
 /* Modified for AEmulator Plus, 2026-10-28: the display size SurfaceFlinger is told (getDisplayAttribute,
  * getClientTargetSupport) must be the one of the framebuffer, which only FBIOGET_VSCREENINFO in fb_open() knows;
@@ -305,7 +333,7 @@ static void fb_flush(void) {
     size_t sz = (size_t)g_fb_linebytes * (size_t)g_h;
     size_t off = 0;
     while (off < sz) {
-        ssize_t r = pwrite(g_fb, g_frame + off, sz - off, (off_t)off);
+        ssize_t r = bionic_pwrite(g_fb, g_frame + off, sz - off, (long)off);
         if (r <= 0) { g_failures++; return; }
         off += (size_t)r;
     }
@@ -314,7 +342,14 @@ static void fb_flush(void) {
 static void put_px(int x, int y, uint8_t r, uint8_t g, uint8_t b) {
     if (g_fbbpp == 16) {
         uint16_t *d = (uint16_t *)(g_frame + (size_t)y * g_fb_linebytes) + x;
-        *d = (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+        /* 4x4 ordered dither: cutting 8 bits down to 5/6/5 bands a smooth gradient with faint red / green / blue edges */
+        static const uint8_t bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+        unsigned t = bayer[y & 3][x & 3];
+        unsigned rr = r + ((t * 8 + 4) >> 4), gg = g + ((t * 4 + 2) >> 4), bb = b + ((t * 8 + 4) >> 4);
+        if (rr > 255) rr = 255;
+        if (gg > 255) gg = 255;
+        if (bb > 255) bb = 255;
+        *d = (uint16_t)(((rr >> 3) << 11) | ((gg >> 2) << 5) | (bb >> 3));
     } else {
         uint8_t *d = g_frame + (size_t)y * g_fb_linebytes + (size_t)x * 4;
         d[0] = r; d[1] = g; d[2] = b; d[3] = 0xff;
@@ -374,13 +409,13 @@ static void present_buffer(buffer_handle_t h) {
     int fd = -1; size_t size = 0;
     if (g_fdidx_cfg >= 0 && g_fdidx_cfg < nh->numFds) {
         fd = nh->data[g_fdidx_cfg];
-        off_t s = lseek(fd, 0, SEEK_END); lseek(fd, 0, SEEK_SET);
+        long s = bionic_lseek(fd, 0, SEEK_END); bionic_lseek(fd, 0, SEEK_SET);
         size = s > 0 ? (size_t)s : 0;
     } else {
         for (int i = 0; i < nh->numFds; i++) {
             int f = nh->data[i];
             if (f < 0) continue;
-            off_t s = lseek(f, 0, SEEK_END); lseek(f, 0, SEEK_SET);
+            long s = bionic_lseek(f, 0, SEEK_END); bionic_lseek(f, 0, SEEK_SET);
             if (s > 0 && (size_t)s >= need) { fd = f; size = (size_t)s; break; }
         }
     }
@@ -408,7 +443,7 @@ static void present_buffer(buffer_handle_t h) {
     }
     if (g_frames < 3) LOGI("blit: fd=%d size=%u bpp=%d stride=%u px", fd, (unsigned)size, bpp, (unsigned)stride_px);
 
-    uint8_t *map = (uint8_t *)mmap(NULL, size, PROT_READ, MAP_SHARED, fd, 0);
+    uint8_t *map = (uint8_t *)bionic_mmap(NULL, size, PROT_READ, MAP_SHARED, fd, 0);
     if (map == (uint8_t *)MAP_FAILED) {
         if ((g_failures++ % 120) == 0) LOGE("mmap of client target failed (fd=%d size=%u)", fd, (unsigned)size);
         return;
@@ -665,15 +700,15 @@ static int32_t h_setColorModeWithRenderIntent(hwc2_device_t *dev, hwc2_display_t
 static int32_t h_getDisplayAttribute(hwc2_device_t *dev, hwc2_display_t d, hwc2_config_t cfg, int32_t attr, int32_t *out) {
     TR("getDisplayAttribute", "cfg=%u attr=%d out=%p", (unsigned)cfg, (int)attr, (void *)out);
     (void)dev; CHK_DISPLAY(d);
-    if (cfg != 1) return HWC2_ERROR_BAD_CONFIG;
+    if (cfg != HWC_CONFIG_ID) return HWC2_ERROR_BAD_CONFIG;
     if (!out) return HWC2_ERROR_BAD_PARAMETER;
     fb_open(); /* g_w/g_h/g_fbbpp from the framebuffer before they are reported (no-op once it is open) */
     switch (attr) {
     case HWC2_ATTRIBUTE_WIDTH: *out = g_w; break;
     case HWC2_ATTRIBUTE_HEIGHT: *out = g_h; break;
     case HWC2_ATTRIBUTE_VSYNC_PERIOD: *out = (int32_t)g_report_ns; break;
-    case HWC2_ATTRIBUTE_DPI_X:
-    case HWC2_ATTRIBUTE_DPI_Y: *out = DPI_MILLI; break;
+    case HWC2_ATTRIBUTE_DPI_X: *out = dpi_prop("ro.aemu.dpi_x", DPI_MILLI); break;
+    case HWC2_ATTRIBUTE_DPI_Y: *out = dpi_prop("ro.aemu.dpi_y", DPI_MILLI); break;
     case HWC2_ATTRIBUTE_CONFIG_GROUP: *out = 0; break;
     default: *out = -1; return HWC2_ERROR_BAD_PARAMETER;
     }
@@ -698,12 +733,12 @@ static int32_t h_getDisplayConfigs(hwc2_device_t *dev, hwc2_display_t d, uint32_
               (g_vecmode == 2 && c != NULL && probe_rw(n, 4) && n[0] == 0 && vec_is_empty_rw(n));
     if (vec) {
         /* n is really a std::vector<int32_t>*; c is stack garbage and must not be touched. */
-        static const int32_t cfg[1] = { 1 };                   /* config id 1 */
+        static const int32_t cfg[1] = { HWC_CONFIG_ID };       /* the only config */
         LOGI("getDisplayConfigs: std::vector convention");
         return fill_vec_i32((struct mtk_vec_i32 *)(void *)n, cfg, 1);
     }
     if (!c) { *n = 1; return HWC2_ERROR_NONE; }               /* first call: how many */
-    if (*n >= 1) c[0] = 1;                                     /* second call: fill */
+    if (*n >= 1) c[0] = HWC_CONFIG_ID;                          /* second call: fill */
     *n = *n >= 1 ? 1 : 0;
     return HWC2_ERROR_NONE;
 }
@@ -732,9 +767,37 @@ static int32_t h_getDozeSupport(hwc2_device_t *dev, hwc2_display_t d, int32_t *s
     TR("getDozeSupport", "s=%p", (void *)s);
     (void)dev; CHK_DISPLAY(d); if (s) *s = 0; return HWC2_ERROR_NONE;
 }
+/* Added for AEmulator Plus (2026-12-03): the HDR types the display claims, spoofed (the picture is never tone mapped). ro.aemu.hdr holds
+ * the hdr_type_t numbers one digit each: 1 Dolby Vision, 2 HDR10, 3 HLG, 4 HDR10+. Unset: no HDR, as before. */
+static int hdr_types(int32_t *out) {
+    char v[92] = {0}; int n = 0;
+    if (__system_property_get("ro.aemu.hdr", v) <= 0) return 0;
+    for (int i = 0; v[i] && n < 4; i++) {
+        if (v[i] < '1' || v[i] > '4') continue;
+        int32_t t = v[i] - '0', dup = 0;
+        for (int k = 0; k < n; k++) if (out[k] == t) dup = 1;
+        if (!dup) out[n++] = t;
+    }
+    return n;
+}
 static int32_t h_getHdrCapabilities(hwc2_device_t *dev, hwc2_display_t d, uint32_t *n, int32_t *t, float *mx, float *avg, float *mn) {
     TR("getHdrCapabilities", "n=%p t=%p mx=%p avg=%p mn=%p", (void *)n, (void *)t, (void *)mx, (void *)avg, (void *)mn);
-    (void)dev; (void)t; CHK_DISPLAY(d);
+    (void)dev; CHK_DISPLAY(d);
+    int32_t types[4]; int count = hdr_types(types);
+    if (count > 0 && probe_rw(n, 4)) {
+        /* the two-call idiom: t == NULL asks for the count, then t points to room for *n types and the luminances are filled */
+        if (!t) { *n = (uint32_t)count; return HWC2_ERROR_NONE; }
+        if (probe_rw(t, 4)) {
+            uint32_t room = *n < (uint32_t)count ? *n : (uint32_t)count;
+            for (uint32_t i = 0; i < room; i++) t[i] = types[i];
+            *n = room;
+            if (mx != (float *)(void *)n && probe_rw(mx, 4)) *mx = 1000.0f;
+            if (avg != (float *)(void *)n && probe_rw(avg, 4)) *avg = 400.0f;
+            if (mn != (float *)(void *)n && probe_rw(mn, 4)) *mn = 0.0005f;
+            return HWC2_ERROR_NONE;
+        }
+    }
+    (void)t;
     /* MTK passes only (dev, display, out*): mx/avg/mn are stack garbage. Zero the count (it is the real out param) and
      * touch the floats only if they are demonstrably writable; "no HDR" is what zeroed outputs mean anyway. */
     if (probe_rw(n, 4)) *n = 0;
@@ -785,7 +848,7 @@ static int32_t h_presentDisplay_real(hwc2_device_t *dev, hwc2_display_t d, int32
     return HWC2_ERROR_NONE;
 }
 static int32_t h_setActiveConfig(hwc2_device_t *dev, hwc2_display_t d, hwc2_config_t c) {
-    (void)dev; CHK_DISPLAY(d); return c == 1 ? HWC2_ERROR_NONE : HWC2_ERROR_BAD_CONFIG;
+    (void)dev; CHK_DISPLAY(d); return c == HWC_CONFIG_ID ? HWC2_ERROR_NONE : HWC2_ERROR_BAD_CONFIG;
 }
 static int32_t h_setClientTarget(hwc2_device_t *dev, hwc2_display_t d, buffer_handle_t t, int32_t acq, int32_t ds, hwc_region_t dmg) {
     TR("setClientTarget", "t=%p acq=%d ds=%d", (const void *)t, (int)acq, (int)ds);
@@ -925,7 +988,7 @@ static int32_t h_getDisplayVsyncPeriod(hwc2_device_t *dev, hwc2_display_t d, hwc
 static int32_t h_setActiveConfigWithConstraints(hwc2_device_t *dev, hwc2_display_t d, hwc2_config_t c,
         hwc_vsync_period_change_constraints_t *cons, hwc_vsync_period_change_timeline_t *tl) {
     (void)dev; (void)cons; CHK_DISPLAY(d);
-    if (c != 1) return HWC2_ERROR_BAD_CONFIG;
+    if (c != HWC_CONFIG_ID) return HWC2_ERROR_BAD_CONFIG;
     struct timespec t; now_ts(&t);
     if (tl) {
         tl->newVsyncAppliedTimeNanos = (int64_t)t.tv_sec * 1000000000LL + (int64_t)t.tv_nsec;

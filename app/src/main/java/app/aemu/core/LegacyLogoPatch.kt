@@ -21,6 +21,12 @@ internal object LegacyLogoPatch {
         0x64, 0x25, 0x08, 0xe0, 0x44, 0xf6, 0x3a, 0x31, 0x01, 0x22, ANY, ANY, ANY, ANY,
         0x05, 0x46, 0x20, 0x46,
     )
+    /** The same helper in `playlogo` of Samsung GT-I5801 (Thumb-1 build); it gives up at once instead of looping. */
+    private val SIG_THUMB1 = intArrayOf(
+        0x04, 0x1e, 0x04, 0xda, 0x20, 0x1c, ANY, ANY, ANY, ANY,
+        0x64, 0x25, 0x08, 0xe0, 0x20, 0x1c, 0x07, 0x49, 0x01, 0x22, ANY, ANY, ANY, ANY,
+        0x05, 0x1c, 0x20, 0x1c,
+    )
     private const val OPEN_FAIL_AT = 10 // 0x64 (movs r5,#100)
     private const val IOCTL_RESULT_AT = 24 // 0x05 0x46 (mov r5,r0)
 
@@ -29,7 +35,7 @@ internal object LegacyLogoPatch {
         var n = 0
         var i = 0
         while (i <= data.size - SIG.size) {
-            if (matches(data, i)) {
+            if (matches(data, i, SIG) || matches(data, i, SIG_THUMB1)) {
                 data[i + OPEN_FAIL_AT] = 0x00
                 data[i + IOCTL_RESULT_AT] = 0x00; data[i + IOCTL_RESULT_AT + 1] = 0x25
                 n++
@@ -39,23 +45,23 @@ internal object LegacyLogoPatch {
         return n
     }
 
-    private fun matches(d: ByteArray, at: Int): Boolean {
-        for (k in SIG.indices) if (SIG[k] != ANY && (d[at + k].toInt() and 0xff) != SIG[k]) return false
+    private fun matches(d: ByteArray, at: Int, sig: IntArray): Boolean {
+        for (k in sig.indices) if (sig[k] != ANY && (d[at + k].toInt() and 0xff) != sig[k]) return false
         return true
     }
 
-    fun apply(root: File, log: (String) -> Unit) {
+    fun apply(root: File, program: String, log: (String) -> Unit) {
         runCatching {
-            val f = File(root, "system/bin/${BootMediaServices.LEGACY_LOGO}")
+            val f = File(root, "system/bin/$program")
             if (!f.isFile || Files.isSymbolicLink(f.toPath())) return
             if (!f.canonicalPath.startsWith(root.canonicalPath + File.separator)) return
             val data = f.readBytes()
             if (patch(data) > 0) {
                 f.setWritable(true)
                 f.writeBytes(data)
-                log("boot logo: playlogos1 patched (console graphics-mode check skipped)")
+                log("boot logo: $program patched (console graphics-mode check skipped)")
             }
-        }.onFailure { log("boot logo: playlogos1 patch failed: ${it.message}") }
+        }.onFailure { log("boot logo: $program patch failed: ${it.message}") }
     }
 
     /**
@@ -110,5 +116,58 @@ internal object LegacyLogoPatch {
             }
             log("boot sound: headset state \"0\" provided at $made paths")
         }.onFailure { log("boot sound: cannot create the headset state (${it.message})") }
+    }
+
+    /**
+     * Emulates a VR headset connected to the guest by writing sysfs switch states for VR and VR dock interfaces.
+     * When [connected] is true, sets "1" for VR headset switch nodes and "9" (Intent.EXTRA_DOCK_STATE_HEARS_VR) for dock nodes.
+     * When [connected] is false, resets VR and dock switch states to "0".
+     */
+    fun provideVrHeadsetState(root: File, connected: Boolean, type: VrHeadsetType = VrHeadsetType.GENERIC, log: (String) -> Unit) {
+        runCatching {
+            val vrPaths = listOf(
+                "sys/class/switch/vr/state", "sys/devices/virtual/switch/vr/state",
+                "sys/class/switch/gearvr/state", "sys/devices/virtual/switch/gearvr/state",
+                "sys/class/switch/vr_headset/state", "sys/devices/virtual/switch/vr_headset/state",
+            )
+            val dockPaths = listOf(
+                "sys/class/switch/dock/state", "sys/devices/virtual/switch/dock/state",
+                "sys/class/switch/dock_state/state", "sys/devices/virtual/switch/dock_state/state",
+            )
+            val namePaths = listOf(
+                "sys/class/switch/vr/name", "sys/devices/virtual/switch/vr/name",
+                "sys/class/switch/dock/name", "sys/devices/virtual/switch/dock/name",
+            )
+            val vrVal = if (connected) "1\n" else "0\n"
+            val dockVal = if (connected) "9\n" else "0\n"
+            val nameVal = if (connected) "${type.label}\n" else "none\n"
+
+            var count = 0
+            for (rel in vrPaths) {
+                val f = File(root, rel)
+                val parent = f.parentFile ?: continue
+                if (!parent.canonicalPath.startsWith(root.canonicalPath + File.separator)) continue
+                parent.mkdirs()
+                if (!f.isFile || f.readText() != vrVal) f.writeText(vrVal)
+                f.setReadable(true, false); count++
+            }
+            for (rel in dockPaths) {
+                val f = File(root, rel)
+                val parent = f.parentFile ?: continue
+                if (!parent.canonicalPath.startsWith(root.canonicalPath + File.separator)) continue
+                parent.mkdirs()
+                if (!f.isFile || f.readText() != dockVal) f.writeText(dockVal)
+                f.setReadable(true, false); count++
+            }
+            for (rel in namePaths) {
+                val f = File(root, rel)
+                val parent = f.parentFile ?: continue
+                if (!parent.canonicalPath.startsWith(root.canonicalPath + File.separator)) continue
+                parent.mkdirs()
+                if (!f.isFile || f.readText() != nameVal) f.writeText(nameVal)
+                f.setReadable(true, false); count++
+            }
+            log("vr: headset state (connected=$connected, type=${type.id}) written across $count sysfs nodes")
+        }.onFailure { log("vr: cannot set VR headset sysfs state (${it.message})") }
     }
 }

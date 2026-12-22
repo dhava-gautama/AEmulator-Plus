@@ -17,6 +17,8 @@
     <string name="nav_left">D-pad لليسار</string>
     <string name="nav_right">D-pad لليمين</string>
     <string name="nav_center">D-pad المركز</string>
+    <string name="nav_call">اتصال</string>
+    <string name="nav_end_call">إنهاء المكالمة</string>
     <string name="nav_trackball">كرة التتبع</string>
     <string name="nav_trackball_sub">اسحب على الدائرة فوق شريط التنقل للتدحرج؛ واضغط للتحديد.</string>
     <string name="nav_dpad_mode">وضع مفاتيح الأسهم</string>
@@ -47,4 +49,7 @@
     <string name="vi_spen_button">زر S-Pen (Air Command)</string>
     <string name="vi_spen_sub">يسجّل في الضيف رقمنة S-Pen (sec_e-pen) إلى جانب شاشة اللمس ويضيف زرين إلى شريط التنقل. وضع S-Pen: أثناء تشغيله تصل كل لمسة على الشاشة إلى الضيف بوصفها S-Pen (نوع الأداة قلم، الضغط، التحويم قبل اللمس وبعده مباشرة؛ لمسة واحدة في كل مرة، بلا تعدد لمس)، ويحوّم قلم المضيف أيضًا ويعمل زرّه الجانبي. زر S-Pen: نقرة تضغط زرّ القلم الجانبي وتحرّره أثناء التحويم، ما يفتح Air Command في نسخة Samsung الثابتة التي تحتوي عليه. يتطلب أندرويد 4.0 أو أحدث وإعادة تشغيل كاملة للجهاز الافتراضي.</string>
     <string name="vi_spen_toggle">وضع S-Pen</string>
+    <string name="m_scale_1x_on">استخدام حجم بكسل 1×</string>
+    <string name="m_scale_1x_off">ملاءمة الشاشة للنافذة</string>
+    <string name="nav_lock">قفل</string>
 </resources>

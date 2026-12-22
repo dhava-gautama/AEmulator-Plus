@@ -32,7 +32,20 @@ object ThermalSysfs {
     private val EXTRA_ZONES = listOf("soc_max", "board_ddr", "board_wifi", "board_soc_bottom")
     private val EXTRA_COOLING = listOf("cpufreq-cpu0", "devfreq-13000000.gpu")
     private const val EXTRA_BASE = 100
+
+    /**
+     * The Lumia 730 (superman) Android 11 build's own HIDL thermal HAL ("thermal@2.0-service.superman") looks under
+     * /sys/class/thermal for exactly one zone of each of these names, and on the CPU zones for one passive and one critical
+     * trip with temp and hysteresis. Otherwise it logs "Missing Superman thermal zones/trips" and exits 1, and
+     * system_server waits for IThermal/default for ever. Source: doletrandat/android_device_nokia_superman, thermal/.
+     */
+    private const val SUPERMAN_HAL = "bin/hw/android.hardware.thermal@2.0-service.superman"
+    private val SUPERMAN_CPU_ZONES = listOf("cpu0-thermal", "cpu1-thermal")
+    private val SUPERMAN_ZONES = SUPERMAN_CPU_ZONES + "smbb-bif"
+    /** type to millidegrees, as in the MSM8226 device tree; both have 2 C of hysteresis */
+    private val CPU_TRIPS = listOf("passive" to 75000, "critical" to 110000)
     private const val THERMAL_DIR = "sys/devices/virtual/thermal"
+    private const val CLASS_DIR = "sys/class/thermal"
 
     private fun put(f: File, text: String) {
         f.parentFile?.mkdirs()
@@ -70,13 +83,19 @@ object ThermalSysfs {
 
     private fun applyExtras(root: File, milli: Int) {
         val (cfgZones, cfgCooling) = configNames(root)
-        val zoneNames = (EXTRA_ZONES + cfgZones).distinct()
+        val superman = listOf("vendor", "system/vendor").any { File(root, "$it/$SUPERMAN_HAL").isFile }
+        val zoneNames = (EXTRA_ZONES + cfgZones + if (superman) SUPERMAN_ZONES else emptyList()).distinct()
         val coolingNames = (EXTRA_COOLING + cfgCooling).distinct()
         zoneNames.forEachIndexed { i, name ->
             val z = File(root, "$THERMAL_DIR/thermal_zone${EXTRA_BASE + i}")
             put(File(z, "type"), "$name\n")
             put(File(z, "temp"), "$milli\n")
             put(File(z, "policy"), "step_wise\n")
+            if (superman && name in SUPERMAN_CPU_ZONES) CPU_TRIPS.forEachIndexed { t, (type, trip) ->
+                put(File(z, "trip_point_${t}_type"), "$type\n")
+                put(File(z, "trip_point_${t}_temp"), "$trip\n")
+                put(File(z, "trip_point_${t}_hyst"), "2000\n")
+            }
             openDirs(root, z)
         }
         coolingNames.forEachIndexed { i, name ->
@@ -85,6 +104,38 @@ object ThermalSysfs {
             File(c, "cur_state").apply { if (!isFile) put(this, "0\n") }
             put(File(c, "max_state"), "10\n")
             openDirs(root, c)
+        }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-06): /sys/class/thermal in the tree, one link per zone and cooling device of
+     * /sys/devices/virtual/thermal (the real sysfs holds links there too).
+     *
+     * A Smartisan Android 11 firmware died in BatteryService's constructor: "NullPointerException: Attempt to get length of
+     * null array at smartisanos.util.ThermalInfo.getBoardTempPath" (called from TemperatureMonitor), "Failed to create service
+     * com.android.server.BatteryService", zygote exit code 137. That method lists a directory and got null. The firmware's code
+     * is not in the log, so which directory is a deduction: the tree had no /sys/class/thermal (only the virtual one), so the
+     * runner passes such a listing on to the phone's sysfs, which an app is probably not allowed to list. With the directory
+     * in the tree the listing is served from it, and the zones in it are the cool ones this object writes.
+     */
+    private fun mirrorClassDir(root: File) {
+        val classDir = File(root, CLASS_DIR).apply { mkdirs() }
+        openDirs(root, classDir)
+        val real = File(root, THERMAL_DIR)
+        val names = real.list()?.filter { it.startsWith("thermal_zone") || it.startsWith("cooling_device") } ?: return
+        for (name in names) {
+            val link = File(classDir, name)
+            if (java.nio.file.Files.isSymbolicLink(link.toPath()) || link.exists()) continue
+            val made = runCatching { java.nio.file.Files.createSymbolicLink(link.toPath(), java.nio.file.Paths.get("../../devices/virtual/thermal/$name")) }.isSuccess
+            if (!made) {    // a file system that takes no links: a copy of the files a reader looks at
+                val src = File(real, name)
+                val trips = src.list()?.filter { it.startsWith("trip_point_") }.orEmpty()
+                for (f in listOf("type", "temp", "policy", "cur_state", "max_state") + trips) {
+                    val from = File(src, f)
+                    if (from.isFile) runCatching { put(File(link, f), from.readText()) }
+                }
+                openDirs(root, link)
+            }
         }
     }
 
@@ -130,6 +181,12 @@ object ThermalSysfs {
         }.onFailure { log("thermal: cannot update zone 17: ${it.message}") }
         runCatching { applyExtras(root, want ?: COOL_MILLI_C) }
             .onFailure { log("thermal: cannot write the HAL's zones: ${it.message}") }
+        // Pixel's thermal HAL iterates /sys/class/powercap and aborts on the phone's "Permission denied"; an empty
+        // directory in the tree is served instead and reads as "no power-cap zones".
+        runCatching { File(root, "sys/class/powercap").let { it.mkdirs(); openDirs(root, it) } }
+            .onFailure { log("thermal: cannot make /sys/class/powercap: ${it.message}") }
+        runCatching { mirrorClassDir(root) }
+            .onFailure { log("thermal: cannot write /sys/class/thermal: ${it.message}") }
         return want
     }
 

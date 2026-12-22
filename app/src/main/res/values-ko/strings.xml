@@ -326,7 +326,7 @@
     <string name="vs_strace">서비스의 시스템 호출 추적</string>
     <string name="vs_strace_sub">서비스 이름을 쉼표로 구분합니다(예: mediaserver,zygote). 해당 서비스가 느려지고 추적 내용이 로그에 기록됩니다. 다음 부팅 시 적용됩니다.</string>
     <string name="vs_wifi">Wi-Fi 네트워크</string>
-    <string name="vs_wifi_sub">호스트의 인터넷을 이더넷 대신 연결된 Wi-Fi 네트워크로 VM에 보여 줍니다. Android 2.3, 4.0–17 (8–17: 실험적). 다음 부팅 시 적용됩니다.</string>
+    <string name="vs_wifi_sub">호스트의 인터넷을 이더넷 대신 연결된 Wi-Fi 네트워크로 VM에 보여 줍니다. Android 1.0–17 (8–17: 실험적). 다음 부팅 시 적용됩니다.</string>
     <string name="vs_wifi_ssid">네트워크 이름(SSID)</string>
     <string name="vs_wifi_ssid_sub">최대 32바이트</string>
     <string name="vs_wifi_ssid_error">네트워크 이름은 비워 둘 수 없습니다</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">녹화 중지</string>
     <string name="as_led">알림 표시등</string>
     <string name="as_led_sub">게스트 휴대폰의 LED를 화면 위에 표시</string>
-    <string name="vs_native32">하드웨어 32비트 실행</string>
-    <string name="vs_native32_sub">번역기 없이 CPU(AArch32 EL0)에서 바로 실행합니다. 훨씬 빠릅니다.</string>
-    <string name="vs_native32_unsupported">기기 CPU가 AArch32 EL0를 지원하지 않아 QEMU 변환을 사용합니다.</string>
     <string name="m_terminal">터미널</string>
     <string name="vmos_add_title">가상 머신 추가</string>
     <string name="vmos_tab_roms">설치된 ROM</string>
     <string name="vmos_preset_title">성능 프리셋</string>
-    <string name="vmos_preset_perf">성능</string>
     <string name="vmos_preset_balanced">균형</string>
     <string name="vmos_preset_lite">가벼움 / 적은 RAM</string>
     <string name="lib_title">펌웨어 라이브러리</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">게스트에 보고할 칩(SoC)</string>
     <string name="vs_soc_sub">/proc/cpuinfo, /sys/devices/soc0, 그리고 속성 ro.board.platform(모든 Android 버전)과 ro.soc.model / ro.soc.manufacturer(Android 12+)에 기록됩니다. 코어 수와 CPU 주파수도 이를 따릅니다. VM 전체 재시작 후 적용됩니다.</string>
     <string name="vs_soc_default">기본(%1$s)</string>
-    <string name="vs_soc_host">본체(이 휴대폰)</string>
+    <string name="vs_soc_host">기본</string>
     <string name="vs_soc_custom">사용자 지정</string>
     <string name="vs_soc_preset">프리셋</string>
     <string name="vs_soc_preset_title">칩 선택</string>
@@ -578,4 +574,451 @@
     <string name="vs_gl_trace_sub">GPU 브리지의 최근 16,000회 호출을 각 드로우의 GL 오류와 상태와 함께 메모리에 보관하고 로그 내보내기에 gl-trace.txt로 추가합니다. 렌더링이 조금 느려지므로 평소에는 꺼 두세요. 잘못 그려지는 화면을 연 뒤 로그를 내보내세요. 다음 시작 시 적용됩니다.</string>
     <string name="vs_folder_share">폴더 공유</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">추가 부팅 속성</string>
+    <string name="vs_boot_props_sub">한 줄에 하나의 key=value, 휴대폰 부트로더처럼 부팅 시 시스템에 전달됩니다(MIUI는 이를 기준으로 이름, 지역, 배경화면, 사전 설치 앱을 선택). 실제 휴대폰에서 getprop으로 복사하세요(예: ro.boot.hwc, ro.boot.hwversion, ro.boot.product.hardware.sku). 다음 부팅 시 적용됩니다.</string>
+    <string name="vs_wifi_network_n">네트워크 %1$d</string>
+    <string name="vs_wifi_extra_dup">이 이름은 다른 네트워크에서 이미 사용 중입니다</string>
+    <string name="vs_wifi_extra_remove">제거</string>
+    <string name="vs_wifi_count">네트워크 수</string>
+    <string name="vs_wifi_count_sub">+ 끝에 네트워크를 추가, − 마지막 것을 제거</string>
+    <string name="vs_wifi_security">보안</string>
+    <string name="vs_wifi_sec_none">없음 (개방)</string>
+    <string name="vs_wifi_secure_sub">8–63자</string>
+    <string name="vs_wifi_password_need">8–63자를 사용하세요</string>
+    <string name="vs_wifi_auto">자동 연결</string>
+    <string name="vs_wifi_auto_sub">부팅 시 첫 네트워크에 연결합니다. 꺼짐: VM은 자체 설정에서 네트워크에 연결할 때까지 Wi-Fi 없이(인터넷 없이) 시작합니다. 네트워크 변경은 VM이 실행 중일 때 적용됩니다.</string>
+    <string name="vs_wifi_speed">속도 제한</string>
+    <string name="vs_wifi_speed_hint">예: 50</string>
+    <string name="vs_wifi_speed_none">제한 없음</string>
+    <string name="vs_wifi_speed_set">링크 속도 %1$s</string>
+    <string name="vs_wifi_speed_error">숫자를 입력하세요(최대 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">A/B 업데이트(payload.bin)입니다. 이전 %1$s 이미지를 다시 만들려면 앱에 이 VM을 가져온 전체 펌웨어(해당 OTA zip 또는 payload.bin)가 필요합니다. 읽기만 하며 업데이트 중 여유 공간이 필요합니다.</string>
+    <string name="vs_ota_pick_base">기본 펌웨어 선택…</string>
+    <string name="vs_ota_base_chosen">기본 펌웨어 선택됨(변경하려면 탭)</string>
+    <string name="vs_wifi_band">주파수 대역</string>
+    <string name="vs_wifi_standard">Wi-Fi 규격</string>
+    <string name="ota_auto_title">시스템 업데이트</string>
+    <string name="ota_auto_preparing">업데이트 패키지 확인 중…</string>
+    <string name="ota_auto_working">업데이트 설치 중… %1$s</string>
+    <string name="ota_auto_failed_title">업데이트를 설치하지 못했습니다</string>
+    <string name="ota_auto_failed">%1$s\n\n시스템은 그대로 두었습니다.</string>
+    <string name="ota_auto_boot">시스템 시작</string>
+    <string name="ota_auto_recovery">recovery 열기</string>
+    <string name="th_brand_other">다른 브랜드</string>
+    <string name="sk_dpi">밀도 (dpi)</string>
+    <string name="sk_dpi_sub">비어 있음 = 자동: 이 스킨의 이름이 된 실제 휴대폰, 없으면 크기로 추정.</string>
+    <string name="sk_dpi_auto">비어 있음 = 자동(이 크기에서 %1$d dpi).</string>
+    <string name="sk_cutout">카메라 컷아웃</string>
+    <string name="sk_cutout_none">없음</string>
+    <string name="sk_cutout_notch">노치(iPhone X)</string>
+    <string name="sk_cutout_punch_center">중앙 펀치홀(Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">왼쪽 펀치홀(Galaxy S10)</string>
+    <string name="sk_cutout_drop">물방울 노치</string>
+    <string name="sk_overlay_pick">오버레이 이미지…</string>
+    <string name="sk_overlay_remove">오버레이 제거</string>
+    <string name="sk_overlay_note">투명 영역이 있는 PNG를 이 스킨의 시스템 화면 위에 늘여 그리고 컷아웃 뒤에 그립니다. 그리기일 뿐: 시스템은 여전히 전체 화면을 봅니다.</string>
+    <string name="nav_dock">플로팅 버튼 바 도킹</string>
+    <string name="vs_sec_emulation">에뮬레이션</string>
+    <string name="vs_sec_memory">메모리</string>
+    <string name="vs_sec_os_behavior">OS 동작</string>
+    <string name="vs_sec_hardware">하드웨어</string>
+    <string name="vs_sec_os_image">OS 이미지</string>
+    <string name="vs_sec_input">입력</string>
+    <string name="vs_sec_debug">디버그</string>
+    <string name="vs_vpn">VPN 앱</string>
+    <string name="vs_vpn_sub">시스템 안의 VPN 앱이 자체 터널을 만들 수 있게 합니다. 터널이 연결된 동안 TCP, UDP, DNS(IPv4 및 IPv6)가 이를 통과합니다. HTTP 디버거가 켜져 있는 동안은 꺼집니다. 다음 전체 시작 시 적용됩니다.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">자동</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+
+
+
+
+
+    <string name="vs_vulkan">Vulkan 렌더러</string>
+    <string name="vs_vulkan_sub">Android 7.0 이상 64비트 게스트에 휴대전화 GPU에서 실행되는 Vulkan 1.0 드라이버를 제공합니다. 실험적 기능. 다음 시작 시 적용됩니다.</string>
+    <string name="vs_wifi_emulated_ssid_sub">UTF-16 최대 32단위, 일부 유니코드 이름은 UTF-8 최대 96바이트</string>
+    <string name="m_sms_sender_hint">전화번호 또는 발신자 이름을 입력하세요. 모뎀 한도를 넘는 이름은 게스트 받은편지함으로 바로 들어갑니다.</string>
+    <string name="m_sms_inbox_saved">SMS가 게스트 받은편지함에 추가되었습니다</string>
+    <string name="vs_sd">SD 카드</string>
+    <string name="vs_sd_off">끄기(공유 폴더만)</string>
+    <string name="vs_sd_dir">호스트 폴더</string>
+    <string name="vs_sd_img">디스크 이미지(.img)</string>
+    <string name="vs_sd_sub">선택한 크기의 메모리 카드로, 휴대폰의 폴더를 사용합니다(기본값은 휴대폰 저장공간의 AEmuPlus-SD). 여유 공간은 휴대폰에 실제로 있는 것보다 커지지 않으며, 사용량 = 크기 − 여유 공간입니다: 휴대폰이 256GB 중 254GB가 찼다면 16GB 카드는 16GB 중 14GB 사용으로 표시됩니다. VM을 완전히 다시 시작한 후 적용됩니다.</string>
+    <string name="vs_sd_dir_label">휴대폰의 폴더</string>
+    <string name="vs_sd_size">카드 크기</string>
+    <string name="vs_sd_custom">사용자 지정</string>
+    <string name="vs_sd_custom_hint">사용자 지정 크기(GB)</string>
+    <string name="vs_sd_brand">카드 브랜드</string>
+    <string name="vs_sd_brand_sub">카드가 보고하는 제조사(/sys의 제조사 ID, OEM ID, 제품 이름).</string>
+    <string name="vs_sd_kind">카드 유형</string>
+    <string name="vs_sd_kind_auto">크기에 따라</string>
+    <string name="vs_sd_kind_sub">SD, SDHC 또는 SDXC. 크기에 따라: 2GB까지 SD, 32GB까지 SDHC, 그 이상은 SDXC.</string>
+    <string name="vs_camera_custom">카메라 사양 사용자 지정</string>
+    <string name="vs_camera_custom_sub">끄기: 휴대폰 카메라가 제공하는 모든 것을 그대로 전달합니다. 켜기: 아래에서 각 카메라를 설정합니다. 휴대폰보다 낮은 값은 그대로 보고되고 성능도 낮아지며, 높은 값은 설정대로 보고되고 휴대폰의 최대 성능을 제공합니다. 비워 두면 = 휴대폰 고유 값.</string>
+    <string name="vs_camera_none">호스트 카메라를 찾을 수 없습니다(또는 카메라 권한이 아직 허용되지 않음)</string>
+    <string name="vs_camera_rear">후면</string>
+    <string name="vs_camera_front">전면</string>
+    <string name="vs_camera_summary">사진 최대 %1$s MP(%2$s), 미리보기 %3$s, 동영상 %4$s, %5$d fps, 줌 최대 %6$.1f×</string>
+    <string name="vs_camera_photo">사진 크기(최대)</string>
+    <string name="vs_camera_preview">미리보기 크기</string>
+    <string name="vs_camera_video">동영상 크기</string>
+    <string name="vs_camera_fps">프레임 속도(최대)</string>
+    <string name="vs_camera_zoom">줌(최대)</string>
+    <string name="vs_camera_host_auto">호스트(자동)</string>
+    <string name="vs_camera_same_preview">미리보기와 동일</string>
+    <string name="vs_camera_host_value">호스트: %1$s</string>
+    <string name="vs_camera_modules">카메라 모듈</string>
+    <string name="vs_camera_lens">카메라 %1$d · %2$s(호스트 렌즈 %3$s)</string>
+    <string name="vs_camera_gives">(휴대폰 값 %1$s)</string>
+    <string name="vs_camera_custom_value">사용자 지정</string>
+    <string name="vs_camera_host_details">휴대폰 카메라</string>
+    <string name="vs_camera_d_res">해상도 %1$s MP · 최대 해상도 %2$s MP</string>
+    <string name="vs_camera_d_aperture">조리개 f/%1$s</string>
+    <string name="vs_camera_d_focal">초점 거리 %1$s mm(35mm 환산 %2$s mm)</string>
+    <string name="vs_camera_d_sensor">센서 %1$s × %2$s mm, 대각선 %3$s mm, 픽셀 약 %4$s µm</string>
+    <string name="vs_camera_d_view">화각 %1$s°(대각), %2$s°(수평) · 크롭 배율 %3$s×</string>
+    <string name="vs_camera_d_focus">초점 모드: %1$s</string>
+    <string name="vs_camera_d_zoom">줌 최대 %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">컬러 필터 %1$s · 방향 %2$d° · 플래시 %3$s</string>
+    <string name="vs_camera_d_video">동영상 최대 %1$s</string>
+    <string name="vs_camera_d_level">Camera2 수준: %1$s</string>
+    <string name="vs_camera_d_formats">게스트에 전달: %1$s</string>
+    <string name="vs_camera_d_formats_host">휴대폰에만 있음(아직 전달 안 됨): %1$s</string>
+    <string name="vs_camera_yes">예</string>
+    <string name="vs_camera_no">아니요</string>
+    <string name="vs_camera_aperture">조리개(f값)</string>
+    <string name="vs_camera_focal">초점 거리(mm)</string>
+    <string name="vs_camera_sensor_w">센서 너비(mm)</string>
+    <string name="vs_camera_iso_min">ISO 최저</string>
+    <string name="vs_camera_iso_max">ISO 최고</string>
+    <string name="vs_camera_cfa">컬러 필터</string>
+    <string name="vs_camera_orientation">센서 방향</string>
+    <string name="vs_camera_flash">플래시</string>
+    <string name="vs_camera_level">보고할 Camera2 하드웨어 수준</string>
+    <string name="vs_camera_level_auto">이 카메라가 실제로 지원하는 수준(limited)</string>
+    <string name="vs_camera_focus_modes">초점 모드</string>
+    <string name="vs_fingerprint">지문 센서</string>
+    <string name="vs_fingerprint_sub">BiometricPrompt와 FingerprintManager를 사용하는 앱을 위해 게스트에서 지문 센서를 에뮬레이트합니다.</string>
+    <string name="m_fingerprint">지문 센서</string>
+    <string name="m_fingerprint_hint">게스트 앱의 생체 인증을 위해 지문 센서 터치를 시뮬레이션합니다.</string>
+    <string name="m_fingerprint_id">손가락 ID</string>
+    <string name="m_fingerprint_match">터치(일치)</string>
+    <string name="m_fingerprint_reject">터치(거부)</string>
+    <string name="m_fingerprint_enroll">손가락 등록</string>
+    <string name="m_fingerprint_remove">지문 지우기</string>
+    <string name="m_fingerprint_match_sent">손가락 %1$d의 일치 터치를 보냈습니다</string>
+    <string name="m_fingerprint_reject_sent">인식되지 않는 터치를 보냈습니다</string>
+    <string name="m_fingerprint_enrolled">손가락 %1$d 등록됨</string>
+    <string name="m_fingerprint_removed">손가락 %1$d 지워짐</string>
+    <string name="vs_scale_1x">1× 픽셀 배율</string>
+    <string name="vs_scale_1x_sub">VM을 설정된 픽셀 크기(물리 픽셀 1:1)로 늘이지 않고 표시하며, 창이 더 작을 때만 축소합니다. 기기 스킨이 활성화되어 있으면 무시됩니다.</string>
+    <string name="m_fold_screen">화면 접기</string>
+    <string name="m_fold_title">폴더블 화면 상태</string>
+    <string name="m_fold_unfolded">펼침(평평함)</string>
+    <string name="m_fold_half">반쯤 열림(Flex)</string>
+    <string name="m_fold_closed">접힘(닫힘)</string>
+    <string name="m_fold_simulated">폴더블 상태: %1$s</string>
+    <string name="sk_hide_led">LED 숨기기</string>
+    <string name="sk_show_led">LED 표시</string>
+    <string name="vs_sec_all">전체</string>
+    <string name="vs_expand">메뉴 펼치기</string>
+    <string name="vs_contract">메뉴 접기</string>
+    <string name="vs_resize">드래그하여 창 크기 조절</string>
+    <string name="vs_columns">열</string>
+    <string name="vs_col_auto">자동</string>
+    <string name="vs_col_n">%1$d열</string>
+    <string name="m_gps">GPS 관리자</string>
+    <string name="vs_gps">에뮬레이트된 GPS</string>
+    <string name="vs_gps_sub">게스트에 GPS 수신기를 제공하고 ⋮ 메뉴에 GPS 관리자를 추가합니다: VM 실행 중에 좌표를 입력하거나, 지도에서 지점을 선택하거나, 위치를 이동시킬 수 있습니다. 앱은 모의 위치가 아니라 위성과 NMEA가 포함된 실제 GPS 위치를 받습니다. 앱이 GPS가 없다고 하면 게스트에서 위치를 켜세요. Android 1.0–17.</string>
+    <string name="vs_hwcodec">호스트 하드웨어 코덱</string>
+    <string name="vs_hwcodec_sub">실험적 기능. 게스트의 동영상 디코더와 인코더(H.264, H.265, VP8, VP9, MPEG-4, H.263)가 느린 소프트웨어 코덱 대신 이 휴대전화의 하드웨어 코덱으로 동작합니다. 게스트에 OMX 코덱 서비스가 있는 경우(Android 8–14)에 작동하며, 그 외 게스트는 소프트웨어 코덱을 유지합니다. 동영상이 재생되지 않으면 끄세요. 다음 전체 부팅 시 적용됩니다.</string>
+    <string name="gps_guest_linked">게스트 GPS 수신기가 연결되었습니다.</string>
+    <string name="gps_guest_waiting">게스트의 GPS 수신기를 기다리는 중(게스트 부팅이 끝나면 연결됩니다).</string>
+    <string name="gps_now">게스트 위치: %1$s</string>
+    <string name="gps_lat">위도</string>
+    <string name="gps_lon">경도</string>
+    <string name="gps_alt">고도(m)</string>
+    <string name="gps_acc">정확도(m)</string>
+    <string name="gps_apply">위치 설정</string>
+    <string name="gps_map">지도에서 선택</string>
+    <string name="gps_paste">붙여넣기</string>
+    <string name="gps_paste_bad">클립보드에 좌표가 없습니다. \"위도, 경도\", 도-분-초 또는 지도 링크를 사용하세요.</string>
+    <string name="gps_places">장소</string>
+    <string name="gps_signal">GPS 신호</string>
+    <string name="gps_signal_sub">끄기: 터널이나 지하실처럼 게스트가 위치를 받지 못합니다.</string>
+    <string name="gps_move">이동</string>
+    <string name="gps_heading">방향(°, 0 = 북쪽)</string>
+    <string name="gps_start">시작</string>
+    <string name="gps_stop">정지</string>
+    <string name="gps_moving">이동 중: 방향 %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">걷기</string>
+    <string name="gps_pace_run">달리기</string>
+    <string name="gps_pace_bike">자전거</string>
+    <string name="gps_pace_city">시내</string>
+    <string name="gps_pace_highway">고속도로</string>
+    <string name="gps_pace_train">기차</string>
+    <string name="gps_err_range">위도는 −90…90, 경도는 −180…180, 정확도는 0…5000m여야 하며, 고도는 숫자이거나 비워 두어야 합니다.</string>
+    <string name="gps_err_heading">방향은 0에서 360 사이의 숫자입니다.</string>
+    <string name="gps_log">활동</string>
+    <string name="gps_log_empty">아직 없습니다.</string>
+    <string name="gps_copy">복사</string>
+    <string name="gps_clear">지우기</string>
+    <string name="gps_log_typed">위치 입력됨</string>
+    <string name="gps_log_map">지도에서 선택됨</string>
+    <string name="gps_map_title">위치 선택</string>
+    <string name="gps_map_hint">지도를 탭하여 핀을 놓으세요. 파란색: 게스트 위치.</string>
+    <string name="gps_map_picked">핀 위치: %1$s</string>
+    <string name="gps_map_use">이 위치 사용</string>
+    <string name="gps_map_online">도로 지도</string>
+    <string name="gps_map_attr_online">© OpenStreetMap 기여자. 타일은 휴대폰에 캐시되며, 윤곽선은 오프라인에서도 작동합니다.</string>
+    <string name="gps_map_attr_offline">오프라인 윤곽선: Natural Earth(퍼블릭 도메인). 자세히 보려면 도로 지도를 켜세요.</string>
+    <string name="m_nfc">NFC 관리자</string>
+    <string name="vs_nfc">에뮬레이트된 NFC</string>
+    <string name="vs_nfc_sub">게스트에 NFC 어댑터를 제공하고 ⋮ 메뉴에 NFC 관리자를 추가합니다: 가상 태그나 휴대폰 자체 리더를 연결할 수 있습니다. Android 4.4–13. 다음 완전 부팅 시 적용됩니다.</string>
+    <string name="nfc_mode_emulated">에뮬레이트</string>
+    <string name="nfc_mode_host">휴대폰 NFC</string>
+    <string name="nfc_mode_emulated_hint">가상 태그를 만들어 게스트에 대고, 게스트가 어떻게 처리하는지 확인하세요.</string>
+    <string name="nfc_mode_host_hint">실제 태그를 휴대폰 뒷면에 대면 게스트가 그 태그를 읽고, 쓰고, 통신합니다.</string>
+    <string name="nfc_guest_linked">게스트 NFC 서비스가 연결되었습니다.</string>
+    <string name="nfc_guest_waiting">게스트 NFC 서비스를 기다리는 중(시스템과 함께 시작됩니다).</string>
+    <string name="nfc_guest_adapter">게스트에서 NFC 켜짐</string>
+    <string name="nfc_host_none">이 휴대폰에는 NFC 리더가 없습니다.</string>
+    <string name="nfc_host_off">휴대폰의 NFC가 꺼져 있습니다.</string>
+    <string name="nfc_host_on">휴대폰 NFC 켜짐: 이 창이 열려 있는 동안 태그를 읽습니다.</string>
+    <string name="nfc_open_settings">NFC 설정 열기</string>
+    <string name="nfc_allow_writes">게스트가 휴대폰의 태그에 쓰도록 허용</string>
+    <string name="nfc_allow_writes_sub">기본적으로 꺼짐: 게스트 앱이 실제 카드를 덮어쓸 수 있습니다. 태그를 읽기 전용으로 만드는 것은 절대 허용되지 않습니다.</string>
+    <string name="nfc_tag_type">태그</string>
+    <string name="nfc_kind_ntag">NTAG215(Type 2)</string>
+    <string name="nfc_kind_type4">Type 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP 카드</string>
+    <string name="nfc_kind_blank">빈 태그</string>
+    <string name="nfc_c_text">텍스트</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME 유형</string>
+    <string name="nfc_c_payload">페이로드</string>
+    <string name="nfc_c_hex">원시 NDEF(16진수)</string>
+    <string name="nfc_aar">Android 앱 레코드(패키지)</string>
+    <string name="nfc_aar_hint">선택 사항: 태그를 읽으면 Android가 이 앱을 엽니다</string>
+    <string name="nfc_script">APDU 스크립트</string>
+    <string name="nfc_script_hint">명령 접두사 = 응답, 16진수, 한 줄에 하나. *는 나머지 모두에 응답</string>
+    <string name="nfc_uid">UID(16진수)</string>
+    <string name="nfc_uid_hint">비워 두면 무작위</string>
+    <string name="nfc_err_hex">이 16진수는 유효한 NDEF 메시지가 아닙니다.</string>
+    <string name="nfc_err_uid">UID는 %1$d바이트 16진수여야 합니다.</string>
+    <string name="nfc_tap">탭</string>
+    <string name="nfc_hold">대고 있기</string>
+    <string name="nfc_remove">태그 제거</string>
+    <string name="nfc_beam_out">Beam: 게스트에 보내기 요청</string>
+    <string name="nfc_beam_in">Beam: 게스트로 보내기</string>
+    <string name="nfc_in_range">범위 내: %1$s, UID %2$s</string>
+    <string name="nfc_log">활동</string>
+    <string name="nfc_log_empty">아직 없습니다. 게스트의 출력(쓰기, 보내기 또는 태그에 요청하는 내용)이 여기에 표시됩니다.</string>
+    <string name="nfc_copy">복사</string>
+    <string name="nfc_clear">지우기</string>
+    <string name="submit_ip_locked_text">이 웹사이트는 다운로드를 하나의 IP 주소에 고정합니다. 링크가 본인에게는 작동할 수 있지만 다른 사람은 파일을 다운로드할 수 없으므로 제출을 처리할 수 없습니다.\n\n공개 직접 링크가 있는 곳에 ROM을 업로드해 주세요. archive.org를 권장합니다.</string>
+    <string name="submit_ip_locked_title">이 링크는 사용할 수 없습니다</string>
+    <string name="vi_gamepad">게임패드</string>
+    <string name="vi_gamepad_left_stick">왼쪽 스틱</string>
+    <string name="vi_gamepad_right_stick">오른쪽 스틱</string>
+    <string name="vi_gamepad_sub">휴대전화에 패드를 연결한 것처럼 게스트에 외부 게임 컨트롤러(AEmulator Gamepad)를 등록하고, 떠 있는 컨트롤러를 여는 버튼을 탐색 메뉴에 추가합니다: 방향 패드, A, B, X, Y, L1, R1, 아날로그 트리거 L2와 R2, L3, R3, Select, Mode, Start, 아날로그 스틱 2개. 이 휴대전화에 연결된 실제 컨트롤러로도 조작할 수 있습니다. 별도의 장치이므로 터치와 키는 계속 작동하며 다른 입력 방식과 함께 사용할 수 있습니다. Android 3.1 이상과 VM의 완전한 재시작이 필요합니다.</string>
+    <string name="vi_gamepad_title">게임패드</string>
+    <string name="vi_gamepad_toggle">게임패드</string>
+    <string name="vkd_automatic">자동으로 재설정</string>
+    <string name="vkd_cancel">취소</string>
+    <string name="vkd_extensions">확장 기능</string>
+    <string name="vkd_extensions_hint">휴대전화 GPU가 지원하지 않는 확장 기능은 선택해도 제외됩니다.</string>
+    <string name="vkd_hwui_gl">⚠ 이 설정에서는 HWUI가 GL을 통해 실행됩니다.</string>
+    <string name="vkd_instance">인스턴스 확장 기능</string>
+    <string name="vkd_required">Vulkan의 hwui에 필요</string>
+    <string name="vkd_save">저장</string>
+    <string name="vkd_save_failed">드라이버 설정을 저장할 수 없습니다.</string>
+    <string name="vkd_sub">게스트에 표시되는 버전과 확장 기능입니다. 이 시스템에 저장되며 다음 시작부터 사용됩니다.</string>
+    <string name="vkd_title">Vulkan 드라이버 편집기</string>
+    <string name="vkd_version">보고 버전: %1$s</string>
+    <string name="vkd_version_hint">회색으로 표시된 버전은 이 Android 버전에서 사용할 수 없습니다(1.4는 브리지에 구현되어 있지 않음). Vulkan 1.3 드라이버가 없는 휴대전화에서는 1.2와 1.3이 1.1로 표시됩니다. 슬라이더를 움직이면 아래 목록이 재설정됩니다.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">사용 안함</string>
+    <string name="vs_selinux_disabled_sub">게스트 커널에 SELinux가 전혀 없습니다. 정책도 레이블도 없습니다. SELinux 없이 더 잘 부팅되는 펌웨어용입니다. VM을 완전히 재시작한 후 적용됩니다.</string>
+    <string name="vs_selinux_enforcing">강제</string>
+    <string name="vs_selinux_enforcing_sub">시중에서 판매되는 휴대전화처럼 정책이 실제로 적용됩니다. 에뮬레이션을 테스트한 조건보다 엄격하므로 일부 앱이나 서비스가 거부될 수 있습니다. VM을 완전히 재시작한 후 적용됩니다.</string>
+    <string name="vs_selinux_permissive">허용</string>
+    <string name="vs_selinux_permissive_sub">펌웨어 자체의 SELinux 정책을 불러와 확인하지만 아무것도 거부하지 않으며 위반 사항만 기록합니다. VM을 완전히 재시작한 후 적용됩니다.</string>
+    <string name="storage_ignore_title">정말 무시하시겠습니까?</string>
+    <string name="storage_ignore_text">예기치 않은 문제가 발생할 수 있습니다</string>
+    <string name="import_retry">다시 시도</string>
+    <string name="import_retry_missing">다시 시도할 수 없습니다: %1$s이(가) 더 이상 없습니다. 파일이나 카탈로그에서 가져오기를 다시 시작하세요.</string>
+    <string name="vs_socks">프록시</string>
+    <string name="vs_socks_sub">게스트의 TCP 연결을 프록시를 통해 보냅니다: SOCKS5, HTTP(CONNECT) 또는 HTTPS(TLS를 통한 CONNECT, 프록시 인증서 확인). 이름은 이 휴대전화가 아니라 프록시가 확인합니다. UDP, ICMP, IPv6는 프록시를 거치지 않습니다(UDP와 IPv6는 직접 나갑니다). HTTP 및 HTTPS 프록시는 Basic 로그인을 사용합니다. HTTP 디버거 및 VPN 앱과 함께 작동하며, VPN 터널이 켜져 있으면 게스트 트래픽은 터널로 갑니다. 다음번 전체 시작 시 적용됩니다.</string>
+    <string name="vs_socks_host">프록시 주소</string>
+    <string name="vs_socks_need_host">프록시의 호스트 이름이나 IP 주소를 입력하세요.</string>
+    <string name="vs_socks_port">프록시 포트</string>
+    <string name="vs_socks_need_port">1~65535 사이의 포트를 입력하세요.</string>
+    <string name="vs_socks_user">사용자 이름(선택사항)</string>
+    <string name="vs_socks_pass">비밀번호</string>
+    <string name="vs_a32jit">32비트 프로그램용 A32 JIT(실험 기능)</string>
+    <string name="vs_a32jit_sub">QEMU 변환기 대신 새 JIT로 32비트 ARM 코드를 실행합니다. 앱이 충돌하거나 오작동하면 끄세요. 다음 시작부터 적용됩니다.</string>
+    <string name="vs_vr_headset">VR 헤드셋</string>
+    <string name="vs_vr_headset_sub">VM에 연결된 VR 헤드셋을 에뮬레이션합니다. VR 도크와 헤드셋의 sysfs 스위치 상태 및 시스템 속성을 구성합니다.</string>
+    <string name="m_vr_headset">VR 헤드셋 관리자</string>
+    <string name="vr_connected">VR 헤드셋 연결됨</string>
+    <string name="vr_connected_sub">에뮬레이션 VR 헤드셋 연결 또는 해제</string>
+    <string name="vr_type_title">VR 헤드셋 모델</string>
+    <string name="vr_status_connected">%1$s(으)로 연결됨</string>
+    <string name="vr_status_disconnected">VR 헤드셋 연결 해제됨</string>
+    <string name="vs_samsung_dex">Samsung DeX 에뮬레이션</string>
+    <string name="vs_samsung_dex_sub">VM ⋮ 메뉴에 Samsung DeX 옵션을 추가하여 DeX 연결을 전환하고 DeX Station, DeX Pad, 무선 DeX, 모니터 연결 중에서 선택합니다.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX 연결됨</string>
+    <string name="dex_connected_sub">에뮬레이션 Samsung DeX 연결 또는 해제</string>
+    <string name="dex_type_title">연결 유형</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">무선 DeX</string>
+    <string name="dex_type_monitor">모니터 연결</string>
+    <string name="dex_status_connected">%1$s(으)로 연결됨</string>
+    <string name="dex_status_disconnected">DeX 연결 해제됨</string>
+    <string name="vs_desktop_mode">Android 데스크톱 모드 에뮬레이션</string>
+    <string name="vs_desktop_mode_sub">VM ⋮ 메뉴에 Android 데스크톱 모드를 켜고 끄는 전환 항목을 추가합니다. Android 16 QPR3(SDK 36.1) 이상에서 사용할 수 있습니다.</string>
+    <string name="m_desktop_mode_on">데스크톱 모드 사용</string>
+    <string name="m_desktop_mode_off">데스크톱 모드 사용 중지</string>
+    <string name="m_desktop_mode_enabled_toast">Android 데스크톱 모드를 사용 설정함</string>
+    <string name="m_desktop_mode_disabled_toast">Android 데스크톱 모드를 사용 중지함</string>
+    <string name="nfc_send_to_vm">실행 중인 VM으로 보내기</string>
+    <string name="target_vm">대상 VM</string>
+    <string name="this_vm_current">이 VM(현재)</string>
+    <string name="vm_slot_target_label">슬롯 %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">대상 VM에 SMS를 보냄</string>
+    <string name="m_call_sent_to_vm">대상 VM에 전화를 보냄</string>
+    <string name="vs_sim_autoroute_intervm">VM 간 전화 및 SMS 자동 연결</string>
+    <string name="vs_sim_autoroute_intervm_sub">실행 중인 다른 VM에 설정된 번호로 전화하거나 문자를 보내면 해당 VM으로 자동 전달합니다</string>
+    <string name="import_view_log">로그 보기</string>
+    <string name="import_log_title">가져오기 로그</string>
+    <string name="import_log_copy">복사</string>
+    <string name="import_log_share">공유</string>
+    <string name="import_log_close">닫기</string>
+    <string name="import_log_copied">로그가 복사됨</string>
+    <string name="cap_section">스크린샷 및 녹화</string>
+    <string name="cap_section_sub">머신 화면에서 만든 파일이 저장되는 위치입니다. 스크린샷과 녹화를 따로 선택합니다.</string>
+    <string name="cap_screenshots_title">스크린샷 폴더</string>
+    <string name="cap_videos_title">화면 녹화 폴더</string>
+    <string name="cap_machine">머신</string>
+    <string name="cap_mode_phone">휴대전화(기본값)</string>
+    <string name="cap_mode_guest">머신 전용 폴더</string>
+    <string name="cap_mode_custom">사용자 지정 폴더</string>
+    <string name="cap_custom_label">폴더 경로</string>
+    <string name="cap_custom_empty">사용자 지정 폴더(설정 안 됨)</string>
+    <string name="cap_custom_hint">휴대전화 저장소의 경로입니다(예: /sdcard/DCIM/Emulator). 또는 찾아보기를 탭한 뒤 폴더를 길게 눌러 선택하세요.</string>
+    <string name="cap_browse">찾아보기…</string>
+    <string name="cap_fallback_note">선택한 폴더에 쓸 수 없으면 휴대전화의 기본 폴더가 사용됩니다.</string>
 </resources>

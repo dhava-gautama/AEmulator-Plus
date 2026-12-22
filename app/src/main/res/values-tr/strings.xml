@@ -326,7 +326,7 @@
     <string name="vs_strace">Hizmetlerin sistem çağrılarını izle</string>
     <string name="vs_strace_sub">Virgülle ayrılmış hizmet adları, ör. mediaserver,zygote. Bu hizmetleri yavaşlatır ve izi günlüklerine yazar. Bir sonraki açılışta uygulanır.</string>
     <string name="vs_wifi">Wi-Fi ağı</string>
-    <string name="vs_wifi_sub">Ana makinenin internetini VM\'ye Ethernet yerine bağlı bir Wi-Fi ağı olarak gösterir. Android 2.3, 4.0–17 (8–17: deneysel). Bir sonraki açılışta uygulanır.</string>
+    <string name="vs_wifi_sub">Ana makinenin internetini VM\'ye Ethernet yerine bağlı bir Wi-Fi ağı olarak gösterir. Android 1.0–17 (8–17: deneysel). Bir sonraki açılışta uygulanır.</string>
     <string name="vs_wifi_ssid">Ağ adı (SSID)</string>
     <string name="vs_wifi_ssid_sub">En fazla 32 bayt</string>
     <string name="vs_wifi_ssid_error">Ağ adı boş olamaz</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">Kaydı durdur</string>
     <string name="as_led">Bildirim ışığı</string>
     <string name="as_led_sub">Konuk telefonun LED’ini ekranın üstünde göster</string>
-    <string name="vs_native32">Donanımsal 32 bit</string>
-    <string name="vs_native32_sub">Çevirici olmadan doğrudan işlemcide (AArch32 EL0) çalıştırma; çok daha hızlı.</string>
-    <string name="vs_native32_unsupported">Cihazın işlemcisi AArch32 EL0 desteklemiyor; QEMU çevirisi kullanılıyor.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Sanal makine ekle</string>
     <string name="vmos_tab_roms">Yüklü ROM’lar</string>
     <string name="vmos_preset_title">Performans profili</string>
-    <string name="vmos_preset_perf">Performans</string>
     <string name="vmos_preset_balanced">Dengeli</string>
     <string name="vmos_preset_lite">Hafif / az RAM</string>
     <string name="lib_title">Yazılım kitaplığı</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">Konuğa bildirilen yonga (SoC)</string>
     <string name="vs_soc_sub">/proc/cpuinfo ve /sys/devices/soc0 dosyalarına, ayrıca ro.board.platform (tüm Android sürümleri) ve ro.soc.model / ro.soc.manufacturer (Android 12+) özniteliklerine yazılır. Çekirdek sayısı ve CPU frekansları buna göre belirlenir. Sanal makinenin tam yeniden başlatılmasından sonra geçerli olur.</string>
     <string name="vs_soc_default">Varsayılan (%1$s)</string>
-    <string name="vs_soc_host">Bu cihaz (bu telefon)</string>
+    <string name="vs_soc_host">Varsayılan</string>
     <string name="vs_soc_custom">Özel</string>
     <string name="vs_soc_preset">Hazır set</string>
     <string name="vs_soc_preset_title">Yonga seçin</string>
@@ -578,4 +574,451 @@
     <string name="vs_gl_trace_sub">GPU köprüsünün son 16.000 çağrısını GL hatası ve her çizimin durumuyla bellekte tutar ve günlük dışa aktarımına gl-trace.txt olarak ekler. Çizimi biraz yavaşlatır, bu yüzden genellikle kapalı bırakın. Yanlış çizilen ekranı açın, sonra günlükleri dışa aktarın. Bir sonraki başlatmada geçerli olur.</string>
     <string name="vs_folder_share">Klasör paylaşımı</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Ek önyükleme özellikleri</string>
+    <string name="vs_boot_props_sub">Satır başına bir key=value, telefonun bootloader\'ı gibi açılışta sisteme verilir (MIUI ad, bölge, duvar kağıtları ve önceden yüklü uygulamaları bunlardan seçer). Gerçek telefondan getprop ile kopyalayın, örn. ro.boot.hwc, ro.boot.hwversion ve ro.boot.product.hardware.sku. Sonraki açılışta uygulanır.</string>
+    <string name="vs_wifi_network_n">Ağ %1$d</string>
+    <string name="vs_wifi_extra_dup">Bu ad zaten başka bir ağ tarafından kullanılıyor</string>
+    <string name="vs_wifi_extra_remove">Kaldır</string>
+    <string name="vs_wifi_count">Ağ sayısı</string>
+    <string name="vs_wifi_count_sub">+ sona bir ağ ekler, − sonuncuyu kaldırır</string>
+    <string name="vs_wifi_security">Güvenlik</string>
+    <string name="vs_wifi_sec_none">Yok (açık)</string>
+    <string name="vs_wifi_secure_sub">8–63 karakter</string>
+    <string name="vs_wifi_password_need">8–63 karakter kullanın</string>
+    <string name="vs_wifi_auto">Otomatik bağlan</string>
+    <string name="vs_wifi_auto_sub">Açılışta ilk ağa bağlanır. Kapalı: VM kendi ayarlarında bir ağa bağlanana kadar Wi-Fi olmadan (internetsiz) başlar. Ağ değişiklikleri VM çalışırken geçerli olur.</string>
+    <string name="vs_wifi_speed">Hız sınırı</string>
+    <string name="vs_wifi_speed_hint">örn. 50</string>
+    <string name="vs_wifi_speed_none">Sınır yok</string>
+    <string name="vs_wifi_speed_set">Bağlantı hızı %1$s</string>
+    <string name="vs_wifi_speed_error">Bir sayı girin (2000 Gbps\'e kadar)</string>
+    <string name="vs_ota_needs_base">Bu bir A/B güncelleme (payload.bin). Eski %1$s imajını yeniden oluşturmak için uygulama, bu VM\'in içe aktarıldığı tam yazılıma (onun OTA zip veya payload.bin) ihtiyaç duyar. Yalnızca okunur ve güncelleme sürerken boş alan gerekir.</string>
+    <string name="vs_ota_pick_base">Temel yazılımı seç…</string>
+    <string name="vs_ota_base_chosen">Temel yazılım seçildi (değiştirmek için dokunun)</string>
+    <string name="vs_wifi_band">Frekans bandı</string>
+    <string name="vs_wifi_standard">Wi-Fi standardı</string>
+    <string name="ota_auto_title">Sistem güncellemesi</string>
+    <string name="ota_auto_preparing">Güncelleme paketi denetleniyor…</string>
+    <string name="ota_auto_working">Güncelleme yükleniyor… %1$s</string>
+    <string name="ota_auto_failed_title">Güncelleme yüklenemedi</string>
+    <string name="ota_auto_failed">%1$s\n\nSistem olduğu gibi bırakıldı.</string>
+    <string name="ota_auto_boot">Sistemi başlat</string>
+    <string name="ota_auto_recovery">Recovery\'yi aç</string>
+    <string name="th_brand_other">Diğer markalar</string>
+    <string name="sk_dpi">Yoğunluk (dpi)</string>
+    <string name="sk_dpi_sub">Boş = otomatik: bu skinin adını aldığı gerçek telefon, yoksa boyuttan tahmin.</string>
+    <string name="sk_dpi_auto">Boş = otomatik (bu boyut için %1$d dpi).</string>
+    <string name="sk_cutout">Kamera çentiği</string>
+    <string name="sk_cutout_none">Yok</string>
+    <string name="sk_cutout_notch">Çentik (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Ortada delik (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Solda delik (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Damla çentik</string>
+    <string name="sk_overlay_pick">Kaplama görseli…</string>
+    <string name="sk_overlay_remove">Kaplamayı kaldır</string>
+    <string name="sk_overlay_note">Şeffaf alanları olan bir PNG, bu skinin sistem ekranı üzerine gerilir ve çentikten sonra çizilir. Sadece bir çizim: sistem hâlâ tüm ekranı görür.</string>
+    <string name="nav_dock">Yüzen düğme çubuğunu sabitle</string>
+    <string name="vs_sec_emulation">Öykünüm</string>
+    <string name="vs_sec_memory">Bellek</string>
+    <string name="vs_sec_os_behavior">İşletim sistemi davranışı</string>
+    <string name="vs_sec_hardware">Donanım</string>
+    <string name="vs_sec_os_image">İşletim sistemi imajı</string>
+    <string name="vs_sec_input">Girdi</string>
+    <string name="vs_sec_debug">Hata ayıklama</string>
+    <string name="vs_vpn">VPN uygulamaları</string>
+    <string name="vs_vpn_sub">Sistem içindeki bir VPN uygulamasının kendi tünelini kurmasına izin verir. Tünel açıkken TCP, UDP ve DNS (IPv4 ve IPv6) ondan geçer. HTTP hata ayıklayıcı açıkken kapalıdır. Bir sonraki tam başlatmada uygulanır.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Otomatik</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+
+
+
+
+
+    <string name="vs_vulkan">Vulkan oluşturucu</string>
+    <string name="vs_vulkan_sub">64 bit Android 7.0+ konuklarına telefonun GPU\'sunda çalışan bir Vulkan 1.0 sürücüsü sağlar. Deneysel. Bir sonraki başlatmada etkinleşir.</string>
+    <string name="vs_wifi_emulated_ssid_sub">En fazla 32 UTF-16 birimi veya bazı Unicode adları için 96 UTF-8 baytı</string>
+    <string name="m_sms_sender_hint">Bir telefon numarası veya gönderen adı girin. Modemin sınırlarını aşan adlar doğrudan konuğun gelen kutusuna gider.</string>
+    <string name="m_sms_inbox_saved">SMS konuğun gelen kutusuna eklendi</string>
+    <string name="vs_sd">SD kart</string>
+    <string name="vs_sd_off">Kapalı (yalnızca paylaşılan klasör)</string>
+    <string name="vs_sd_dir">Ana makine klasörü</string>
+    <string name="vs_sd_img">Disk imajı (.img)</string>
+    <string name="vs_sd_sub">Seçtiğiniz boyutta, telefondaki bir klasörün desteklediği bir bellek kartı (varsayılan olarak telefonun depolama alanındaki AEmuPlus-SD). Boş alan hiçbir zaman telefonun gerçekte sahip olduğundan fazla olmaz ve kullanılan = boyut − boş: telefon 256 GB\'ın 254\'ü doluyken 16 GB\'lık bir kart 16 GB\'ın 14\'ü kullanılmış görünür. VM\'nin tamamen yeniden başlatılmasından sonra etkili olur.</string>
+    <string name="vs_sd_dir_label">Telefondaki klasör</string>
+    <string name="vs_sd_size">Kart boyutu</string>
+    <string name="vs_sd_custom">Özel</string>
+    <string name="vs_sd_custom_hint">Özel boyut (GB)</string>
+    <string name="vs_sd_brand">Kart markası</string>
+    <string name="vs_sd_brand_sub">Kartın bildirdiği üretici (/sys içindeki üretici kimliği, OEM kimliği ve ürün adı).</string>
+    <string name="vs_sd_kind">Kart türü</string>
+    <string name="vs_sd_kind_auto">Boyuta göre</string>
+    <string name="vs_sd_kind_sub">SD, SDHC veya SDXC. Boyuta göre: 2 GB\'a kadar SD, 32 GB\'a kadar SDHC, daha büyüğü SDXC.</string>
+    <string name="vs_camera_custom">Özel kamera özellikleri</string>
+    <string name="vs_camera_custom_sub">Kapalı: telefonun kameralarının sunduğu her şey aktarılır. Açık: her kamerayı aşağıda ayarlayın. Telefonunkinden düşük bir değer bildirilir ve daha az sonuç verir; yüksek bir değer ayarlandığı gibi bildirilir ve telefonun yapabileceği en fazlasını verir. Boş = telefonun kendi değeri.</string>
+    <string name="vs_camera_none">Ana makine kamerası bulunamadı (veya kamera izni henüz verilmedi)</string>
+    <string name="vs_camera_rear">Arka</string>
+    <string name="vs_camera_front">Ön</string>
+    <string name="vs_camera_summary">En çok %1$s MP (%2$s) fotoğraf, %3$s önizleme, %4$s video, %5$d fps, %6$.1f× yakınlaştırmaya kadar</string>
+    <string name="vs_camera_photo">Fotoğraf boyutu (en çok)</string>
+    <string name="vs_camera_preview">Önizleme boyutu</string>
+    <string name="vs_camera_video">Video boyutu</string>
+    <string name="vs_camera_fps">Kare hızı (en çok)</string>
+    <string name="vs_camera_zoom">Yakınlaştırma (en çok)</string>
+    <string name="vs_camera_host_auto">Ana makine (otomatik)</string>
+    <string name="vs_camera_same_preview">Önizleme gibi</string>
+    <string name="vs_camera_host_value">Ana makine: %1$s</string>
+    <string name="vs_camera_modules">Kamera modülleri</string>
+    <string name="vs_camera_lens">Kamera %1$d · %2$s (ana makine merceği %3$s)</string>
+    <string name="vs_camera_gives">(telefon %1$s veriyor)</string>
+    <string name="vs_camera_custom_value">Özel</string>
+    <string name="vs_camera_host_details">Telefonun kamerası</string>
+    <string name="vs_camera_d_res">Çözünürlük %1$s MP · maks. çözünürlük %2$s MP</string>
+    <string name="vs_camera_d_aperture">Diyafram f/%1$s</string>
+    <string name="vs_camera_d_focal">Odak uzaklığı %1$s mm (35 mm eşdeğeri %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Sensör %1$s × %2$s mm, köşegen %3$s mm, piksel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Görüş açısı %1$s° (Ç), %2$s° (Y) · kırpma faktörü %3$s×</string>
+    <string name="vs_camera_d_focus">Odak modları: %1$s</string>
+    <string name="vs_camera_d_zoom">%1$s× yakınlaştırmaya kadar</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Renk filtresi %1$s · yönelim %2$d° · flaş %3$s</string>
+    <string name="vs_camera_d_video">%1$s\'e kadar video</string>
+    <string name="vs_camera_d_level">Camera2 düzeyi: %1$s</string>
+    <string name="vs_camera_d_formats">Misafire aktarılan: %1$s</string>
+    <string name="vs_camera_d_formats_host">Yalnızca telefonda (henüz aktarılmadı): %1$s</string>
+    <string name="vs_camera_yes">evet</string>
+    <string name="vs_camera_no">hayır</string>
+    <string name="vs_camera_aperture">Diyafram (f değeri)</string>
+    <string name="vs_camera_focal">Odak uzaklığı (mm)</string>
+    <string name="vs_camera_sensor_w">Sensör genişliği (mm)</string>
+    <string name="vs_camera_iso_min">ISO, en düşük</string>
+    <string name="vs_camera_iso_max">ISO, en yüksek</string>
+    <string name="vs_camera_cfa">Renk filtresi</string>
+    <string name="vs_camera_orientation">Sensör yönelimi</string>
+    <string name="vs_camera_flash">Flaş</string>
+    <string name="vs_camera_level">Bildirilen Camera2 donanım düzeyi</string>
+    <string name="vs_camera_level_auto">Bu kameranın desteklediği (sınırlı)</string>
+    <string name="vs_camera_focus_modes">Odak modları</string>
+    <string name="vs_fingerprint">Parmak izi sensörü</string>
+    <string name="vs_fingerprint_sub">Misafirde BiometricPrompt ve FingerprintManager uygulamaları için bir parmak izi sensörünü taklit eder.</string>
+    <string name="m_fingerprint">Parmak izi sensörü</string>
+    <string name="m_fingerprint_hint">Misafir uygulamalarda biyometrik kimlik doğrulama için parmak izi sensörüne dokunmayı simüle edin.</string>
+    <string name="m_fingerprint_id">Parmak kimliği</string>
+    <string name="m_fingerprint_match">Dokun (Eşleşme)</string>
+    <string name="m_fingerprint_reject">Dokun (Reddet)</string>
+    <string name="m_fingerprint_enroll">Parmak kaydet</string>
+    <string name="m_fingerprint_remove">Parmak izlerini temizle</string>
+    <string name="m_fingerprint_match_sent">%1$d numaralı parmak için eşleşen dokunuş gönderildi</string>
+    <string name="m_fingerprint_reject_sent">Tanınmayan dokunma olayı gönderildi</string>
+    <string name="m_fingerprint_enrolled">%1$d numaralı parmak kaydedildi</string>
+    <string name="m_fingerprint_removed">%1$d numaralı parmak silindi</string>
+    <string name="vs_scale_1x">1× piksel ölçekleme</string>
+    <string name="vs_scale_1x_sub">VM\'yi yapılandırılmış piksel boyutunda (1:1 fiziksel piksel) germeden gösterir; yalnızca pencere daha küçükse küçültür. Bir cihaz kaplaması etkinken yok sayılır.</string>
+    <string name="m_fold_screen">Katlanabilir ekran</string>
+    <string name="m_fold_title">Katlanabilir ekran duruşu</string>
+    <string name="m_fold_unfolded">Açık (düz)</string>
+    <string name="m_fold_half">Yarı açık (Flex)</string>
+    <string name="m_fold_closed">Katlı (kapalı)</string>
+    <string name="m_fold_simulated">Katlanabilir duruş: %1$s</string>
+    <string name="sk_hide_led">LED\'i gizle</string>
+    <string name="sk_show_led">LED\'i göster</string>
+    <string name="vs_sec_all">Tümü</string>
+    <string name="vs_expand">Menüyü genişlet</string>
+    <string name="vs_contract">Menüyü daralt</string>
+    <string name="vs_resize">Pencereyi yeniden boyutlandırmak için sürükleyin</string>
+    <string name="vs_columns">Sütunlar</string>
+    <string name="vs_col_auto">Otomatik</string>
+    <string name="vs_col_n">%1$d sütun</string>
+    <string name="m_gps">GPS yöneticisi</string>
+    <string name="vs_gps">Emüle edilmiş GPS</string>
+    <string name="vs_gps_sub">Misafire bir GPS alıcısı verir ve ⋮ menüsüne bir GPS yöneticisi ekler: VM çalışırken koordinat yazın, haritada bir nokta seçin veya konumun hareket etmesini sağlayın. Uygulamalar sahte konum değil, uydular ve NMEA içeren gerçek bir GPS konumu alır. GPS yok diyorlarsa misafirde Konum\'u açın. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Ana makine donanım codec’leri</string>
+    <string name="vs_hwcodec_sub">Deneysel. Konuğun video kod çözücüleri ve kodlayıcıları (H.264, H.265, VP8, VP9, MPEG-4, H.263) yavaş yazılım codec’leri yerine bu telefonun donanım codec’lerini kullanır. Konukta OMX codec hizmeti olduğunda çalışır (Android 8–14); diğer konuklar yazılım codec’lerini korur. Video oynatılmazsa kapatın. Bir sonraki tam açılışta uygulanır.</string>
+    <string name="gps_guest_linked">Misafir GPS alıcısı bağlandı.</string>
+    <string name="gps_guest_waiting">Misafirin GPS alıcısı bekleniyor (misafir açıldıktan sonra bağlanır).</string>
+    <string name="gps_now">Misafir şurada: %1$s</string>
+    <string name="gps_lat">Enlem</string>
+    <string name="gps_lon">Boylam</string>
+    <string name="gps_alt">Yükseklik (m)</string>
+    <string name="gps_acc">Doğruluk (m)</string>
+    <string name="gps_apply">Konumu ayarla</string>
+    <string name="gps_map">Haritadan seç</string>
+    <string name="gps_paste">Yapıştır</string>
+    <string name="gps_paste_bad">Panoda koordinat yok. \"enlem, boylam\", derece-dakika-saniye veya bir harita bağlantısı kullanın.</string>
+    <string name="gps_places">Yerler</string>
+    <string name="gps_signal">GPS sinyali</string>
+    <string name="gps_signal_sub">Kapalı: misafir, tünel veya bodrum katındaymış gibi konum alamaz.</string>
+    <string name="gps_move">Hareket</string>
+    <string name="gps_heading">Yön (°, 0 = kuzey)</string>
+    <string name="gps_start">Başlat</string>
+    <string name="gps_stop">Durdur</string>
+    <string name="gps_moving">Hareket ediyor: yön %1$d°, %2$s km/sa</string>
+    <string name="gps_pace_walk">Yürüyüş</string>
+    <string name="gps_pace_run">Koşu</string>
+    <string name="gps_pace_bike">Bisiklet</string>
+    <string name="gps_pace_city">Şehir</string>
+    <string name="gps_pace_highway">Otoyol</string>
+    <string name="gps_pace_train">Tren</string>
+    <string name="gps_err_range">Enlem −90…90, boylam −180…180, doğruluk 0…5000 m olmalı; yükseklik bir sayı veya boş olabilir.</string>
+    <string name="gps_err_heading">Yön 0 ile 360 arasında bir sayı olmalıdır.</string>
+    <string name="gps_log">Etkinlik</string>
+    <string name="gps_log_empty">Henüz yok.</string>
+    <string name="gps_copy">Kopyala</string>
+    <string name="gps_clear">Temizle</string>
+    <string name="gps_log_typed">konum yazıldı</string>
+    <string name="gps_log_map">haritadan seçildi</string>
+    <string name="gps_map_title">Konum seç</string>
+    <string name="gps_map_hint">Pin bırakmak için haritaya dokunun. Mavi: misafirin bulunduğu yer.</string>
+    <string name="gps_map_picked">Pin: %1$s</string>
+    <string name="gps_map_use">Bu konumu kullan</string>
+    <string name="gps_map_online">Sokak haritası</string>
+    <string name="gps_map_attr_online">© OpenStreetMap katkıda bulunanlar. Karolar telefonda önbelleğe alınır; ana hatlar çevrimdışı çalışır.</string>
+    <string name="gps_map_attr_offline">Çevrimdışı ana hatlar: Natural Earth (kamu malı). Ayrıntı için sokak haritasını açın.</string>
+    <string name="m_nfc">NFC yöneticisi</string>
+    <string name="vs_nfc">Emüle edilmiş NFC</string>
+    <string name="vs_nfc_sub">Misafire bir NFC adaptörü verir ve ⋮ menüsüne bir NFC yöneticisi ekler: ona sanal etiketler veya telefonun kendi okuyucusunu besleyin. Android 4.4–13. Bir sonraki tam açılışta uygulanır.</string>
+    <string name="nfc_mode_emulated">Emüle edilmiş</string>
+    <string name="nfc_mode_host">Telefon NFC</string>
+    <string name="nfc_mode_emulated_hint">Sanal bir etiket oluşturun, misafirin önüne tutun ve misafirin onunla ne yaptığını izleyin.</string>
+    <string name="nfc_mode_host_hint">Gerçek bir etiketi telefonun arkasına tutun; misafir o etiketi okur, yazar ve onunla iletişim kurar.</string>
+    <string name="nfc_guest_linked">Misafir NFC hizmeti bağlandı.</string>
+    <string name="nfc_guest_waiting">Misafir NFC hizmeti bekleniyor (sistemle birlikte başlar).</string>
+    <string name="nfc_guest_adapter">Misafirde NFC açık</string>
+    <string name="nfc_host_none">Bu telefonda NFC okuyucu yok.</string>
+    <string name="nfc_host_off">NFC telefonda kapalı.</string>
+    <string name="nfc_host_on">Telefon NFC açık: bu pencere açıkken etiketler okunur.</string>
+    <string name="nfc_open_settings">NFC ayarlarını aç</string>
+    <string name="nfc_allow_writes">Misafirin telefonun etiketlerine yazmasına izin ver</string>
+    <string name="nfc_allow_writes_sub">Varsayılan olarak kapalı: bir misafir uygulama gerçek bir kartın üzerine yazabilir. Bir etiketi salt okunur yapmaya hiçbir zaman izin verilmez.</string>
+    <string name="nfc_tag_type">Etiket</string>
+    <string name="nfc_kind_ntag">NTAG215 (Tür 2)</string>
+    <string name="nfc_kind_type4">Tür 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP kart</string>
+    <string name="nfc_kind_blank">Boş</string>
+    <string name="nfc_c_text">Metin</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME türü</string>
+    <string name="nfc_c_payload">Yük</string>
+    <string name="nfc_c_hex">Ham NDEF (hex)</string>
+    <string name="nfc_aar">Android uygulama kaydı (paket)</string>
+    <string name="nfc_aar_hint">İsteğe bağlı: etiket okunduğunda Android bu uygulamayı açar</string>
+    <string name="nfc_script">APDU betiği</string>
+    <string name="nfc_script_hint">komut öneki = yanıt, hex, satır başına bir tane; * geri kalan her şeyi yanıtlar</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Rastgele bir tane için boş bırakın</string>
+    <string name="nfc_err_hex">Bu hex geçerli bir NDEF mesajı değil.</string>
+    <string name="nfc_err_uid">UID, %1$d bayt hex olmalıdır.</string>
+    <string name="nfc_tap">Dokun</string>
+    <string name="nfc_hold">Basılı tut</string>
+    <string name="nfc_remove">Etiketi kaldır</string>
+    <string name="nfc_beam_out">Beam: misafirden göndermesini iste</string>
+    <string name="nfc_beam_in">Beam: misafire gönder</string>
+    <string name="nfc_in_range">Menzilde: %1$s, UID %2$s</string>
+    <string name="nfc_log">Etkinlik</string>
+    <string name="nfc_log_empty">Henüz yok. Misafirin çıktısı (yazdıkları, gönderdikleri veya etikete sordukları) burada görünür.</string>
+    <string name="nfc_copy">Kopyala</string>
+    <string name="nfc_clear">Temizle</string>
+    <string name="submit_ip_locked_text">Bu site indirmeleri tek bir IP adresine kilitliyor. Bağlantı sizde çalışabilir ama başka hiç kimse dosyayı indiremez, bu yüzden gönderiyi işleyemiyoruz.\n\nLütfen ROM’u herkese açık doğrudan bağlantısı olan bir yere yükleyin. archive.org’u öneririz.</string>
+    <string name="submit_ip_locked_title">Bu bağlantı kullanılamaz</string>
+    <string name="vi_gamepad">Oyun kumandası</string>
+    <string name="vi_gamepad_left_stick">Sol çubuk</string>
+    <string name="vi_gamepad_right_stick">Sağ çubuk</string>
+    <string name="vi_gamepad_sub">Konuk sisteme, telefona bir kumanda takılmış gibi harici bir oyun kumandası (AEmulator Gamepad) kaydeder ve gezinme çubuğuna yüzen kumandayı açan bir düğme ekler: yön tuşları, A, B, X, Y, L1, R1, L2 ve R2 analog tetikler, L3, R3, Select, Mode, Start ve iki analog çubuk. Bu telefona bağlı fiziksel bir kumanda da onu yönetir. Kendi başına bir aygıttır; dokunma ve tuşlar çalışmaya devam eder ve diğer giriş yöntemleriyle birlikte kullanılabilir. Android 3.1 veya üstü ve VM’nin tamamen yeniden başlatılması gerekir.</string>
+    <string name="vi_gamepad_title">Oyun kumandası</string>
+    <string name="vi_gamepad_toggle">Oyun kumandası</string>
+    <string name="vkd_automatic">Otomatiğe sıfırla</string>
+    <string name="vkd_cancel">İptal</string>
+    <string name="vkd_extensions">Uzantılar</string>
+    <string name="vkd_extensions_hint">Telefonun GPU’sunun yapamadığı bir uzantı, işaretli olsa bile dışarıda bırakılır.</string>
+    <string name="vkd_hwui_gl">⚠ Bu ayarlarla HWUI, GL üzerinden çalışacak.</string>
+    <string name="vkd_instance">Örnek (instance) uzantısı</string>
+    <string name="vkd_required">Vulkan üzerinde hwui için gerekli</string>
+    <string name="vkd_save">Kaydet</string>
+    <string name="vkd_save_failed">Sürücü ayarları kaydedilemedi.</string>
+    <string name="vkd_sub">Konuğun gördüğü sürüm ve uzantılar. Bu sistem için kaydedilir, sonraki başlatmadan itibaren kullanılır.</string>
+    <string name="vkd_title">Vulkan sürücü düzenleyicisi</string>
+    <string name="vkd_version">Bildirilen sürüm: %1$s</string>
+    <string name="vkd_version_hint">Gri sürümler bu Android sürümünde kullanılamaz (1.4 köprü tarafından uygulanmıyor). Vulkan 1.3 sürücüsü olmayan bir telefonda 1.2 ve 1.3, 1.1 olarak gösterilir. Kaydırıcıyı oynatmak aşağıdaki listeyi sıfırlar.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Devre dışı</string>
+    <string name="vs_selinux_disabled_sub">Konuk çekirdeğinde hiç SELinux yok: ne politika ne etiket. Onsuz daha iyi açılan yazılımlar için. VM tamamen yeniden başlatıldıktan sonra geçerli olur.</string>
+    <string name="vs_selinux_enforcing">Zorlayıcı</string>
+    <string name="vs_selinux_enforcing_sub">Politika, mağazadan alınan bir telefondaki gibi gerçekten uygulanır. Öykünmenin test edildiği koşullardan daha katıdır, bu yüzden bazı uygulama veya hizmetler reddedilebilir. VM tamamen yeniden başlatıldıktan sonra geçerli olur.</string>
+    <string name="vs_selinux_permissive">İzin verici</string>
+    <string name="vs_selinux_permissive_sub">Yazılımın kendi SELinux politikası yüklenir ve sorgulanır ama hiçbir şey engellenmez; ihlaller yalnızca günlüğe yazılır. VM tamamen yeniden başlatıldıktan sonra geçerli olur.</string>
+    <string name="storage_ignore_title">Yoksaymak istediğinizden emin misiniz?</string>
+    <string name="storage_ignore_text">Bu, beklenmeyen sorunlara neden olabilir</string>
+    <string name="import_retry">Yeniden dene</string>
+    <string name="import_retry_missing">Yeniden denenemiyor: %1$s artık yok. İçe aktarmayı dosyadan veya katalogdan yeniden başlatın.</string>
+    <string name="vs_socks">Proxy</string>
+    <string name="vs_socks_sub">Konuğun TCP bağlantılarını bir proxy üzerinden gönderir: SOCKS5, HTTP (CONNECT) veya HTTPS (TLS üzerinden CONNECT; proxy sertifikası denetlenir). Adlar bu telefonda değil, proxy tarafından çözülür. UDP, ICMP ve IPv6 proxy üzerinden taşınmaz (UDP ve IPv6 doğrudan çıkar). HTTP ve HTTPS proxy’leri Basic oturum açma kullanır. HTTP hata ayıklayıcı ve VPN uygulamalarıyla birlikte çalışır: VPN tüneli açıkken konuk trafiği tünele gider. Bir sonraki tam başlatmada uygulanır.</string>
+    <string name="vs_socks_host">Proxy adresi</string>
+    <string name="vs_socks_need_host">Proxy’nin ana bilgisayar adını veya IP adresini girin.</string>
+    <string name="vs_socks_port">Proxy bağlantı noktası</string>
+    <string name="vs_socks_need_port">1 ile 65535 arasında bir bağlantı noktası girin.</string>
+    <string name="vs_socks_user">Kullanıcı adı (isteğe bağlı)</string>
+    <string name="vs_socks_pass">Parola</string>
+    <string name="vs_a32jit">32 bit programlar için A32 JIT (deneysel)</string>
+    <string name="vs_a32jit_sub">32 bit ARM kodunu QEMU çeviricisi yerine yeni bir JIT ile çalıştırır. Uygulamalar çöker veya hatalı davranırsa kapatın. Bir sonraki başlatmada etkili olur.</string>
+    <string name="vs_vr_headset">VR başlığı</string>
+    <string name="vs_vr_headset_sub">VM’ye bağlı bir VR başlığı öykün. VR dock ve başlık sysfs anahtar durumlarını ve sistem özelliklerini yapılandırır.</string>
+    <string name="m_vr_headset">VR başlığı yöneticisi</string>
+    <string name="vr_connected">VR başlığı bağlandı</string>
+    <string name="vr_connected_sub">Öykünülen VR başlığını bağla veya ayır</string>
+    <string name="vr_type_title">VR başlığı modeli</string>
+    <string name="vr_status_connected">%1$s olarak bağlı</string>
+    <string name="vr_status_disconnected">VR başlığı bağlı değil</string>
+    <string name="vs_samsung_dex">Samsung DeX öykün</string>
+    <string name="vs_samsung_dex_sub">VM’nin ⋮ menüsüne DeX bağlantısını açıp kapatmak ve DeX Station, DeX Pad, Kablosuz DeX veya monitör bağlantısı seçmek için bir Samsung DeX seçeneği ekler.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX bağlandı</string>
+    <string name="dex_connected_sub">Öykünülen Samsung DeX’i bağla veya ayır</string>
+    <string name="dex_type_title">Bağlantı türü</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Kablosuz DeX</string>
+    <string name="dex_type_monitor">Monitör bağlantısı</string>
+    <string name="dex_status_connected">%1$s ile bağlı</string>
+    <string name="dex_status_disconnected">DeX bağlantısı kesildi</string>
+    <string name="vs_desktop_mode">Android masaüstü modunu öykün</string>
+    <string name="vs_desktop_mode_sub">VM’nin ⋮ menüsüne Android masaüstü modunu açıp kapatan bir seçenek ekler. Android 16 QPR3 (SDK 36.1) veya üzerinde kullanılabilir.</string>
+    <string name="m_desktop_mode_on">Masaüstü modunu aç</string>
+    <string name="m_desktop_mode_off">Masaüstü modunu kapat</string>
+    <string name="m_desktop_mode_enabled_toast">Android masaüstü modu açıldı</string>
+    <string name="m_desktop_mode_disabled_toast">Android masaüstü modu kapatıldı</string>
+    <string name="nfc_send_to_vm">Çalışan VM’ye gönder</string>
+    <string name="target_vm">Hedef VM</string>
+    <string name="this_vm_current">Bu VM (geçerli)</string>
+    <string name="vm_slot_target_label">Yuva %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS hedef VM’ye gönderildi</string>
+    <string name="m_call_sent_to_vm">Arama hedef VM’ye gönderildi</string>
+    <string name="vs_sim_autoroute_intervm">VM’ler arasında arama ve SMS’leri otomatik yönlendir</string>
+    <string name="vs_sim_autoroute_intervm_sub">Çalışan başka bir VM’de ayarlı numaraya arama veya SMS yapıldığında işlemi otomatik olarak o VM’ye yönlendir</string>
+    <string name="import_view_log">Günlüğü görüntüle</string>
+    <string name="import_log_title">İçe aktarma günlüğü</string>
+    <string name="import_log_copy">Kopyala</string>
+    <string name="import_log_share">Paylaş</string>
+    <string name="import_log_close">Kapat</string>
+    <string name="import_log_copied">Günlük kopyalandı</string>
+    <string name="cap_section">Ekran görüntüleri ve kayıtlar</string>
+    <string name="cap_section_sub">Bir makinenin ekranından alınan dosyaların kaydedileceği yer. Ekran görüntüleri ve kayıtlar için ayrı seçilir.</string>
+    <string name="cap_screenshots_title">Ekran görüntüsü klasörü</string>
+    <string name="cap_videos_title">Ekran kaydı klasörü</string>
+    <string name="cap_machine">makine</string>
+    <string name="cap_mode_phone">Telefon (varsayılan)</string>
+    <string name="cap_mode_guest">Makinenin kendi klasörü</string>
+    <string name="cap_mode_custom">Özel klasör</string>
+    <string name="cap_custom_label">Klasör yolu</string>
+    <string name="cap_custom_empty">Özel klasör (ayarlanmadı)</string>
+    <string name="cap_custom_hint">Telefon depolamasından bir yol, ör. /sdcard/DCIM/Emulator. Ya da Göz at’a dokunup bir klasörü basılı tutarak seçin.</string>
+    <string name="cap_browse">Göz at…</string>
+    <string name="cap_fallback_note">Seçilen klasöre yazılamazsa telefonun varsayılan klasörü kullanılır.</string>
 </resources>

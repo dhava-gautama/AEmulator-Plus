@@ -153,6 +153,9 @@ object AppPrefs {
     fun phantomWarningDisabled(ctx: Context): Boolean = sp(ctx).getBoolean("phantom_warning_never", false)
     fun setPhantomWarningDisabled(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("phantom_warning_never", v).apply()
 
+    fun storageWarningIgnored(ctx: Context): Boolean = sp(ctx).getBoolean("storage_warning_ignored", false)
+    fun setStorageWarningIgnored(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("storage_warning_ignored", v).apply()
+
     fun autoCheckUpdates(ctx: Context): Boolean = sp(ctx).getBoolean("auto_check_updates", true)
     fun setAutoCheckUpdates(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_check_updates", v).apply()
 
@@ -189,12 +192,33 @@ object AppPrefs {
     fun lastUpdateCheck(ctx: Context): Long = sp(ctx).getLong("last_update_check", 0L)
     fun setLastUpdateCheck(ctx: Context, v: Long) = sp(ctx).edit().putLong("last_update_check", v).apply()
 
+    /** Maximum number of threads available for firmware importing on this device. */
+    fun maxImportThreads(): Int = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+
+    /** Default number of worker threads for firmware importing based on logical CPU count. */
+    fun defaultImportThreads(cpus: Int = maxImportThreads()): Int =
+        app.aemu.importer.tools.FirmwareToolset.defaultImportThreads(cpus)
+
+    /** Effective number of threads used for firmware importing (0 in prefs = device default). */
+    fun importThreads(ctx: Context): Int {
+        val max = maxImportThreads()
+        val raw = sp(ctx).getInt("import_threads", 0)
+        return if (raw <= 0) defaultImportThreads(max) else raw.coerceIn(1, max)
+    }
+
+    /** Stores the firmware import thread count; passing <= 0 resets to the automatic device default. */
+    fun setImportThreads(ctx: Context, threads: Int) {
+        val v = if (threads <= 0) 0 else threads.coerceIn(1, maxImportThreads())
+        sp(ctx).edit().putInt("import_threads", v).apply()
+    }
+
     /** Умолчания, которые получает только что импортированная система. */
     fun defaults(ctx: Context): VmSettings {
         val p = sp(ctx)
         val d = VmSettings()
         return d.copy(
             gpu = p.getBoolean("def_gpu", d.gpu),
+            vulkan = p.getBoolean("def_vulkan", d.vulkan),
             jit = p.getBoolean("def_jit", d.jit),
             netProxy = p.getBoolean("def_proxy", d.netProxy),
             showNavBar = p.getBoolean("def_nav", d.showNavBar),
@@ -206,17 +230,22 @@ object AppPrefs {
             keyboard = p.getBoolean("def_keyboard", p.getBoolean("def_mouse_keyboard", false)),
             keypad = p.getBoolean("def_keypad", false),
             spen = p.getBoolean("def_spen", false),
+            gamepad = p.getBoolean("def_gamepad", false),
+            vrHeadset = p.getBoolean("def_vr_headset", false),
+            dexEmulation = p.getBoolean("def_dex_emulation", false),
+            desktopModeEmulation = p.getBoolean("def_desktop_mode_emulation", false),
             keepScreenOn = p.getBoolean("def_awake", d.keepScreenOn),
             showLed = p.getBoolean("def_led", d.showLed),
         )
     }
 
     fun setDefaults(ctx: Context, s: VmSettings) = sp(ctx).edit()
-        .putBoolean("def_gpu", s.gpu).putBoolean("def_jit", s.jit).putBoolean("def_proxy", s.netProxy)
+        .putBoolean("def_gpu", s.gpu).putBoolean("def_vulkan", s.vulkan).putBoolean("def_jit", s.jit).putBoolean("def_proxy", s.netProxy)
         .putBoolean("def_nav", s.showNavBar).putBoolean("def_awake", s.keepScreenOn).putBoolean("def_led", s.showLed)
         .putString("def_nav_buttons", s.navButtons).putBoolean("def_trackball", s.trackball)
         .putBoolean("def_trackball_dpad", s.trackballDpad).putInt("def_trackball_step", s.trackballStepDp)
-        .putBoolean("def_mouse", s.mouse).putBoolean("def_keyboard", s.keyboard).putBoolean("def_keypad", s.keypad).putBoolean("def_spen", s.spen).apply()
+        .putBoolean("def_mouse", s.mouse).putBoolean("def_keyboard", s.keyboard).putBoolean("def_keypad", s.keypad).putBoolean("def_spen", s.spen).putBoolean("def_gamepad", s.gamepad).putBoolean("def_vr_headset", s.vrHeadset)
+        .putBoolean("def_dex_emulation", s.dexEmulation).putBoolean("def_desktop_mode_emulation", s.desktopModeEmulation).apply()
 
     /** Контекст с выбранным языком — для attachBaseContext каждой активности. */
     /**

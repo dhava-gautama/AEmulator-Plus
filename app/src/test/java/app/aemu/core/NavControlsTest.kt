@@ -14,6 +14,20 @@ class NavControlsTest {
         assertEquals(4, NavControls.parse(NavControls.DEFAULT_BUTTONS).size)
     }
 
+    @Test fun callKeysUseSendAndEndScanCodes() {
+        assertEquals(listOf(NavButton.CALL, NavButton.END_CALL), NavControls.parse("call,end_call"))
+        assertEquals(231, NavButton.CALL.scanCode)
+        assertEquals(107, NavButton.END_CALL.scanCode)
+        assertEquals("call,end_call", NavControls.encode(listOf(NavButton.CALL, NavButton.END_CALL)))
+    }
+
+    @Test fun lockKeyFollowsTheFirmwareNotTheSetting() {
+        val stored = NavControls.parse("back,lock,home")
+        assertEquals(listOf(NavButton.BACK, NavButton.HOME), NavControls.withLockKey(stored, false))
+        assertEquals(listOf(NavButton.BACK, NavButton.HOME, NavButton.LOCK), NavControls.withLockKey(stored, true))
+        assertEquals(152, NavButton.LOCK.scanCode)
+    }
+
     @Test fun trackballPreservesFineMotionAndSigns() {
         val real = TrackballMotion(18f)
         assertEquals(0 to 0, real.move(1.5f, -1.5f, false))

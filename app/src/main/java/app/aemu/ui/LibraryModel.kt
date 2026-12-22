@@ -15,6 +15,7 @@ import app.aemu.core.VmPaths
 import java.io.File
 import app.aemu.core.VmSettings
 import app.aemu.core.WifiEmu
+import app.aemu.archive.NativeArc
 import app.aemu.importer.Importer
 import app.aemu.importer.PartitionChooser
 import app.aemu.importer.PartitionPrompt
@@ -37,11 +38,23 @@ data class ImportState(
 )
 
 class LibraryModel(app: Application) : AndroidViewModel(app) {
+    private companion object { const val MAX_LOG_LINES = 3000 }
+
     private val _images = MutableStateFlow<List<GuestImage>>(emptyList())
     val images: StateFlow<List<GuestImage>> = _images
     private val _import = MutableStateFlow(ImportState())
     val import: StateFlow<ImportState> = _import
+    private val _romNote = MutableStateFlow<String?>(null)
+    /** The note a restored VM archive carried. It is shown once, in a message box, after the import finished. */
+    val romNote: StateFlow<String?> = _romNote
+    fun dismissRomNote() { _romNote.value = null }
     private var importer: Importer? = null
+    /** What the last started import or copy was, so the failure card's Retry can run it again at once. */
+    private sealed interface Retry {
+        data class Files(val uris: List<Uri>, val deleteWhenDone: Boolean) : Retry
+        data class Clone(val src: GuestImage, val name: String, val copyData: Boolean, val settings: VmSettings?) : Retry
+    }
+    @Volatile private var lastRequest: Retry? = null
     /** The question the import thread is waiting on, if any (see [ask]). */
     @Volatile private var pendingChoice: java.util.concurrent.CompletableFuture<Int>? = null
     /** The application context does not know the language picked in the app; this one does. */
@@ -66,14 +79,28 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
     /** Several files make ONE machine: a system image together with its boot image, say. */
     fun import(uris: List<Uri>, deleteWhenDone: Boolean = false) {
         if (uris.isEmpty() || _import.value.active) return
+        lastRequest = Retry.Files(uris, deleteWhenDone)
         val ctx = getApplication<Application>()
         val names = uris.map { displayName(it) }
         _import.value = ImportState(active = true, file = names.joinToString(", "), step = lctx.getString(R.string.import_start))
         viewModelScope.launch(Dispatchers.IO) {
             val log = ArrayList<String>()
+            // Added for AEmulator Plus: the whole log (not the last 50 lines) with the time of each line, so the "View log" button of the
+            // import card can show it while the import runs and after it failed. Capped, so a huge import cannot eat the memory.
+            val t0 = System.currentTimeMillis()
+            fun addLog(line: String) {
+                val sec = (System.currentTimeMillis() - t0) / 1000
+                log.add("[%d:%02d] %s".format(java.util.Locale.ROOT, sec / 60, sec % 60, line))
+                while (log.size > MAX_LOG_LINES) log.removeAt(0)
+                _import.value = _import.value.copy(log = ArrayList(log))
+            }
+            addLog("device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}, abi ${android.os.Build.SUPPORTED_ABIS.joinToString()}")
+            // which decoder unpacks the firmware: a library that failed to load means the Java decoders, many times slower on big images
+            addLog("decoder engine: ${NativeArc.engine()}")
+            addLog("files: ${names.joinToString(", ")}")
             val imp = Importer(ctx,
                 onProgress = { step, p -> _import.value = _import.value.copy(step = step, progress = if (p >= 0) p else _import.value.progress.takeIf { it >= 0 } ?: -1f) },
-                log = { s -> log.add(s); _import.value = _import.value.copy(log = log.takeLast(50)) })
+                log = { s -> addLog(s) })
             imp.chooser = PartitionChooser { prompt -> ask(prompt) }
             importer = imp
             try {
@@ -84,12 +111,19 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
                 val img = if (names.any { it.endsWith(".aessvm", true) }) raw else raw.copy(settings = raw.settings.copy(gpu = d.gpu, jit = d.jit && !(raw.arch.foreign.let { it && raw.arch != app.aemu.core.GuestArch.ARM }), netProxy = d.netProxy,
                     showNavBar = d.showNavBar, navButtons = d.navButtons, trackball = d.trackball,
                     trackballDpad = d.trackballDpad, trackballStepDp = d.trackballStepDp,
-                    mouse = d.mouse, keyboard = d.keyboard, keypad = d.keypad, spen = d.spen,
+                    mouse = d.mouse, keyboard = d.keyboard, keypad = d.keypad, spen = d.spen, gamepad = d.gamepad,
                     keepScreenOn = d.keepScreenOn, showLed = d.showLed))
                 if (img != raw) ImageStore.save(ctx, img)
-                _import.value = _import.value.copy(active = false, done = img, step = lctx.getString(R.string.import_ready), progress = 1f)
+                // Modified for AEmulator Plus (2026-12-13): the ROM note is handed to the message box and removed from the saved VM,
+                // so it is shown this once and is not carried into later exports or copies.
+                val note = img.oneTimeNote
+                val done = if (note.isBlank()) img else (ImageStore.update(ctx, img.id) { it.copy(oneTimeNote = "") } ?: img.copy(oneTimeNote = ""))
+                if (note.isNotBlank()) _romNote.value = note
+                _import.value = _import.value.copy(active = false, done = done, step = lctx.getString(R.string.import_ready), progress = 1f)
                 if (deleteWhenDone) uris.forEach { u -> if (u.scheme == "file") u.path?.let { java.io.File(it).delete() } }
             } catch (t: Throwable) {
+                if (t.message != "cancelled") addLog("FAILED: " + android.util.Log.getStackTraceString(t))
+                else addLog("cancelled")
                 _import.value = _import.value.copy(active = false, error = failureText(t))
             } finally {
                 importer = null
@@ -110,6 +144,7 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
 
     fun clone(src: GuestImage, name: String, copyData: Boolean, customSettings: app.aemu.core.VmSettings? = null) {
         if (_import.value.active) return
+        lastRequest = Retry.Clone(src, name, copyData, customSettings)
         val ctx = getApplication<Application>()
         cloneCancelled = false
         _import.value = ImportState(active = true, file = name, step = lctx.getString(R.string.import_copying))
@@ -157,7 +192,29 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
             refresh()
         }
     }
-    fun dismissImport() { _import.value = ImportState() }
+    fun dismissImport() { _import.value = ImportState(); lastRequest = null }
+
+    /** True when the failure card can offer Retry: the last import failed (not cancelled) and its source is still known. */
+    fun canRetry(): Boolean = _import.value.error != null && lastRequest != null
+
+    /** Runs the failed import again straight away: same files (a catalog download is still on disk) or the same copy. */
+    fun retryImport() {
+        if (_import.value.active || _import.value.error == null) return
+        when (val r = lastRequest) {
+            is Retry.Files -> {
+                // a source that is gone (a temporary download purged, a file moved) cannot be retried; say so instead of a second obscure failure
+                val missing = r.uris.firstOrNull { it.scheme == "file" && it.path?.let { p -> !java.io.File(p).exists() } == true }
+                if (missing != null) {
+                    _import.value = _import.value.copy(error = lctx.getString(R.string.import_retry_missing, displayName(missing)))
+                    lastRequest = null
+                    return
+                }
+                import(r.uris, r.deleteWhenDone)
+            }
+            is Retry.Clone -> clone(r.src, r.name, r.copyData, r.settings)
+            null -> {}
+        }
+    }
 
     fun delete(img: GuestImage) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -185,7 +242,7 @@ class LibraryModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
                 val root = app.aemu.core.VmPaths(getApplication(), img.id).root
-                if (java.io.File(root, WifiEmu.FILE).isFile) WifiEmu.write(root, s, true)
+                if (java.io.File(root, WifiEmu.FILE).isFile) WifiEmu.write(root, s, true, img.api)
             }
         }
     }

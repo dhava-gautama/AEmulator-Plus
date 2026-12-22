@@ -173,8 +173,18 @@ object DeltaOta {
         return LEGACY_DEV.findAll(body.substring(0, cut)).map { it.groupValues[1] }.toSortedSet().toList()
     }
 
-    /** An incremental script patches files or blocks that exist already; a full one only writes. */
-    private fun patchesExisting(text: String) = text.contains("apply_patch") || text.contains("applypatch") || text.contains("range_sha1")
+    /**
+     * An incremental script patches files or blocks that exist already; a full one only writes. range_sha1 does not tell them
+     * apart by itself: an incremental block OTA checks the source image with it BEFORE block_image_update, but a full one (for
+     * example the Wear 6.0.1 "Patching system image unconditionally" packages) only verifies the image it wrote, AFTER it
+     * ("Verifying the updated system image..."). So a range_sha1 counts only when it comes before the first block_image_update.
+     */
+    internal fun patchesExisting(text: String): Boolean {
+        if (text.contains("apply_patch") || text.contains("applypatch")) return true
+        val check = RANGE_ANY.find(text) ?: return false
+        val update = text.indexOf("block_image_update")
+        return update < 0 || check.range.first < update
+    }
 
     private fun checkTree(paths: VmPaths) {
         val sys = File(paths.root, "system")
@@ -235,7 +245,7 @@ object DeltaOta {
      * The same for an edify script: "assert(file_getprop(build.prop, fingerprint) == A || file_getprop(...) == B)" lists the
      * build the OTA is for and, second, the one it leads to (so that it can be run again).
      */
-    private fun scriptMetadata(text: String): OtaMetadata {
+    internal fun scriptMetadata(text: String): OtaMetadata {
         val head = text.lineSequence().filter { !it.trimStart().startsWith("#") }.joinToString("\n").substringBefore("apply_patch_check")
         val fps = SCRIPT_FP.findAll(head).map { it.groupValues[1] }.distinct().toList()
         if (fps.isEmpty()) {
@@ -844,18 +854,21 @@ object DeltaOta {
                       val klHome: Int = 0,
                       /** ...and the "AEmulator navigation recents keys" block it appended */
                       val klTail: Boolean = false,
+                      /** ...and the "AEmulator lock key" line */
+                      val klLock: Boolean = false,
                       /** wrapper scripts (am, input, monkey...): "exec app_process" that scriptShebangs made absolute; (what it wrote, what the stock file has) */
                       val exec: Pair<String, String>? = null,
                       /** libselinux: entries (file offset, bit 40 = Thumb) that ElfPatch.returnZero overwrote */
                       val rets: List<Long> = emptyList(),
                       /** Dalvik core odex/dex: the /proc/net/if_inet6 string that DexStringPatch swapped */
                       val ifinet: Boolean = false) {
-        val identity get() = !strip && !pers && maps < 0 && rets.isEmpty() && !ifinet && exec == null && klHome == 0 && !klTail
+        val identity get() = !strip && !pers && maps < 0 && rets.isEmpty() && !ifinet && exec == null && klHome == 0 && !klTail && !klLock
         fun revert(b: ByteArray): ByteArray {
             if (identity) return b
             var d = if (strip) b.copyOfRange(SHEBANG.size, b.size) else b.copyOf()
-            if (klHome != 0 || klTail) {
+            if (klHome != 0 || klTail || klLock) {
                 var t = String(d, Charsets.ISO_8859_1)
+                if (klLock) t = t.replace(KL_LOCK, "")
                 if (klTail && t.endsWith(KL_TAIL)) t = t.removeSuffix(KL_TAIL)
                 if (klHome == 3) t = t.replace("key 102   HOME", "key 102   MOVE_HOME")
                 if (klHome == 1) t = t.replace("key 102 HOME", "key 102 MOVE_HOME")
@@ -922,6 +935,7 @@ object DeltaOta {
     }
 
     private const val KL_TAIL = "\n# AEmulator navigation recents keys\nkey 580 APP_SWITCH\nkey 187 APP_SWITCH\nkey 254 APP_SWITCH\n"
+    private val KL_LOCK = "\n# AEmulator lock key\n" + LockKey.layoutLine()
     private val EXEC_WRITTEN = listOf("/system/bin/app_process", "/system/bin/app_process32")
 
     private fun fixes(b: ByteArray): Sequence<Fix> = sequence {
@@ -932,10 +946,11 @@ object DeltaOta {
         if (b.isNotEmpty() && b.size <= 64_000) {
             val kt = String(b, Charsets.ISO_8859_1)
             if (kt.contains("key ")) {
-                val tail = kt.endsWith(KL_TAIL)
+                val lock = kt.contains(KL_LOCK)
+                val tail = kt.replace(KL_LOCK, "").endsWith(KL_TAIL)
                 val homes = listOfNotNull(0, if (kt.contains("key 102   HOME")) 3 else null, if (kt.contains("key 102 HOME")) 1 else null)
                 for (h in homes) for (t in (if (tail) listOf(true, false) else listOf(false)))
-                    if (h != 0 || t) yield(Fix(klHome = h, klTail = t))
+                    if (h != 0 || t || lock) yield(Fix(klHome = h, klTail = t, klLock = lock))
             }
         }
         // wrapper scripts (am, input, monkey...): scriptShebangs wrote the full path after "exec"; the stock script has
@@ -1741,14 +1756,15 @@ object DeltaOta {
                 else -> null
             }
         }
+        val threads = app.aemu.AppPrefs.importThreads(ctx)
         val artifacts: List<FirmwareToolset.Artifact> = try {
-            if (window != null) withChannel { ch -> FirmwareToolset.extractWindow(ch, window.first, window.second, dir, only, log) }
+            if (window != null) withChannel { ch -> FirmwareToolset.extractWindow(ch, window.first, window.second, dir, only, { false }, log, threads) }
             else {
                 // anything else (a zip with the payload compressed, a fastboot package, images): copied, then opened by the toolset
                 File(dir, "unpacked").mkdirs()
                 val copy = File(dir, "base.bin")
                 ctx.contentResolver.openInputStream(uri)!!.use { i -> copy.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
-                try { FirmwareToolset.extract(copy, File(dir, "unpacked"), log) } finally { copy.delete() }
+                try { FirmwareToolset.extract(copy, File(dir, "unpacked"), FirmwareToolset.DEFAULT_WANT, { false }, log, threads) } finally { copy.delete() }
             }
         } catch (e: OtaException) { throw e } catch (e: Exception) {
             throw OtaException("the firmware cannot be read: ${e.message ?: e.javaClass.simpleName}")

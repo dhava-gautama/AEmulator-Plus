@@ -16,7 +16,7 @@
     <string name="storage_title">Заедничка папка за системите</string>
     <string name="storage_text">Дозволете пристап до сите датотеки: тогаш мемориската картичка на секој систем се наоѓа во папката AEmulator во внатрешната меморија – практично за APK-датотеки, музика и фотографии.</string>
     <string name="allow">Дозволи</string>
-    <string name="empty_title">Сè уште нема системи</string>
+    <string name="empty_title">Сѐ уште нема системи</string>
     <string name="empty_text">Додајте ARM фирмвер за Android 1.0–17: recovery ZIP, архива Odin (.tar.md5), system.img или фабричка слика.</string>
     <string name="empty_help">Кои датотеки работат?</string>
     <string name="import_failed">Увозот не успеа</string>
@@ -153,7 +153,7 @@
     <string name="vs_strace">Следи системски повици на услугите</string>
     <string name="vs_strace_sub">Имиња на услуги одделени со запирки, на пр. mediaserver,zygote. Ги забавува тие услуги и ги запишува трагите во нивните дневници. Се применува при следното стартување.</string>
     <string name="vs_wifi">Wi-Fi мрежа</string>
-    <string name="vs_wifi_sub">Го прикажува интернетот на домаќинот на виртуелната машина како поврзана Wi-Fi мрежа наместо Ethernet. Android 2.3, 4.0–17 (8–17: експериментално). Се применува при следното стартување.</string>
+    <string name="vs_wifi_sub">Го прикажува интернетот на домаќинот на виртуелната машина како поврзана Wi-Fi мрежа наместо Ethernet. Android 1.0–17 (8–17: експериментално). Се применува при следното стартување.</string>
     <string name="vs_wifi_ssid">Име на мрежата (SSID)</string>
     <string name="vs_wifi_ssid_sub">До 32 бајти</string>
     <string name="vs_wifi_ssid_error">Името на мрежата не смее да биде празно</string>
@@ -470,18 +470,14 @@
     <string name="m_vnc_started">VNC: %1$s, лозинка %2$s</string>
     <string name="m_record">Сними го екранот</string>
     <string name="m_record_stop">Запри снимање</string>
-    <string name="vs_native32">Хардверско 32-битно извршување</string>
-    <string name="vs_native32_sub">Директно извршување на процесорот (AArch32 EL0) без преведувачи; огромно зголемување на перформансите.</string>
-    <string name="vs_native32_unsupported">Процесорот на вашиот уред не поддржува хардверски 32-битен режим (AArch32 EL0); се користи QEMU превод.</string>
     <string name="m_terminal">Терминал</string>
     <string name="vmos_add_title">Додај виртуелна машина</string>
     <string name="vmos_tab_roms">Инсталирани ROM-ови</string>
     <string name="vmos_preset_title">Профил на перформанси</string>
-    <string name="vmos_preset_perf">Перформанси</string>
     <string name="vmos_preset_balanced">Избалансирано</string>
     <string name="vmos_preset_lite">Лесно / малку RAM</string>
     <string name="lib_title">Библиотека на фирмвер</string>
-    <string name="lib_empty">Сè уште нема фирмвер: увезете датотека со фирмвер за да ја создадете првата машина.</string>
+    <string name="lib_empty">Сѐ уште нема фирмвер: увезете датотека со фирмвер за да ја создадете првата машина.</string>
     <string name="new_machine">Нова машина</string>
     <string name="reset_data">Ресетирај податоци</string>
     <string name="reset_title">Да се ресетира „%1$s“?</string>
@@ -489,7 +485,7 @@
     <string name="reset_running">Прво изгасете го активниот систем.</string>
     <string name="vs_nav_compact">Компактна лента</string>
     <string name="vs_nav_compact_sub">Помали копчиња, повеќе простор за екранот.</string>
-    <string name="nav_dpad">Трекбол</string>
+    <string name="nav_dpad">Топче за следење</string>
     <string name="m_reset_menu_pos">Ресетирај го копчето за мени</string>
     <string name="as_led">Светло за известувања</string>
     <string name="as_led_sub">Прикажи го LED-от на гостинскиот телефон над екранот</string>
@@ -498,7 +494,7 @@
     <string name="th_group_plain">Едноставни теми</string>
     <string name="th_group_skins">Теми со изглед на уред (од @regectt)</string>
     <string name="th_group_custom">Прилагодени теми</string>
-    <string name="th_custom_empty">Сè уште нема прилагодени теми. Допрете „Нова тема“ за да создадете или увезете датотека .aetheme. Едноставните теми и изгледите на уредите не можат да се менуваат: дуплирајте една за да ја уредите.</string>
+    <string name="th_custom_empty">Сѐ уште нема прилагодени теми. Допрете „Нова тема“ за да создадете или увезете датотека .aetheme. Едноставните теми и изгледите на уредите не можат да се менуваат: дуплирајте една за да ја уредите.</string>
     <string name="th_expand">Прошири список</string>
     <string name="th_collapse">Собери список</string>
     <string name="vs_art_boot_image">Користи ART boot слика (Android 14+)</string>
@@ -562,7 +558,7 @@
     <string name="vs_soc">Чип (SoC) што го гледа гостинот</string>
     <string name="vs_soc_sub">Се запишува во /proc/cpuinfo и /sys/devices/soc0 и во својствата ro.board.platform (секоја верзија на Android) и ro.soc.model / ro.soc.manufacturer (Android 12+). Бројот на јадра и фреквенциите на CPU го следат. Се применува по целосно рестартирање на виртуелната машина.</string>
     <string name="vs_soc_default">Стандардно (%1$s)</string>
-    <string name="vs_soc_host">Овој уред (овој телефон)</string>
+    <string name="vs_soc_host">Стандардно</string>
     <string name="vs_soc_custom">Сопствено</string>
     <string name="vs_soc_preset">Готов сет</string>
     <string name="vs_soc_preset_title">Изберете чип</string>
@@ -586,4 +582,441 @@
     <string name="vs_gl_trace_sub">Држи во меморија последните 16 000 повици на GPU-мостот, со GL грешката и состојбата на секое цртање, и ги додава во извозот на дневникот како gl-trace.txt. Малку го забавува цртањето, па обично нека биде исклучено. Отворете го екранот што се црта погрешно, потоа извезете ги дневниците. Се применува при следното стартување.</string>
     <string name="vs_folder_share">Споделување папка</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Дополнителни својства при подигање</string>
+    <string name="vs_boot_props_sub">Еден key=value по ред, се предава на системот при подигање како bootloader на телефон (MIUI избира по нив име, регион, позадини и прединсталирани апликации). Копирајте ги од вистинскиот телефон со getprop, на пр. ro.boot.hwc, ro.boot.hwversion и ro.boot.product.hardware.sku. Се применува при следното подигање.</string>
+    <string name="vs_wifi_network_n">Мрежа %1$d</string>
+    <string name="vs_wifi_extra_dup">Ова име веќе го користи друга мрежа</string>
+    <string name="vs_wifi_extra_remove">Отстрани</string>
+    <string name="vs_wifi_count">Број на мрежи</string>
+    <string name="vs_wifi_count_sub">+ додава мрежа на крајот, − ја отстранува последната</string>
+    <string name="vs_wifi_security">Безбедност</string>
+    <string name="vs_wifi_sec_none">Нема (отворена)</string>
+    <string name="vs_wifi_secure_sub">8–63 знаци</string>
+    <string name="vs_wifi_password_need">Користете 8–63 знаци</string>
+    <string name="vs_wifi_auto">Поврзи се автоматски</string>
+    <string name="vs_wifi_auto_sub">Се поврзува со првата мрежа при подигање. Исклучено: VM стартува без Wi-Fi (без интернет) додека не се поврзете со некоја во неговите поставки. Промените на мрежите важат додека VM работи.</string>
+    <string name="vs_wifi_speed">Ограничување на брзината</string>
+    <string name="vs_wifi_speed_hint">на пр. 50</string>
+    <string name="vs_wifi_speed_none">Без ограничување</string>
+    <string name="vs_wifi_speed_set">Брзина на врската %1$s</string>
+    <string name="vs_wifi_speed_error">Внесете број (до 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Ова е A/B ажурирање (payload.bin). За да се обнови старата слика %1$s апликацијата бара целосен firmware од кој е увезен овој VM (неговиот OTA zip или payload.bin). Само се чита и бара слободен простор додека трае ажурирањето.</string>
+    <string name="vs_ota_pick_base">Изберете основен firmware…</string>
+    <string name="vs_ota_base_chosen">Избран основен firmware (допрете за промена)</string>
+    <string name="vs_wifi_band">Фреквенциски опсег</string>
+    <string name="vs_wifi_standard">Wi-Fi стандард</string>
+    <string name="ota_auto_title">Ажурирање на системот</string>
+    <string name="ota_auto_preparing">Проверка на пакетот за ажурирање…</string>
+    <string name="ota_auto_working">Инсталирање на ажурирањето… %1$s</string>
+    <string name="ota_auto_failed_title">Ажурирањето не можеше да се инсталира</string>
+    <string name="ota_auto_failed">%1$s\n\nСистемот остана непроменет.</string>
+    <string name="ota_auto_boot">Стартувај систем</string>
+    <string name="ota_auto_recovery">Отвори recovery</string>
+    <string name="th_brand_other">Други брендови</string>
+    <string name="sk_dpi">Густина (dpi)</string>
+    <string name="sk_dpi_sub">Празно = автоматски: вистинскиот телефон по кој е именуван овој skin, инаку проценка од големината.</string>
+    <string name="sk_dpi_auto">Празно = автоматски (%1$d dpi за оваа големина).</string>
+    <string name="sk_cutout">Исечок за камера</string>
+    <string name="sk_cutout_none">Нема</string>
+    <string name="sk_cutout_notch">Засек (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Дупка во средина (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Дупка лево (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Капков засек</string>
+    <string name="sk_overlay_pick">Слика за преклопување…</string>
+    <string name="sk_overlay_remove">Отстрани преклопување</string>
+    <string name="sk_overlay_note">PNG со проѕирни области, растегната преку екранот на системот на овој skin и нацртана по исечокот. Само цртеж: системот сѐ уште го гледа целиот екран.</string>
+    <string name="nav_dock">Прицврсти ја лебдечката лента со копчиња</string>
+    <string name="vs_sec_emulation">Емулација</string>
+    <string name="vs_sec_memory">Меморија</string>
+    <string name="vs_sec_os_behavior">Однесување на ОС</string>
+    <string name="vs_sec_hardware">Хардвер</string>
+    <string name="vs_sec_os_image">Слика на ОС</string>
+    <string name="vs_sec_input">Влез</string>
+    <string name="vs_sec_debug">Дебагирање</string>
+    <string name="vs_vpn">VPN апликации</string>
+    <string name="vs_vpn_sub">Дозволува VPN апликацијата внатре во системот да создаде свој тунел. Додека тунелот е активен, TCP, UDP и DNS (IPv4 и IPv6) одат низ него. Исклучено додека е вклучен HTTP дебагерот. Се применува при следното целосно стартување.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Автоматски</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="vs_vulkan">Vulkan рендерер</string>
+    <string name="vs_vulkan_sub">Им дава на 64-битните гости со Android 7.0+ драјвер Vulkan 1.0 што работи на GPU-то на телефонот. Експериментално. Важи при следното стартување.</string>
+    <string name="vs_wifi_emulated_ssid_sub">До 32 единици UTF-16 или 96 бајти UTF-8 за некои имиња во Unicode</string>
+    <string name="m_sms_sender_hint">Внесете телефонски број или име на испраќач. Имињата што ги надминуваат ограничувањата на модемот одат директно во приемното сандаче на гостинот.</string>
+    <string name="m_sms_inbox_saved">SMS е додадена во приемното сандаче на гостинот</string>
+    <string name="vs_sd">SD картичка</string>
+    <string name="vs_sd_off">Исклучено (само споделена папка)</string>
+    <string name="vs_sd_dir">Папка на домаќинот</string>
+    <string name="vs_sd_img">Слика на диск (.img)</string>
+    <string name="vs_sd_sub">Мемориска картичка со избрана големина, поддржана од папка на телефонот (стандардно AEmuPlus-SD во складот на телефонот). Слободниот простор никогаш не е поголем од тој што телефонот навистина го има, а искористено = големина − слободно: кога телефонот е полн 254 од 256 GB, картичка од 16 GB покажува 14 од 16 GB искористено. Важи по целосно рестартирање на ВМ.</string>
+    <string name="vs_sd_dir_label">Папка на телефонот</string>
+    <string name="vs_sd_size">Големина на картичката</string>
+    <string name="vs_sd_custom">Прилагодено</string>
+    <string name="vs_sd_custom_hint">Прилагодена големина (GB)</string>
+    <string name="vs_sd_brand">Бренд на картичката</string>
+    <string name="vs_sd_brand_sub">Производителот што го пријавува картичката (ID на производител, OEM ID и име на производ во /sys).</string>
+    <string name="vs_sd_kind">Тип на картичка</string>
+    <string name="vs_sd_kind_auto">По големина</string>
+    <string name="vs_sd_kind_sub">SD, SDHC или SDXC. По големина: SD до 2 GB, SDHC до 32 GB, SDXC над тоа.</string>
+    <string name="vs_camera_custom">Прилагодени спецификации на камерата</string>
+    <string name="vs_camera_custom_sub">Исклучено: се пренесува сѐ што нудат камерите на телефонот. Вклучено: поставете ја секоја камера подолу. Вредност под онаа на телефонот се пријавува и дава помалку; вредност над неа се пријавува како што е поставена и го дава максимумот што телефонот може. Празно = сопствената вредност на телефонот.</string>
+    <string name="vs_camera_none">Не е пронајдена камера на домаќинот (или дозволата за камера сѐ уште не е дадена)</string>
+    <string name="vs_camera_rear">Задна</string>
+    <string name="vs_camera_front">Предна</string>
+    <string name="vs_camera_summary">Фотографии до %1$s MP (%2$s), преглед %3$s, видео %4$s, %5$d fps, зум до %6$.1f×</string>
+    <string name="vs_camera_photo">Големина на фотографија (до)</string>
+    <string name="vs_camera_preview">Големина на преглед</string>
+    <string name="vs_camera_video">Големина на видео</string>
+    <string name="vs_camera_fps">Брзина на кадри (до)</string>
+    <string name="vs_camera_zoom">Зум (до)</string>
+    <string name="vs_camera_host_auto">Домаќин (автоматски)</string>
+    <string name="vs_camera_same_preview">Како прегледот</string>
+    <string name="vs_camera_host_value">Домаќин: %1$s</string>
+    <string name="vs_camera_modules">Модули на камерата</string>
+    <string name="vs_camera_lens">Камера %1$d · %2$s (објектив на домаќинот %3$s)</string>
+    <string name="vs_camera_gives">(телефонот дава %1$s)</string>
+    <string name="vs_camera_custom_value">Прилагодено</string>
+    <string name="vs_camera_host_details">Камера на телефонот</string>
+    <string name="vs_camera_d_res">Резолуција %1$s MP · макс. резолуција %2$s MP</string>
+    <string name="vs_camera_d_aperture">Бленда f/%1$s</string>
+    <string name="vs_camera_d_focal">Фокусна далечина %1$s mm (еквивалент 35 mm: %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Сензор %1$s × %2$s mm, дијагонала %3$s mm, пиксел ~%4$s µm</string>
+    <string name="vs_camera_d_view">Агол на гледање %1$s° (дијаг.), %2$s° (хор.) · кроп фактор %3$s×</string>
+    <string name="vs_camera_d_focus">Режими на фокусирање: %1$s</string>
+    <string name="vs_camera_d_zoom">Зум до %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Филтер на боја %1$s · ориентација %2$d° · блиц %3$s</string>
+    <string name="vs_camera_d_video">Видео до %1$s</string>
+    <string name="vs_camera_d_level">Ниво на Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Пренесено на гостинот: %1$s</string>
+    <string name="vs_camera_d_formats_host">Само на телефонот (сѐ уште не е пренесено): %1$s</string>
+    <string name="vs_camera_yes">да</string>
+    <string name="vs_camera_no">не</string>
+    <string name="vs_camera_aperture">Бленда (f-број)</string>
+    <string name="vs_camera_focal">Фокусна далечина (mm)</string>
+    <string name="vs_camera_sensor_w">Ширина на сензорот (mm)</string>
+    <string name="vs_camera_iso_min">ISO, најнизок</string>
+    <string name="vs_camera_iso_max">ISO, највисок</string>
+    <string name="vs_camera_cfa">Филтер на боја</string>
+    <string name="vs_camera_orientation">Ориентација на сензорот</string>
+    <string name="vs_camera_flash">Блиц</string>
+    <string name="vs_camera_level">Пријавено хардверско ниво на Camera2</string>
+    <string name="vs_camera_level_auto">Што почитува оваа камера (ограничено)</string>
+    <string name="vs_camera_focus_modes">Режими на фокусирање</string>
+    <string name="vs_fingerprint">Сензор за отпечаток од прст</string>
+    <string name="vs_fingerprint_sub">Емулира сензор за отпечаток од прст во гостинот за апликации што користат BiometricPrompt и FingerprintManager.</string>
+    <string name="m_fingerprint">Сензор за отпечаток од прст</string>
+    <string name="m_fingerprint_hint">Симулирајте допир на сензорот за отпечаток од прст за биометриска автентикација во апликациите на гостинот.</string>
+    <string name="m_fingerprint_id">ID на прст</string>
+    <string name="m_fingerprint_match">Допир (совпаѓање)</string>
+    <string name="m_fingerprint_reject">Допир (одбивање)</string>
+    <string name="m_fingerprint_enroll">Регистрирај прст</string>
+    <string name="m_fingerprint_remove">Исчисти ги отпечатоците</string>
+    <string name="m_fingerprint_match_sent">Испратен допир со совпаѓање за прст %1$d</string>
+    <string name="m_fingerprint_reject_sent">Испратен настан на непрепознаен допир</string>
+    <string name="m_fingerprint_enrolled">Регистриран прст %1$d</string>
+    <string name="m_fingerprint_removed">Избришан прст %1$d</string>
+    <string name="vs_scale_1x">Скалирање на пиксели 1×</string>
+    <string name="vs_scale_1x_sub">Ја прикажува ВМ во конфигурираната големина на пиксели (физички пиксели 1:1) без развлекување, намалувајќи само ако прозорецот е помал. Се игнорира додека е активна обвивка на уред.</string>
+    <string name="m_fold_screen">Преклоплив екран</string>
+    <string name="m_fold_title">Положба на преклопливиот екран</string>
+    <string name="m_fold_unfolded">Расклопен (рамен)</string>
+    <string name="m_fold_half">Полуотворен (Flex)</string>
+    <string name="m_fold_closed">Преклопен (затворен)</string>
+    <string name="m_fold_simulated">Положба на преклопливиот уред: %1$s</string>
+    <string name="sk_hide_led">Скриј LED</string>
+    <string name="sk_show_led">Прикажи LED</string>
+    <string name="vs_sec_all">Сите</string>
+    <string name="vs_expand">Прошири го менито</string>
+    <string name="vs_contract">Собери го менито</string>
+    <string name="vs_resize">Повлечете за промена на големината на прозорецот</string>
+    <string name="vs_columns">Колони</string>
+    <string name="vs_col_auto">Автоматски</string>
+    <string name="vs_col_n">Колони: %1$d</string>
+    <string name="m_gps">GPS менаџер</string>
+    <string name="vs_gps">Емулиран GPS</string>
+    <string name="vs_gps_sub">Му дава на гостинот GPS-приемник и додава GPS менаџер во менито ⋮: внесувајте координати, изберете точка на мапата или оставете ја положбата да се движи додека ВМ работи. Апликациите добиваат вистинско GPS-определување со сателити и NMEA, а не лажна локација. Ако пријават дека нема GPS, вклучете Локација во гостинот. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">GPS-приемникот на гостинот е поврзан.</string>
+    <string name="gps_guest_waiting">Се чека GPS-приемникот на гостинот (се поврзува откако гостинот ќе се подигне).</string>
+    <string name="gps_now">Гостинот е на %1$s</string>
+    <string name="gps_lat">Географска ширина</string>
+    <string name="gps_lon">Географска должина</string>
+    <string name="gps_alt">Надморска височина (m)</string>
+    <string name="gps_acc">Точност (m)</string>
+    <string name="gps_apply">Постави положба</string>
+    <string name="gps_map">Избери на мапата</string>
+    <string name="gps_paste">Залепи</string>
+    <string name="gps_paste_bad">Привремената меморија нема координати. Користете „ширина, должина“, степени-минути-секунди или врска до мапа.</string>
+    <string name="gps_places">Места</string>
+    <string name="gps_signal">GPS сигнал</string>
+    <string name="gps_signal_sub">Исклучено: гостинот не добива определувања, како во тунел или подрум.</string>
+    <string name="gps_move">Движење</string>
+    <string name="gps_heading">Насока (°, 0 = север)</string>
+    <string name="gps_start">Почни</string>
+    <string name="gps_stop">Стопирај</string>
+    <string name="gps_moving">Движење: насока %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Одење</string>
+    <string name="gps_pace_run">Трчање</string>
+    <string name="gps_pace_bike">Велосипед</string>
+    <string name="gps_pace_city">Град</string>
+    <string name="gps_pace_highway">Автопат</string>
+    <string name="gps_pace_train">Воз</string>
+    <string name="gps_err_range">Ширината мора да биде −90…90, должината −180…180, точноста 0…5000 m, височината број или празно.</string>
+    <string name="gps_err_heading">Насоката е број од 0 до 360.</string>
+    <string name="gps_log">Активност</string>
+    <string name="gps_log_empty">Сѐ уште ништо.</string>
+    <string name="gps_copy">Копирај</string>
+    <string name="gps_clear">Исчисти</string>
+    <string name="gps_log_typed">положбата е внесена</string>
+    <string name="gps_log_map">избрано на мапата</string>
+    <string name="gps_map_title">Изберете локација</string>
+    <string name="gps_map_hint">Допрете ја мапата за да ставите игла. Сино: каде е гостинот.</string>
+    <string name="gps_map_picked">Игла на %1$s</string>
+    <string name="gps_map_use">Користи ја оваа локација</string>
+    <string name="gps_map_online">Улична мапа</string>
+    <string name="gps_map_attr_online">© соработници на OpenStreetMap. Плочките се кешираат на телефонот; контурите работат без интернет.</string>
+    <string name="gps_map_attr_offline">Контури без интернет: Natural Earth (јавен домен). Вклучете ја уличната мапа за детали.</string>
+    <string name="m_nfc">NFC менаџер</string>
+    <string name="vs_nfc">Емулиран NFC</string>
+    <string name="vs_nfc_sub">Му дава на гостинот NFC адаптер и додава NFC менаџер во менито ⋮: хранете го со виртуелни ознаки или со сопствениот читач на телефонот. Android 4.4–13. Се применува при следното целосно подигање.</string>
+    <string name="nfc_mode_emulated">Емулирано</string>
+    <string name="nfc_mode_host">NFC на телефонот</string>
+    <string name="nfc_mode_emulated_hint">Составете виртуелна ознака, принесете ја до гостинот и гледајте што гостинот прави со неа.</string>
+    <string name="nfc_mode_host_hint">Принесете вистинска ознака до задната страна на телефонот; гостинот ја чита, пишува на неа и комуницира со неа.</string>
+    <string name="nfc_guest_linked">NFC услугата на гостинот е поврзана.</string>
+    <string name="nfc_guest_waiting">Се чека NFC услугата на гостинот (се стартува со системот).</string>
+    <string name="nfc_guest_adapter">NFC во гостинот е вклучен</string>
+    <string name="nfc_host_none">Овој телефон нема NFC читач.</string>
+    <string name="nfc_host_off">NFC е исклучен на телефонот.</string>
+    <string name="nfc_host_on">NFC на телефонот е вклучен: ознаките се читаат додека овој прозорец е отворен.</string>
+    <string name="nfc_open_settings">Отвори поставки за NFC</string>
+    <string name="nfc_allow_writes">Дозволи му на гостинот да пишува на ознаките на телефонот</string>
+    <string name="nfc_allow_writes_sub">Стандардно исклучено: апликација на гостинот би можела да пребрише вистинска картичка. Правењето ознака само за читање никогаш не е дозволено.</string>
+    <string name="nfc_tag_type">Ознака</string>
+    <string name="nfc_kind_ntag">NTAG215 (тип 2)</string>
+    <string name="nfc_kind_type4">Тип 4</string>
+    <string name="nfc_kind_isodep">ISO-DEP картичка</string>
+    <string name="nfc_kind_blank">Празна</string>
+    <string name="nfc_c_text">Текст</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">MIME тип</string>
+    <string name="nfc_c_payload">Содржина</string>
+    <string name="nfc_c_hex">Суров NDEF (hex)</string>
+    <string name="nfc_aar">Запис на Android апликација (пакет)</string>
+    <string name="nfc_aar_hint">Незадолжително: Android ја отвора оваа апликација кога ќе се прочита ознаката</string>
+    <string name="nfc_script">APDU скрипта</string>
+    <string name="nfc_script_hint">префикс на команда = одговор, hex, по една во ред; * одговара на сѐ друго</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Оставете празно за случаен</string>
+    <string name="nfc_err_hex">Овој hex не е важечка NDEF порака.</string>
+    <string name="nfc_err_uid">UID мора да биде %1$d бајти hex.</string>
+    <string name="nfc_tap">Допри</string>
+    <string name="nfc_hold">Држи</string>
+    <string name="nfc_remove">Отстрани ознака</string>
+    <string name="nfc_beam_out">Beam: побарај од гостинот да испрати</string>
+    <string name="nfc_beam_in">Beam: испрати до гостинот</string>
+    <string name="nfc_in_range">Во дофат: %1$s, UID %2$s</string>
+    <string name="nfc_log">Активност</string>
+    <string name="nfc_log_empty">Сѐ уште ништо. Овде се појавува излезот на гостинот (што пишува, испраќа или го прашува ознаката).</string>
+    <string name="nfc_copy">Копирај</string>
+    <string name="nfc_clear">Исчисти</string>
+    <string name="submit_ip_locked_text">Оваа веб-страница ги врзува преземањата за една IP-адреса. Врската можеби работи за вас, но никој друг не може да ја преземе датотеката, па не можеме да го обработиме поднесокот.\n\nПрикачете го ROM-от на место со јавна директна врска. Препорачуваме archive.org.</string>
+    <string name="submit_ip_locked_title">Оваа врска не може да се користи</string>
+    <string name="vi_gamepad">Гејмпед</string>
+    <string name="vi_gamepad_left_stick">Лев стик</string>
+    <string name="vi_gamepad_right_stick">Десен стик</string>
+    <string name="vi_gamepad_sub">Регистрира надворешен контролер за игри (AEmulator Gamepad) во гостинот, како гејмпед да е приклучен на телефонот, и додава на лентата за навигација копче што отвора лебдечки контролер: крстач, A, B, X, Y, L1, R1, аналогни чкрапала L2 и R2, L3, R3, Select, Mode, Start и два аналогни стика. Со него управува и физички контролер поврзан со овој телефон. Тоа е посебен уред, па допирот и копчињата продолжуваат да работат и може да се комбинира со другите начини на внесување. Потребен е Android 3.1 или понов и целосно рестартирање на ВМ.</string>
+    <string name="vi_gamepad_title">Гејмпед</string>
+    <string name="vi_gamepad_toggle">Гејмпед</string>
+    <string name="vkd_automatic">Врати на автоматски</string>
+    <string name="vkd_cancel">Откажи</string>
+    <string name="vkd_extensions">Проширувања</string>
+    <string name="vkd_extensions_hint">Проширување што GPU на телефонот не го поддржува се изоставува дури и ако е штиклирано.</string>
+    <string name="vkd_hwui_gl">⚠ Со овие поставки HWUI ќе работи преку GL.</string>
+    <string name="vkd_instance">Проширување на инстанца</string>
+    <string name="vkd_required">Потребно за hwui на Vulkan</string>
+    <string name="vkd_save">Зачувај</string>
+    <string name="vkd_save_failed">Поставките на драјверот не можеа да се зачуваат.</string>
+    <string name="vkd_sub">Верзија и проширувања што ги гледа гостинот. Зачувани за овој систем, се користат од следното стартување.</string>
+    <string name="vkd_title">Уредувач на Vulkan драјверот</string>
+    <string name="vkd_version">Пријавена верзија: %1$s</string>
+    <string name="vkd_version_hint">Сивите верзии не се достапни за оваа верзија на Android (мостот не ја имплементира 1.4). На телефон без Vulkan 1.3 драјвер, верзиите 1.2 и 1.3 се прикажуваат како 1.1. Поместувањето на лизгачот ја ресетира листата подолу.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Исклучен</string>
+    <string name="vs_selinux_disabled_sub">Јадрото на гостинот воопшто нема SELinux: нема политика ни ознаки. За фирмвер што подобро се подига без него. Важи по целосно рестартирање на ВМ.</string>
+    <string name="vs_selinux_enforcing">Присилен</string>
+    <string name="vs_selinux_enforcing_sub">Политиката навистина се спроведува, како на телефон од продавница. Построго е од условите во кои е тестирана емулацијата, па некои апликации или услуги може да бидат одбиени. Важи по целосно рестартирање на ВМ.</string>
+    <string name="vs_selinux_permissive">Дозволувачки</string>
+    <string name="vs_selinux_permissive_sub">SELinux политиката на самиот фирмвер се вчитува и проверува, но ништо не се одбива; прекршувањата само се евидентираат. Важи по целосно рестартирање на ВМ.</string>
+    <string name="storage_ignore_title">Дали сте сигурни дека сакате да игнорирате?</string>
+    <string name="storage_ignore_text">Ова може да предизвика неочекувани проблеми</string>
+    <string name="import_retry">Обиди се повторно</string>
+    <string name="import_retry_missing">Не може повторно: %1$s повеќе не постои. Започнете го увозот одново од датотеката или каталогот.</string>
+    <string name="vs_socks">Прокси</string>
+    <string name="vs_socks_sub">Ги праќа TCP врските на гостинот преку прокси: SOCKS5, HTTP (CONNECT) или HTTPS (CONNECT преку TLS; сертификатот на проксито се проверува). Имињата ги разрешува проксито, а не овој телефон. UDP, ICMP и IPv6 не одат преку него (UDP и IPv6 излегуваат директно). HTTP и HTTPS проксиња користат Basic најава. Работи заедно со HTTP дебагерот и VPN апликации: додека има активен VPN тунел, сообраќајот на гостинот оди во тунелот. Се применува при следното целосно стартување.</string>
+    <string name="vs_socks_host">Адреса на прокси</string>
+    <string name="vs_socks_need_host">Внесете име на хост или IP адреса на проксито.</string>
+    <string name="vs_socks_port">Порта на прокси</string>
+    <string name="vs_socks_need_port">Внесете порта од 1 до 65535.</string>
+    <string name="vs_socks_user">Корисничко име (незадолжително)</string>
+    <string name="vs_socks_pass">Лозинка</string>
+    <string name="vs_a32jit">A32 JIT за 32-битни програми (експериментално)</string>
+    <string name="vs_a32jit_sub">Извршува 32-битен ARM код со нов JIT наместо преведувачот на QEMU. Исклучете ако апликациите паѓаат или се однесуваат погрешно. Се применува при следното стартување.</string>
+    <string name="vs_vr_headset">VR слушалки</string>
+    <string name="vs_vr_headset_sub">Емулира VR слушалки поврзани со VM. Ја поставува состојбата на sysfs прекинувачите за VR док и слушалки и системските својства.</string>
+    <string name="m_vr_headset">Управувач со VR слушалки</string>
+    <string name="vr_connected">VR слушалките се поврзани</string>
+    <string name="vr_connected_sub">Поврзи или исклучи ги емулираните VR слушалки</string>
+    <string name="vr_type_title">Модел на VR слушалки</string>
+    <string name="vr_status_connected">Поврзано како %1$s</string>
+    <string name="vr_status_disconnected">VR слушалките се исклучени</string>
+    <string name="vs_samsung_dex">Емулирај Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Додава опција Samsung DeX во менито ⋮ на VM за вклучување и исклучување на DeX врската и избор меѓу DeX Station, DeX Pad, безжичен DeX или врска со монитор.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX е поврзан</string>
+    <string name="dex_connected_sub">Поврзи или исклучи емулиран Samsung DeX</string>
+    <string name="dex_type_title">Вид врска</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Безжичен DeX</string>
+    <string name="dex_type_monitor">Врска со монитор</string>
+    <string name="dex_status_connected">Поврзано преку %1$s</string>
+    <string name="dex_status_disconnected">DeX е исклучен</string>
+    <string name="vs_desktop_mode">Емулирај работен режим на Android</string>
+    <string name="vs_desktop_mode_sub">Додава во менито ⋮ на VM прекинувач за вклучување и исклучување на работниот режим на Android. Достапно на Android 16 QPR3 (SDK 36.1) или понов.</string>
+    <string name="m_desktop_mode_on">Вклучи работен режим</string>
+    <string name="m_desktop_mode_off">Исклучи работен режим</string>
+    <string name="m_desktop_mode_enabled_toast">Работниот режим на Android е вклучен</string>
+    <string name="m_desktop_mode_disabled_toast">Работниот режим на Android е исклучен</string>
+    <string name="nfc_send_to_vm">Испрати до активна VM</string>
+    <string name="target_vm">Целна VM</string>
+    <string name="this_vm_current">Оваа VM (тековна)</string>
+    <string name="vm_slot_target_label">Слот %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS е испратен до целната VM</string>
+    <string name="m_call_sent_to_vm">Повикот е испратен до целната VM</string>
+    <string name="vs_sim_autoroute_intervm">Автоматски насочувај повици и SMS меѓу VM</string>
+    <string name="vs_sim_autoroute_intervm_sub">Кога ѕвоните или праќате SMS на телефонски број поставен во друга активна VM, дејството автоматски се насочува кон неа</string>
+    <string name="import_view_log">Прикажи дневник</string>
+    <string name="import_log_title">Дневник на увоз</string>
+    <string name="import_log_copy">Копирај</string>
+    <string name="import_log_share">Сподели</string>
+    <string name="import_log_close">Затвори</string>
+    <string name="import_log_copied">Дневникот е копиран</string>
+    <string name="cap_section">Слики од екран и снимки</string>
+    <string name="cap_section_sub">Каде се зачувуваат датотеките од екранот на машината. Се избира одделно за слики и за снимки.</string>
+    <string name="cap_screenshots_title">Папка за слики од екран</string>
+    <string name="cap_videos_title">Папка за снимки од екран</string>
+    <string name="cap_machine">машина</string>
+    <string name="cap_mode_phone">Телефонот (стандардно)</string>
+    <string name="cap_mode_guest">Сопствена папка на машината</string>
+    <string name="cap_mode_custom">Приспособена папка</string>
+    <string name="cap_custom_label">Патека на папката</string>
+    <string name="cap_custom_empty">Приспособена папка (не е поставена)</string>
+    <string name="cap_custom_hint">Патека во меморијата на телефонот, на пр. /sdcard/DCIM/Emulator. Или допрете Прелистај и задржете на папка за да ја изберете.</string>
+    <string name="cap_browse">Прелистај…</string>
+    <string name="cap_fallback_note">Ако во избраната папка не може да се запишува, се користи стандардната папка на телефонот.</string>
 </resources>

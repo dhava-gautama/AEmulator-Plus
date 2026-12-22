@@ -142,7 +142,7 @@
     <string name="vs_strace">Gjurmo thirrjet e sistemit të shërbimeve</string>
     <string name="vs_strace_sub">Emra shërbimesh të ndarë me presje, p.sh. mediaserver,zygote. I ngadalëson ato shërbime dhe e shkruan gjurmën në regjistrat e tyre. Aplikohet në nisjen e radhës.</string>
     <string name="vs_wifi">Rrjeti Wi-Fi</string>
-    <string name="vs_wifi_sub">E shfaq internetin e pritësit te VM-ja si rrjet Wi-Fi të lidhur në vend të Ethernet-it. Android 2.3, 4.0–17 (8–17: eksperimentale). Aplikohet në nisjen e radhës.</string>
+    <string name="vs_wifi_sub">E shfaq internetin e pritësit te VM-ja si rrjet Wi-Fi të lidhur në vend të Ethernet-it. Android 1.0–17 (8–17: eksperimentale). Aplikohet në nisjen e radhës.</string>
     <string name="vs_wifi_ssid">Emri i rrjetit (SSID)</string>
     <string name="vs_wifi_ssid_sub">Deri në 32 bajt</string>
     <string name="vs_wifi_ssid_error">Emri i rrjetit nuk mund të jetë bosh</string>
@@ -202,7 +202,7 @@
     <string name="vs_ota_done">U përditësua në %1$s (%2$d skedarë të arnuar, %3$d të shtuar, %4$d të hequr).</string>
     <string name="vs_ota_failed">OTA nuk u instalua: %1$s</string>
     <string name="m_adb">ADB përmes rrjetit</string>
-    <string name="m_shell">ADB shell</string>
+    <string name="m_shell">Guaska ADB</string>
     <string name="m_shell_hint">Root shell i firmware-it. Shkruani një komandë (p.sh. ls /sdcard, getprop, pm list packages).</string>
     <string name="m_shell_input">Komanda</string>
     <string name="m_shell_clear">Pastro</string>
@@ -260,7 +260,7 @@
     <string name="vs_sim_no_apn">Ky firmware nuk ka cilësime të të dhënave celulare (APN) për këtë operator, ndaj të dhënat celulare mund të mos lidhen. Thirrjet, SMS-të dhe Wi-Fi nuk preken.</string>
     <string name="vs_sim_number">Numri i telefonit</string>
     <string name="vs_sim_number_sub">Shfaqet te Cilësimet › Rreth telefonit › Statusi</string>
-    <string name="vs_dual_sim">Dual SIM</string>
+    <string name="vs_dual_sim">Dy SIM</string>
     <string name="vs_dual_sim_sub">Një SIM i dytë i rremë. E përdor vetëm firmware-i i ndërtuar për dy SIM (shumë të Samsung dhe MediaTek). Aplikohet në nisjen e radhës.</string>
     <string name="vs_wifi_signal">Fuqia e sinjalit</string>
     <string name="vs_wifi_signal_sub">Vijat që shfaq ikona e Wi-Fi</string>
@@ -470,14 +470,10 @@
     <string name="m_vnc_started">VNC: %1$s, fjalëkalimi %2$s</string>
     <string name="m_record">Regjistro ekranin</string>
     <string name="m_record_stop">Ndalo regjistrimin</string>
-    <string name="vs_native32">Ekzekutim 32-bit me harduer</string>
-    <string name="vs_native32_sub">Ekzekutim i drejtpërdrejtë në CPU (AArch32 EL0) pa përkthyes; rritje e madhe e performancës.</string>
-    <string name="vs_native32_unsupported">CPU i pajisjes sate nuk e mbështet 32-bit me harduer (AArch32 EL0); përdoret përkthimi i QEMU.</string>
     <string name="m_terminal">Terminal</string>
     <string name="vmos_add_title">Shto makinë virtuale</string>
     <string name="vmos_tab_roms">ROM-et e instaluara</string>
     <string name="vmos_preset_title">Profili i performancës</string>
-    <string name="vmos_preset_perf">Performancë</string>
     <string name="vmos_preset_balanced">I balancuar</string>
     <string name="vmos_preset_lite">I lehtë / pak RAM</string>
     <string name="lib_title">Biblioteka e firmuerit</string>
@@ -562,7 +558,7 @@
     <string name="vs_soc">Çipi (SoC) që shfaqet mysafirit</string>
     <string name="vs_soc_sub">Shkruhet në /proc/cpuinfo dhe /sys/devices/soc0, dhe në vetitë ro.board.platform (çdo version Android) dhe ro.soc.model / ro.soc.manufacturer (Android 12+). Numri i bërthamave dhe frekuencat e CPU-së e ndjekin. Zbatohet pas rinisjes së plotë të makinës virtuale.</string>
     <string name="vs_soc_default">Parazgjedhur (%1$s)</string>
-    <string name="vs_soc_host">Kjo pajisje (ky telefon)</string>
+    <string name="vs_soc_host">Parazgjedhur</string>
     <string name="vs_soc_custom">Vetjak</string>
     <string name="vs_soc_preset">Grup i gatshëm</string>
     <string name="vs_soc_preset_title">Zgjidhni çip</string>
@@ -586,4 +582,538 @@
     <string name="vs_gl_trace_sub">Mban në memorie 16 000 thirrjet e fundit të urës GPU, me gabimin GL dhe gjendjen e çdo vizatimi, dhe i shton eksportit të regjistrit si gl-trace.txt. Ngadalëson pak vizatimin, prandaj zakonisht lëre të fikur. Hapni ekranin që vizatohet gabimisht, më pas eksportoni regjistrat. Zbatohet në nisjen tjetër.</string>
     <string name="vs_folder_share">Ndarja e dosjes</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Vetitë shtesë të nisjes</string>
+    <string name="vs_boot_props_sub">Një key=value për rresht, i jepet sistemit në nisje siç bën bootloader-i i telefonit (MIUI zgjedh prej tyre emrin, rajonin, sfondet dhe aplikacionet e parainstaluara). Kopjojini nga telefoni i vërtetë me getprop, p.sh. ro.boot.hwc, ro.boot.hwversion dhe ro.boot.product.hardware.sku. Zbatohet në nisjen tjetër.</string>
+    <string name="vs_wifi_network_n">Rrjeti %1$d</string>
+    <string name="vs_wifi_extra_dup">Ky emër përdoret tashmë nga një rrjet tjetër</string>
+    <string name="vs_wifi_extra_remove">Hiq</string>
+    <string name="vs_wifi_count">Numri i rrjeteve</string>
+    <string name="vs_wifi_count_sub">+ shton një rrjet në fund, − heq të fundit</string>
+    <string name="vs_wifi_security">Siguria</string>
+    <string name="vs_wifi_sec_none">Asnjë (e hapur)</string>
+    <string name="vs_wifi_secure_sub">8–63 karaktere</string>
+    <string name="vs_wifi_password_need">Përdorni 8–63 karaktere</string>
+    <string name="vs_wifi_auto">Lidhu automatikisht</string>
+    <string name="vs_wifi_auto_sub">Lidhet me rrjetin e parë në nisje. Joaktiv: VM niset pa Wi-Fi (pa internet) derisa të lidheni me një në cilësimet e tij. Ndryshimet e rrjeteve zbatohen gjatë punës së VM.</string>
+    <string name="vs_wifi_speed">Kufi i shpejtësisë</string>
+    <string name="vs_wifi_speed_hint">p.sh. 50</string>
+    <string name="vs_wifi_speed_none">Pa kufi</string>
+    <string name="vs_wifi_speed_set">Shpejtësia e lidhjes %1$s</string>
+    <string name="vs_wifi_speed_error">Shkruani një numër (deri në 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Ky është një përditësim A/B (payload.bin). Për të rindërtuar imazhin e vjetër %1$s aplikacioni ka nevojë për firmware-in e plotë nga i cili u importua ky VM (zip OTA ose payload.bin i tij). Vetëm lexohet dhe kërkon hapësirë të lirë gjatë përditësimit.</string>
+    <string name="vs_ota_pick_base">Zgjidh firmware-in bazë…</string>
+    <string name="vs_ota_base_chosen">Firmware-i bazë u zgjodh (trokit për ta ndryshuar)</string>
+    <string name="vs_wifi_band">Brezi i frekuencës</string>
+    <string name="vs_wifi_standard">Standardi Wi-Fi</string>
+    <string name="ota_auto_title">Përditësim i sistemit</string>
+    <string name="ota_auto_preparing">Po kontrollohet paketa e përditësimit…</string>
+    <string name="ota_auto_working">Po instalohet përditësimi… %1$s</string>
+    <string name="ota_auto_failed_title">Përditësimi nuk mundi të instalohej</string>
+    <string name="ota_auto_failed">%1$s\n\nSistemi mbeti si ishte.</string>
+    <string name="ota_auto_boot">Nis sistemin</string>
+    <string name="ota_auto_recovery">Hap recovery</string>
+    <string name="th_brand_other">Marka të tjera</string>
+    <string name="sk_dpi">Dendësia (dpi)</string>
+    <string name="sk_dpi_sub">Bosh = automatik: telefoni i vërtetë me emrin e këtij skin, përndryshe një vlerësim nga madhësia.</string>
+    <string name="sk_dpi_auto">Bosh = automatik (%1$d dpi për këtë madhësi).</string>
+    <string name="sk_cutout">Prerja e kamerës</string>
+    <string name="sk_cutout_none">Asnjë</string>
+    <string name="sk_cutout_notch">Prerje (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Vrimë në qendër (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Vrimë majtas (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Prerje pikë</string>
+    <string name="sk_overlay_pick">Pamja e shtresëzimit…</string>
+    <string name="sk_overlay_remove">Hiq shtresëzimin</string>
+    <string name="sk_overlay_note">Një PNG me zona transparente, e shtrirë mbi ekranin e sistemit të këtij skin dhe e vizatuar pas prerjes. Vetëm vizatim: sistemi vazhdon të shohë gjithë ekranin.</string>
+    <string name="nav_dock">Ankoro shiritin e butonave lundrues</string>
+    <string name="vs_sec_emulation">Emulim</string>
+    <string name="vs_sec_memory">Memoria</string>
+    <string name="vs_sec_os_behavior">Sjellja e OS</string>
+    <string name="vs_sec_hardware">Harduer</string>
+    <string name="vs_sec_os_image">Imazhi i OS</string>
+    <string name="vs_sec_input">Hyrje</string>
+    <string name="vs_sec_debug">Debugim</string>
+    <string name="vs_vpn">Aplikacione VPN</string>
+    <string name="vs_vpn_sub">Lejon një aplikacion VPN brenda sistemit të krijojë tunelin e vet. Sa kohë tuneli është aktiv, TCP, UDP dhe DNS (IPv4 dhe IPv6) kalojnë përmes tij. Joaktiv sa kohë debuggeri HTTP është i ndezur. Zbatohet në nisjen e plotë tjetër.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Automatik</string>
+
+    <string name="setting_btn_export">Eksporto…</string>
+
+    <string name="setting_btn_import">Importo…</string>
+
+    <string name="setting_btn_browse">Shfleto…</string>
+
+    <string name="setting_btn_reset">Rikthe…</string>
+
+    <string name="vm_export_sub">Ruaje këtë VM si një skedar ‎.aessvm‎ që mund ta ruash si kopje rezervë ose ta kalosh në pajisje tjetër. Ju vetë vendosni nëse do të përfshihen sistemi, cilësimet e VM-së dhe të dhënat e përdoruesit.</string>
+
+    <string name="vm_import_settings_sub">Ngarko cilësimet e VM-së nga një skedar ‎.aessvm‎ në këtë VM. Firmware-i dhe të dhënat e këtij VM nuk ndryshojnë.</string>
+
+    <string name="vmf_browse_sub">Shfleto skedarët brenda këtij VM. Kopjoji në pajisjen tënde, shto skedarë prej saj dhe krijo, riemërto ose fshi skedarë dhe dosje.</string>
+
+    <string name="vm_reset_sub">Fshin përgjithmonë aplikacionet e mysafirit, llogaritë, cilësimet dhe të dhënat e brendshme (‎/data‎ dhe ‎/cache‎). Firmware-i, cilësimet e VM-së dhe dosja e përbashkët e kartës SD mbeten. Fike VM-në së pari.</string>
+
+    <string name="vmf_import_host">Importo skedarë nga pajisja</string>
+
+    <string name="vmf_importing">Po importohen skedarë…</string>
+
+    <string name="vmf_import_destination">Skedarët kopjohen në VM në ‎/data/local/tmp‎. Ndaloni së pari të gjitha VM-të që po punojnë.</string>
+
+    <string name="vmf_import_done">U importuan %1$d skedarë.</string>
+
+    <string name="vs_skin">Pamja e ekranit</string>
+
+    <string name="vs_skin_default">Pamja e paracaktuar: %1$s</string>
+
+    <string name="vs_skin_size">Ekrani i paracaktuar i mysafirit: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Rezolucioni i pamjes (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Rezolucioni i pamjes (kjo pamje nuk shënon asnjë)</string>
+
+    <string name="th_vm_title">Pamja për këtë VM</string>
+
+    <string name="th_vm_sub">Zgjidh një pamje pajisjeje vetëm për këtë VM, ose lër të paracaktuarën. Pamja e vendos ekranin e mysafirit në rezolucionin e telefonit ose tabletit që shfaqet.</string>
+
+    <string name="th_vm_default">Pamja e paracaktuar</string>
+
+    <string name="th_vm_default_sub">Tani: %1$s (zgjedhur në cilësimet e aplikacionit)</string>
+
+    <string name="th_default_hint">Kjo është pamja e paracaktuar e çdo VM; një VM mund të mbajë pamjen e vet në cilësimet e tij. Çdo pamje tregon madhësinë e ekranit të mysafirit të pajisjes reale që shfaq.</string>
+
+    <string name="vi_mouse">Miu</string>
+
+    <string name="vi_mouse_sub">Një touchpad i emuluar zëvendëson ekranin me prekje: ekrani bëhet tapeti i miut. Zbatohet në nisjen e plotë tjetër.</string>
+
+    <string name="vi_keyboard_sub">Një tastierë harduerike e emuluar dhe një buton tastiere (ose tastet që vizaton një pamje). Prekja dhe miu mbeten si janë. Zbatohet në nisjen e plotë tjetër.</string>
+
+    <string name="sk_key_mode">Ndërro mënyrën e shfaqjes</string>
+
+    <string name="sk_key_mode_short">Mënyra</string>
+
+    <string name="sk_key_spen">Ndërprerësi S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">Butoni anësor S-Pen</string>
+
+    <string name="sk_key_spen_button_short">Butoni stilolaps</string>
+
+    <string name="sk_keys_keyboard">Tastet e tastierës</string>
+
+    <string name="sk_keys_keypad">Tastet e tastierës numerike</string>
+
+    <string name="sk_keys_gamepad">Tastet e kontrollit të lojës (Xperia Play)</string>
+
+    <string name="sk_keys_back">Kthehu</string>
+
+    <string name="sk_mode_n">Mënyra %1$d</string>
+
+    <string name="sk_mode_add">Shto një mënyrë të dytë shfaqjeje</string>
+
+    <string name="sk_mode_remove">Hiq mënyrën e dytë të shfaqjes</string>
+
+    <string name="sk_pad_sub">Zgjidh një tast, pastaj tërhiq kutinë e verdhë mbi të në foto. Punon përderisa ajo mënyrë e futjes është e ndezur në cilësimet e makinës; dritarja e saj lundruese nuk hapet.</string>
+
+    <string name="sk_help">Ndihmë</string>
+
+    <string name="sk_help_next">Tjetra</string>
+
+    <string name="sk_help_done">Përfunduar</string>
+
+    <string name="sk_help_skip">Kapërce</string>
+
+    <string name="sk_help_page">%1$d nga %2$d</string>
+
+    <string name="sk_help_1_t">1. Shto foton e telefonit</string>
+
+    <string name="sk_help_2_t">2. Rregullo ekranin</string>
+
+    <string name="sk_help_3_t">3. Rezolucioni dhe dendësia</string>
+
+    <string name="sk_help_4_t">4. Tastet në foto</string>
+
+    <string name="sk_help_5_t">5. LED, prerje dhe stil</string>
+
+    <string name="sk_help_6_t">6. Mënyra e dytë e shfaqjes (opsionale)</string>
+
+    <string name="sk_help_1">Prek "Shto PNG të re" (djathtas poshtë) dhe zgjidh një foto telefoni. Një PNG me ekran të tejdukshëm funksionon më mirë. Aplikacioni përpiqet ta gjejë vetë ekranin.</string>
+
+    <string name="sk_help_2">Zona blu është vendi ku shfaqet ekrani i mysafirit. Tërhiqe për ta zhvendosur, tërhiq pikën e bardhë të këndit për të ndryshuar madhësinë. "Gjej ekranin automatikisht" në menynë ⋮ provon përsëri.</string>
+
+    <string name="sk_help_3">Prek "Zgjidh rezolucionin" (majtas poshtë) dhe vendos madhësinë e ekranit dhe dpi që kishte telefoni në foto. Zona blu e mban këtë formë gjatë ndryshimit të madhësisë. Lëre dpi bosh për një vlerë automatike.</string>
+
+    <string name="fb_title_save">Ruaj në një dosje</string>
+
+    <string name="fb_file_name">Emri i skedarit</string>
+
+    <string name="fb_replace_title">Zëvendëso skedarin?</string>
+
+    <string name="fb_replace_text">%1$s ekziston tashmë në këtë dosje. Ta zëvendësoj?</string>
+
+    <string name="fb_replace">Zëvendëso</string>
+
+    <string name="fb_not_writable">Nuk mund të shkruhet në këtë dosje. Zgjidh një tjetër.</string>
+
+    <string name="fb_search_truncated">Po shfaqen %1$d përputhjet e para. Shkruaj më shumë nga emri për të ngushtuar kërkimin.</string>
+
+    <string name="m_install_app">Instalo një aplikacion nga telefoni…</string>
+
+    <string name="m_install_app_sub">Kopjo APK-në e një aplikacioni të instaluar tashmë në këtë telefon në sistem dhe instaloje.</string>
+
+    <string name="m_install_app_title">Zgjidh një aplikacion nga ky telefon</string>
+
+    <string name="m_install_app_search">Kërko aplikacione</string>
+
+    <string name="m_install_app_empty">Nuk u gjet asnjë aplikacion</string>
+
+    <string name="m_install_app_done">%1$s u instalua</string>
+
+    <string name="m_install_app_start">Po instalohet %1$s…</string>
+
+    <string name="m_install_app_no_apk">APK-ja e këtij aplikacioni nuk mund të lexohet</string>
+
+    <string name="m_install_obb">Po kopjohen të dhënat e lojës…</string>
+
+    <string name="m_install_bundle_empty">Nuk u gjet APK i instalueshëm në këtë skedar</string>
+
+    <string name="m_install_bundle_needs_api21">Ky skedar ndahet në disa APK dhe kërkon Android 5.0 ose më të ri</string>
+
+    <string name="m_install_abi_hint">Bibliotekat native të aplikacionit (%1$s) nuk përputhen me këtë sistem, prandaj mund të mos ekzekutohet.</string>
+
+    <string name="catalog_search">Kërko ROM</string>
+
+    <string name="catalog_search_hint">Emri, versioni, autori, përshkrimi</string>
+
+    <string name="catalog_search_close">Mbyll kërkimin</string>
+
+    <string name="catalog_search_clear">Pastro kërkimin</string>
+
+    <string name="catalog_search_empty">Asnjë ROM nuk përputhet me kërkimin.</string>
+
+    <string name="vmf_add_from_device">Shto skedar nga pajisja</string>
+
+    <string name="vmf_replace_from_device">Zëvendëso nga pajisja</string>
+
+    <string name="vmf_replace_confirm_title">Zëvendëso skedarin?</string>
+
+    <string name="vmf_replace_confirm">Zëvendëso «%1$s» në VM me «%2$s» nga pajisja? Përmbajtja e vjetër humbet.</string>
+
+    <string name="vmf_result_added">U shtuan: %1$d. Një emër i zënë mori një numër.</string>
+
+    <string name="vmf_result_replaced">U zëvendësua «%1$s».</string>
+
+    <string name="vmf_working_add">Po shtohet…</string>
+
+    <string name="vmf_working_replace">Po zëvendësohet…</string>
+
+    <string name="sk_help_6">"Shto një mënyrë të dytë shfaqjeje" në menynë ⋮ i jep pamjes një dukje tjetër, për shembull një tastierë të nxjerrë ose një palosshëm të hapur. Ndërro ndërmjet Modalitetit 1 dhe 2 me çipat për të redaktuar secilën, dhe shto një tast "Ndërro mënyrën e shfaqjes" për secilën që VM të mund të ndërrojë. Prek Ruaj kur të mbarosh. Kjo ndihmë është gjithmonë pas ? në krye.</string>
+
+    <string name="vmf_replace_not_file">Vetëm një skedar i rregullt mund të zëvendësohet.</string>
+
+    <string name="vi_xperia_play_sub">Regjistron ndërprerësin e rrëshqitësit të Xperia Play në mysafir dhe shton një buton në shiritin e navigimit që nxjerr dhe fut tastierën numerike. Sa kohë është jashtë, një gamepad lundrues dërgon tastet e tij te mysafiri dhe firmware-i e sheh rrëshqitësin hapur (kyçja anashkalohet). Touchpad-ët analogë nuk emulohen. Vetëm për R800; kërkon rinisje të plotë të VM-së.</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="other">%d rezultate</item>
+    </plurals>
+
+    <string name="sk_help_4">Nga menuja ⋮ zgjidh "Shto një tast harduerik": Back, Home, tastierë, tastierë numerike, gamepad ose ndërprerës S-Pen. Nën ekran shfaqet një kuti e verdhë: tërhiqe mbi butonin në foto dhe ndrysho madhësinë. Prekja e atij vendi në VM shtyp tastin dhe dritarja e tij lundruese nuk shfaqet. Prek një kuti për ta zgjedhur, pastaj "Hiq tastin e zgjedhur".</string>
+
+    <string name="sk_help_5">Tërhiq pikën e kuqe LED atje ku është drita e njoftimeve të telefonit. Ikona e rrëshqitësve (djathtas poshtë) hap ngjyra, kënde ekrani, prerjen e kamerës dhe një foto të mbivendosur.</string>
+
+    <string name="vi_xperia_play">Rrëshqitësi dhe gamepad i Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">Nxirr gamepad-in e Xperia Play</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Renderuesi Vulkan</string>
+    <string name="vs_vulkan_sub">I jep të ftuarve Android 7.0+ 64-bit një drejtues Vulkan 1.0 që funksionon në GPU-në e telefonit. Eksperimental. Hyn në fuqi në nisjen tjetër.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Deri në 32 njësi UTF-16, ose 96 bajte UTF-8 për disa emra Unicode</string>
+    <string name="m_sms_sender_hint">Shkruani një numër telefoni ose emër dërguesi. Emrat që tejkalojnë kufijtë e modemit shkojnë drejt e në kutinë hyrëse të të ftuarit.</string>
+    <string name="m_sms_inbox_saved">SMS-ja u shtua në kutinë hyrëse të të ftuarit</string>
+    <string name="vs_sd">Kartë SD</string>
+    <string name="vs_sd_off">Joaktive (vetëm dosja e përbashkët)</string>
+    <string name="vs_sd_dir">Dosja e pritësit</string>
+    <string name="vs_sd_img">Imazh disku (.img)</string>
+    <string name="vs_sd_sub">Një kartë memorieje me madhësinë që zgjidhni, e mbështetur nga një dosje në telefon (parazgjedhja AEmuPlus-SD në hapësirën ruajtëse të telefonit). Hapësira e lirë nuk është kurrë më e madhe se ajo që ka vërtet telefoni, dhe e përdorur = madhësia − e lirë: me telefonin plot 254 nga 256 GB, një kartë 16 GB tregon 14 nga 16 GB të përdorura. Hyn në fuqi pas rinisjes së plotë të VM-së.</string>
+    <string name="vs_sd_dir_label">Dosja në telefon</string>
+    <string name="vs_sd_size">Madhësia e kartës</string>
+    <string name="vs_sd_custom">E personalizuar</string>
+    <string name="vs_sd_custom_hint">Madhësi e personalizuar (GB)</string>
+    <string name="vs_sd_brand">Marka e kartës</string>
+    <string name="vs_sd_brand_sub">Prodhuesi që raporton karta (ID e prodhuesit, ID e OEM dhe emri i produktit te /sys).</string>
+    <string name="vs_sd_kind">Lloji i kartës</string>
+    <string name="vs_sd_kind_auto">Sipas madhësisë</string>
+    <string name="vs_sd_kind_sub">SD, SDHC ose SDXC. Sipas madhësisë: SD deri në 2 GB, SDHC deri në 32 GB, SDXC mbi të.</string>
+    <string name="vs_camera_custom">Specifikime të personalizuara kamere</string>
+    <string name="vs_camera_custom_sub">Joaktive: gjithçka që ofrojnë kamerat e telefonit kalon tutje. Aktive: caktoni secilën kamerë më poshtë. Një vlerë nën atë të telefonit raportohet dhe jep më pak; një vlerë mbi të raportohet siç është caktuar dhe jep maksimumin që mund të bëjë telefoni. Bosh = ajo e vetë telefonit.</string>
+    <string name="vs_camera_none">Nuk u gjet kamerë e pritësit (ose leja e kamerës nuk është dhënë ende)</string>
+    <string name="vs_camera_rear">E pasme</string>
+    <string name="vs_camera_front">E përparme</string>
+    <string name="vs_camera_summary">Foto deri në %1$s MP (%2$s), pamje paraprake %3$s, video %4$s, %5$d fps, zmadhim deri në %6$.1f×</string>
+    <string name="vs_camera_photo">Madhësia e fotos (deri në)</string>
+    <string name="vs_camera_preview">Madhësia e pamjes paraprake</string>
+    <string name="vs_camera_video">Madhësia e videos</string>
+    <string name="vs_camera_fps">Shpejtësia e kuadrove (deri në)</string>
+    <string name="vs_camera_zoom">Zmadhimi (deri në)</string>
+    <string name="vs_camera_host_auto">Pritësi (automatik)</string>
+    <string name="vs_camera_same_preview">Si pamja paraprake</string>
+    <string name="vs_camera_host_value">Pritësi: %1$s</string>
+    <string name="vs_camera_modules">Modulet e kamerës</string>
+    <string name="vs_camera_lens">Kamera %1$d · %2$s (lentja e pritësit %3$s)</string>
+    <string name="vs_camera_gives">(telefoni jep %1$s)</string>
+    <string name="vs_camera_custom_value">E personalizuar</string>
+    <string name="vs_camera_host_details">Kamera e telefonit</string>
+    <string name="vs_camera_d_res">Rezolucioni %1$s MP · rezolucioni maks. %2$s MP</string>
+    <string name="vs_camera_d_aperture">Hapja f/%1$s</string>
+    <string name="vs_camera_d_focal">Gjatësia fokale %1$s mm (ekuivalenti 35 mm: %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Sensori %1$s × %2$s mm, diagonalja %3$s mm, pikseli ~%4$s µm</string>
+    <string name="vs_camera_d_view">Këndi i shikimit %1$s° (D), %2$s° (H) · faktori i prerjes %3$s×</string>
+    <string name="vs_camera_d_focus">Mënyrat e fokusit: %1$s</string>
+    <string name="vs_camera_d_zoom">Zmadhim deri në %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Filtri i ngjyrave %1$s · orientimi %2$d° · blici %3$s</string>
+    <string name="vs_camera_d_video">Video deri në %1$s</string>
+    <string name="vs_camera_d_level">Niveli Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Kalohet te mysafiri: %1$s</string>
+    <string name="vs_camera_d_formats_host">Vetëm në telefon (ende pa u kaluar): %1$s</string>
+    <string name="vs_camera_yes">po</string>
+    <string name="vs_camera_no">jo</string>
+    <string name="vs_camera_aperture">Hapja (numri f)</string>
+    <string name="vs_camera_focal">Gjatësia fokale (mm)</string>
+    <string name="vs_camera_sensor_w">Gjerësia e sensorit (mm)</string>
+    <string name="vs_camera_iso_min">ISO, më e ulëta</string>
+    <string name="vs_camera_iso_max">ISO, më e larta</string>
+    <string name="vs_camera_cfa">Filtri i ngjyrave</string>
+    <string name="vs_camera_orientation">Orientimi i sensorit</string>
+    <string name="vs_camera_flash">Blic</string>
+    <string name="vs_camera_level">Niveli i harduerit Camera2 i raportuar</string>
+    <string name="vs_camera_level_auto">Çfarë respekton kjo kamerë (e kufizuar)</string>
+    <string name="vs_camera_focus_modes">Mënyrat e fokusit</string>
+    <string name="vs_fingerprint">Sensor gjurme gishti</string>
+    <string name="vs_fingerprint_sub">Emulon një sensor gjurme gishti te mysafiri për aplikacionet BiometricPrompt dhe FingerprintManager.</string>
+    <string name="m_fingerprint">Sensor gjurme gishti</string>
+    <string name="m_fingerprint_hint">Simuloni prekjen e sensorit të gjurmës së gishtit për vërtetim biometrik në aplikacionet e mysafirit.</string>
+    <string name="m_fingerprint_id">ID e gishtit</string>
+    <string name="m_fingerprint_match">Prek (përputhje)</string>
+    <string name="m_fingerprint_reject">Prek (refuzim)</string>
+    <string name="m_fingerprint_enroll">Regjistro gishtin</string>
+    <string name="m_fingerprint_remove">Pastro gjurmët e gishtave</string>
+    <string name="m_fingerprint_match_sent">U dërgua prekje me përputhje për gishtin %1$d</string>
+    <string name="m_fingerprint_reject_sent">U dërgua ngjarje prekjeje e panjohur</string>
+    <string name="m_fingerprint_enrolled">U regjistrua gishti %1$d</string>
+    <string name="m_fingerprint_removed">U pastrua gishti %1$d</string>
+    <string name="vs_scale_1x">Shkallëzim pikselësh 1×</string>
+    <string name="vs_scale_1x_sub">Shfaq VM-në në madhësinë e konfiguruar të pikselëve (pikselë fizikë 1:1) pa e shtrirë, duke e zvogëluar vetëm nëse dritarja është më e vogël. Shpërfillet ndërsa një veshje pajisjeje është aktive.</string>
+    <string name="m_fold_screen">Ekran i palosshëm</string>
+    <string name="m_fold_title">Pozicioni i ekranit të palosshëm</string>
+    <string name="m_fold_unfolded">I hapur (i sheshtë)</string>
+    <string name="m_fold_half">Gjysmë i hapur (Flex)</string>
+    <string name="m_fold_closed">I palosur (i mbyllur)</string>
+    <string name="m_fold_simulated">Pozicioni i palosshëm: %1$s</string>
+    <string name="sk_hide_led">Fshih LED-in</string>
+    <string name="sk_show_led">Shfaq LED-in</string>
+    <string name="vs_sec_all">Të gjitha</string>
+    <string name="vs_expand">Zgjero menunë</string>
+    <string name="vs_contract">Palos menunë</string>
+    <string name="vs_resize">Zvarritni për të ndryshuar madhësinë e dritares</string>
+    <string name="vs_columns">Kolonat</string>
+    <string name="vs_col_auto">Auto</string>
+    <string name="vs_col_n">%1$d kol.</string>
+    <string name="m_gps">Menaxheri i GPS-it</string>
+    <string name="vs_gps">GPS i emuluar</string>
+    <string name="vs_gps_sub">I jep mysafirit një marrës GPS dhe shton një menaxher GPS te menuja ⋮: shkruani koordinata, zgjidhni një pikë në hartë ose lëreni pozicionin të lëvizë, ndërsa VM-ja punon. Aplikacionet marrin një fiksim të vërtetë GPS me satelitë dhe NMEA, jo një vendndodhje të simuluar. Nëse raportojnë se nuk ka GPS, ndizni Vendndodhjen te mysafiri. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Marrësi GPS i mysafirit është i lidhur.</string>
+    <string name="gps_guest_waiting">Po pritet marrësi GPS i mysafirit (lidhet pasi mysafiri të jetë nisur).</string>
+    <string name="gps_now">Mysafiri është te %1$s</string>
+    <string name="gps_lat">Gjerësia gjeografike</string>
+    <string name="gps_lon">Gjatësia gjeografike</string>
+    <string name="gps_alt">Lartësia (m)</string>
+    <string name="gps_acc">Saktësia (m)</string>
+    <string name="gps_apply">Cakto pozicionin</string>
+    <string name="gps_map">Zgjidh në hartë</string>
+    <string name="gps_paste">Ngjit</string>
+    <string name="gps_paste_bad">Kujtesa e fragmenteve nuk ka koordinata. Përdorni “gjer., gjat.”, gradë-minuta-sekonda ose një lidhje harte.</string>
+    <string name="gps_places">Vendet</string>
+    <string name="gps_signal">Sinjali GPS</string>
+    <string name="gps_signal_sub">Joaktiv: mysafiri nuk merr fiksime, si në një tunel ose bodrum.</string>
+    <string name="gps_move">Lëviz</string>
+    <string name="gps_heading">Drejtimi (°, 0 = veri)</string>
+    <string name="gps_start">Nis</string>
+    <string name="gps_stop">Ndalo</string>
+    <string name="gps_moving">Në lëvizje: drejtimi %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Ecje</string>
+    <string name="gps_pace_run">Vrapim</string>
+    <string name="gps_pace_bike">Biçikletë</string>
+    <string name="gps_pace_city">Qytet</string>
+    <string name="gps_pace_highway">Autostradë</string>
+    <string name="gps_pace_train">Tren</string>
+    <string name="gps_err_range">Gjerësia gjeografike duhet të jetë −90…90, gjatësia −180…180, saktësia 0…5000 m, lartësia një numër ose bosh.</string>
+    <string name="gps_err_heading">Drejtimi është një numër nga 0 deri në 360.</string>
+    <string name="gps_log">Aktiviteti</string>
+    <string name="gps_log_empty">Ende asgjë.</string>
+    <string name="gps_copy">Kopjo</string>
+    <string name="gps_clear">Pastro</string>
+    <string name="gps_log_typed">pozicioni u shkrua</string>
+    <string name="gps_log_map">u zgjodh në hartë</string>
+    <string name="gps_map_title">Zgjidhni një vendndodhje</string>
+    <string name="gps_map_hint">Prekni hartën për të vendosur një kruaje. Blu: ku ndodhet mysafiri.</string>
+    <string name="gps_map_picked">Kruaja te %1$s</string>
+    <string name="gps_map_use">Përdor këtë vendndodhje</string>
+    <string name="gps_map_online">Harta e rrugëve</string>
+    <string name="gps_map_attr_online">© kontribuesit e OpenStreetMap. Pllakat ruhen në kesh në telefon; konturet funksionojnë pa internet.</string>
+    <string name="gps_map_attr_offline">Konturet pa internet: Natural Earth (në domenin publik). Ndizni hartën e rrugëve për detaje.</string>
+    <string name="m_nfc">Menaxheri i NFC-së</string>
+    <string name="vs_nfc">NFC i emuluar</string>
+    <string name="vs_nfc_sub">I jep mysafirit një adaptor NFC dhe shton një menaxher NFC te menuja ⋮: ushqejeni me etiketa virtuale ose me lexuesin e vetë telefonit. Android 4.4–13. Aplikohet në nisjen e plotë të radhës.</string>
+    <string name="nfc_mode_emulated">I emuluar</string>
+    <string name="nfc_mode_host">NFC i telefonit</string>
+    <string name="nfc_mode_emulated_hint">Hartoni një etiketë virtuale, vendoseni përpara mysafirit dhe shikoni çfarë bën mysafiri me të.</string>
+    <string name="nfc_mode_host_hint">Mbani një etiketë të vërtetë pas telefonit; mysafiri lexon, shkruan dhe komunikon me atë etiketë.</string>
+    <string name="nfc_guest_linked">Shërbimi NFC i mysafirit është i lidhur.</string>
+    <string name="nfc_guest_waiting">Po pritet shërbimi NFC i mysafirit (niset me sistemin).</string>
+    <string name="nfc_guest_adapter">NFC i ndezur te mysafiri</string>
+    <string name="nfc_host_none">Ky telefon nuk ka lexues NFC.</string>
+    <string name="nfc_host_off">NFC është i fikur në telefon.</string>
+    <string name="nfc_host_on">NFC i telefonit është i ndezur: etiketat lexohen sa kohë që kjo dritare është e hapur.</string>
+    <string name="nfc_open_settings">Hap cilësimet e NFC-së</string>
+    <string name="nfc_allow_writes">Lejo mysafirin të shkruajë në etiketat e telefonit</string>
+    <string name="nfc_allow_writes_sub">E çaktivizuar si parazgjedhje: një aplikacion i mysafirit mund të mbishkruajë një kartë të vërtetë. Kthimi i një etikete në vetëm-për-lexim nuk lejohet kurrë.</string>
+    <string name="nfc_tag_type">Etiketë</string>
+    <string name="nfc_kind_ntag">NTAG215 (Tipi 2)</string>
+    <string name="nfc_kind_type4">Tipi 4</string>
+    <string name="nfc_kind_isodep">Kartë ISO-DEP</string>
+    <string name="nfc_kind_blank">Bosh</string>
+    <string name="nfc_c_text">Tekst</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Lloji MIME</string>
+    <string name="nfc_c_payload">Përmbajtja</string>
+    <string name="nfc_c_hex">NDEF i papërpunuar (hex)</string>
+    <string name="nfc_aar">Regjistër aplikacioni Android (paketa)</string>
+    <string name="nfc_aar_hint">Opsionale: Android e hap këtë aplikacion kur lexohet etiketa</string>
+    <string name="nfc_script">Skript APDU</string>
+    <string name="nfc_script_hint">prefiksi i komandës = përgjigjja, hex, një për rresht; * përgjigjet për gjithçka tjetër</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Lëreni bosh për një të rastësishëm</string>
+    <string name="nfc_err_hex">Hex-i nuk është mesazh NDEF i vlefshëm.</string>
+    <string name="nfc_err_uid">UID duhet të jetë %1$d bajte hex.</string>
+    <string name="nfc_tap">Prek</string>
+    <string name="nfc_hold">Mbaj</string>
+    <string name="nfc_remove">Hiq etiketën</string>
+    <string name="nfc_beam_out">Beam: kërkoji mysafirit të dërgojë</string>
+    <string name="nfc_beam_in">Beam: dërgo te mysafiri</string>
+    <string name="nfc_in_range">Në rreze: %1$s, UID %2$s</string>
+    <string name="nfc_log">Aktiviteti</string>
+    <string name="nfc_log_empty">Ende asgjë. Dalja e mysafirit (çfarë shkruan, dërgon ose i kërkon etiketës) shfaqet këtu.</string>
+    <string name="nfc_copy">Kopjo</string>
+    <string name="nfc_clear">Pastro</string>
+    <string name="submit_ip_locked_text">Kjo faqe i lidh shkarkimet me një adresë IP të vetme. Lidhja mund të funksionojë për ju, por askush tjetër nuk mund ta shkarkojë skedarin, prandaj nuk mund ta përpunojmë dorëzimin.\n\nNgarkojeni ROM-in diku me lidhje të drejtpërdrejtë publike. Rekomandojmë archive.org.</string>
+    <string name="submit_ip_locked_title">Kjo lidhje nuk mund të përdoret</string>
+    <string name="vi_gamepad">Kontrollues lojërash</string>
+    <string name="vi_gamepad_left_stick">Leva e majtë</string>
+    <string name="vi_gamepad_right_stick">Leva e djathtë</string>
+    <string name="vi_gamepad_sub">Regjistron te mysafiri një kontrollues të jashtëm lojërash (AEmulator Gamepad), sikur të ishte lidhur me telefonin, dhe shton te shiriti i navigimit një buton që hap një kontrollues pluskues: kryqi i drejtimit, A, B, X, Y, L1, R1, këmbëzat analoge L2 dhe R2, L3, R3, Select, Mode, Start dhe dy leva analoge. Atë e drejton edhe një kontrollues fizik i lidhur me këtë telefon. Është pajisje më vete, kështu që prekja dhe tastet vazhdojnë të punojnë dhe mund të kombinohet me metodat e tjera të hyrjes. Kërkon Android 3.1 ose më të ri dhe rinisje të plotë të VM.</string>
+    <string name="vi_gamepad_title">Kontrollues lojërash</string>
+    <string name="vi_gamepad_toggle">Kontrollues lojërash</string>
+    <string name="vkd_automatic">Rikthe në automatik</string>
+    <string name="vkd_cancel">Anulo</string>
+    <string name="vkd_extensions">Zgjerime</string>
+    <string name="vkd_extensions_hint">Një zgjerim që GPU-ja e telefonit nuk e mbështet lihet jashtë edhe kur është i shënuar.</string>
+    <string name="vkd_hwui_gl">⚠ Me këto cilësime, HWUI do të punojë përmes GL.</string>
+    <string name="vkd_instance">Zgjerim instance</string>
+    <string name="vkd_required">I nevojshëm për hwui në Vulkan</string>
+    <string name="vkd_save">Ruaj</string>
+    <string name="vkd_save_failed">Cilësimet e drajverit nuk mund të ruheshin.</string>
+    <string name="vkd_sub">Versioni dhe zgjerimet që sheh mysafiri. Ruhen për këtë sistem dhe përdoren nga nisja tjetër.</string>
+    <string name="vkd_title">Redaktuesi i drajverit Vulkan</string>
+    <string name="vkd_version">Versioni i raportuar: %1$s</string>
+    <string name="vkd_version_hint">Versionet gri nuk ofrohen për këtë version Android (1.4 nuk zbatohet nga ura). Në një telefon pa drajver Vulkan 1.3, 1.2 dhe 1.3 shfaqen si 1.1. Lëvizja e rrëshqitësit rivendos listën më poshtë.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Çaktivizuar</string>
+    <string name="vs_selinux_disabled_sub">Kerneli i mysafirit nuk ka fare SELinux: as politikë, as etiketa. Për firmware që niset më mirë pa të. Hyn në fuqi pas një rinisjeje të plotë të VM.</string>
+    <string name="vs_selinux_enforcing">Zbatues</string>
+    <string name="vs_selinux_enforcing_sub">Politika zbatohet vërtet, si në një telefon nga dyqani. Është më strikte se kushtet me të cilat është testuar emulimi, ndaj disa aplikacione ose shërbime mund të refuzohen. Hyn në fuqi pas një rinisjeje të plotë të VM.</string>
+    <string name="vs_selinux_permissive">Lejues</string>
+    <string name="vs_selinux_permissive_sub">Politika SELinux e vetë firmware-it ngarkohet dhe konsultohet, por asgjë nuk refuzohet kurrë; shkeljet vetëm regjistrohen. Hyn në fuqi pas një rinisjeje të plotë të VM.</string>
+    <string name="storage_ignore_title">Jeni i sigurt që doni ta shpërfillni?</string>
+    <string name="storage_ignore_text">Kjo mund të shkaktojë probleme të papritura</string>
+    <string name="import_retry">Provo sërish</string>
+    <string name="import_retry_missing">Nuk mund të provohet sërish: %1$s nuk është më aty. Niseni importimin nga e para prej skedarit ose katalogut.</string>
+    <string name="vs_socks">Ndërmjetësi</string>
+    <string name="vs_socks_sub">Dërgon lidhjet TCP të mysafirit përmes një ndërmjetësi: SOCKS5, HTTP (CONNECT) ose HTTPS (CONNECT mbi TLS; certifikata e ndërmjetësit kontrollohet). Emrat i zgjidh ndërmjetësi, jo ky telefon. UDP, ICMP dhe IPv6 nuk kalojnë përmes tij (UDP dhe IPv6 dalin drejtpërdrejt). Ndërmjetësit HTTP dhe HTTPS përdorin hyrjen Basic. Punon bashkë me korrigjuesin HTTP dhe aplikacionet VPN: kur një tunel VPN është aktiv, trafiku i mysafirit hyn në tunel. Zbatohet në nisjen e plotë të radhës.</string>
+    <string name="vs_socks_host">Adresa e ndërmjetësit</string>
+    <string name="vs_socks_need_host">Shkruani emrin e hostit ose adresën IP të ndërmjetësit.</string>
+    <string name="vs_socks_port">Porta e ndërmjetësit</string>
+    <string name="vs_socks_need_port">Shkruani një portë nga 1 deri në 65535.</string>
+    <string name="vs_socks_user">Emri i përdoruesit (opsional)</string>
+    <string name="vs_socks_pass">Fjalëkalimi</string>
+    <string name="vs_a32jit">A32 JIT për programe 32-bit (eksperimentale)</string>
+    <string name="vs_a32jit_sub">Ekzekuton kod ARM 32-bit me një JIT të ri në vend të përkthyesit të QEMU. Çaktivizojeni nëse aplikacionet rrëzohen ose sillen gabim. Zbatohet në nisjen e radhës.</string>
+    <string name="vs_vr_headset">Kaskë VR</string>
+    <string name="vs_vr_headset_sub">Emulon një kaskë VR të lidhur me VM-në. Konfiguron gjendjen e çelësave sysfs për dokun VR dhe kaskën si dhe vetitë e sistemit.</string>
+    <string name="m_vr_headset">Menaxheri i kaskës VR</string>
+    <string name="vr_connected">Kaska VR u lidh</string>
+    <string name="vr_connected_sub">Lidh ose shkëput kaskën VR të emuluar</string>
+    <string name="vr_type_title">Modeli i kaskës VR</string>
+    <string name="vr_status_connected">E lidhur si %1$s</string>
+    <string name="vr_status_disconnected">Kaska VR u shkëput</string>
+    <string name="vs_samsung_dex">Emulo Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Shton te menyja ⋮ e VM-së një mundësi Samsung DeX për të aktivizuar ose çaktivizuar lidhjen DeX dhe për të zgjedhur mes DeX Station, DeX Pad, DeX pa tel ose lidhjes me monitor.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">DeX u lidh</string>
+    <string name="dex_connected_sub">Lidh ose shkëput Samsung DeX të emuluar</string>
+    <string name="dex_type_title">Lloji i lidhjes</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">DeX pa tel</string>
+    <string name="dex_type_monitor">Lidhje me monitor</string>
+    <string name="dex_status_connected">I lidhur përmes %1$s</string>
+    <string name="dex_status_disconnected">DeX u shkëput</string>
+    <string name="vs_desktop_mode">Emulo modalitetin desktop të Android</string>
+    <string name="vs_desktop_mode_sub">Shton te menyja ⋮ e VM-së një çelës për modalitetin desktop të Android. Ofrohet në Android 16 QPR3 (SDK 36.1) ose më të ri.</string>
+    <string name="m_desktop_mode_on">Aktivizo modalitetin desktop</string>
+    <string name="m_desktop_mode_off">Çaktivizo modalitetin desktop</string>
+    <string name="m_desktop_mode_enabled_toast">Modaliteti desktop i Android u aktivizua</string>
+    <string name="m_desktop_mode_disabled_toast">Modaliteti desktop i Android u çaktivizua</string>
+    <string name="nfc_send_to_vm">Dërgo te VM-ja në punë</string>
+    <string name="target_vm">VM-ja e synuar</string>
+    <string name="this_vm_current">Kjo VM (aktuale)</string>
+    <string name="vm_slot_target_label">Foleja %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">SMS u dërgua te VM-ja e synuar</string>
+    <string name="m_call_sent_to_vm">Telefonata u dërgua te VM-ja e synuar</string>
+    <string name="vs_sim_autoroute_intervm">Drejto automatikisht telefonatat dhe SMS mes VM-ve</string>
+    <string name="vs_sim_autoroute_intervm_sub">Kur telefononi ose dërgoni SMS te një numër i caktuar në një VM tjetër në punë, veprimi drejtohet automatikisht tek ajo</string>
+    <string name="import_view_log">Shiko regjistrin</string>
+    <string name="import_log_title">Regjistri i importimit</string>
+    <string name="import_log_copy">Kopjo</string>
+    <string name="import_log_share">Ndaj</string>
+    <string name="import_log_close">Mbyll</string>
+    <string name="import_log_copied">Regjistri u kopjua</string>
+    <string name="cap_section">Pamje dhe regjistrime të ekranit</string>
+    <string name="cap_section_sub">Ku ruhen skedarët nga ekrani i një makine. Zgjidhet veçmas për pamjet dhe regjistrimet.</string>
+    <string name="cap_screenshots_title">Dosja e pamjeve të ekranit</string>
+    <string name="cap_videos_title">Dosja e regjistrimeve të ekranit</string>
+    <string name="cap_machine">makina</string>
+    <string name="cap_mode_phone">Telefoni (parazgjedhje)</string>
+    <string name="cap_mode_guest">Dosja e vetë makinës</string>
+    <string name="cap_mode_custom">Dosje e personalizuar</string>
+    <string name="cap_custom_label">Shtegu i dosjes</string>
+    <string name="cap_custom_empty">Dosje e personalizuar (pa caktuar)</string>
+    <string name="cap_custom_hint">Një shteg në hapësirën e telefonit, p.sh. /sdcard/DCIM/Emulator. Ose trokitni Shfleto dhe mbani shtypur një dosje për ta zgjedhur.</string>
+    <string name="cap_browse">Shfleto…</string>
+    <string name="cap_fallback_note">Nëse nuk mund të shkruhet te dosja e zgjedhur, përdoret dosja parazgjedhje e telefonit.</string>
 </resources>

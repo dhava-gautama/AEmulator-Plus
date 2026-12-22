@@ -17,6 +17,8 @@
     <string name="nav_left">D-pad trái</string>
     <string name="nav_right">D-pad phải</string>
     <string name="nav_center">D-pad giữa</string>
+    <string name="nav_call">Gọi</string>
+    <string name="nav_end_call">Kết thúc cuộc gọi</string>
     <string name="nav_trackball">Bi xoay (trackball)</string>
     <string name="nav_trackball_sub">Vuốt trên vòng tròn phía trên thanh điều hướng để lăn; chạm để chọn.</string>
     <string name="nav_dpad_mode">Chế độ phím mũi tên</string>
@@ -47,4 +49,7 @@
     <string name="vi_spen_button">Nút S-Pen (Air Command)</string>
     <string name="vi_spen_sub">Đăng ký trong khách một bộ số hóa S-Pen (sec_e-pen) bên cạnh màn hình cảm ứng và thêm hai nút vào thanh điều hướng. Chế độ S-Pen: khi bật, mọi lần chạm trên màn hình đến khách dưới dạng S-Pen (loại công cụ bút, áp lực, rê ngay trước và sau khi chạm; một điểm chạm mỗi lần, không đa chạm), và bút của máy chủ cũng rê được và nút bên của nó hoạt động. Nút S-Pen: một lần chạm sẽ nhấn và nhả nút bên của bút khi đang rê, mở Air Command trên firmware Samsung có tính năng này. Cần Android 4.0 trở lên và khởi động lại đầy đủ máy ảo.</string>
     <string name="vi_spen_toggle">Chế độ S-Pen</string>
+    <string name="m_scale_1x_on">Dùng kích thước điểm ảnh 1×</string>
+    <string name="m_scale_1x_off">Vừa màn hình với cửa sổ</string>
+    <string name="nav_lock">Khóa</string>
 </resources>

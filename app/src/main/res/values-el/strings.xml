@@ -143,7 +143,7 @@
     <string name="vs_strace">Ανίχνευση κλήσεων συστήματος των υπηρεσιών</string>
     <string name="vs_strace_sub">Ονόματα υπηρεσιών χωρισμένα με κόμματα, π.χ. mediaserver,zygote. Επιβραδύνει αυτές τις υπηρεσίες και γράφει το ίχνος στα αρχεία καταγραφής τους. Εφαρμόζεται στην επόμενη εκκίνηση.</string>
     <string name="vs_wifi">Δίκτυο Wi-Fi</string>
-    <string name="vs_wifi_sub">Εμφανίζει το διαδίκτυο του κεντρικού υπολογιστή στο VM ως συνδεδεμένο δίκτυο Wi-Fi αντί για Ethernet. Android 2.3, 4.0–17 (8–17: πειραματική). Εφαρμόζεται στην επόμενη εκκίνηση.</string>
+    <string name="vs_wifi_sub">Εμφανίζει το διαδίκτυο του κεντρικού υπολογιστή στο VM ως συνδεδεμένο δίκτυο Wi-Fi αντί για Ethernet. Android 1.0–17 (8–17: πειραματική). Εφαρμόζεται στην επόμενη εκκίνηση.</string>
     <string name="vs_wifi_ssid">Όνομα δικτύου (SSID)</string>
     <string name="vs_wifi_ssid_sub">Έως 32 byte</string>
     <string name="vs_wifi_ssid_error">Το όνομα δικτύου δεν μπορεί να είναι κενό</string>
@@ -471,14 +471,10 @@
     <string name="m_vnc_started">VNC: %1$s, κωδικός %2$s</string>
     <string name="m_record">Εγγραφή οθόνης</string>
     <string name="m_record_stop">Διακοπή εγγραφής</string>
-    <string name="vs_native32">Εκτέλεση 32 bit σε υλικό</string>
-    <string name="vs_native32_sub">Άμεση εκτέλεση στην CPU (AArch32 EL0) χωρίς μεταφραστές· τεράστια αύξηση απόδοσης.</string>
-    <string name="vs_native32_unsupported">Η CPU της συσκευής σας δεν υποστηρίζει 32 bit σε υλικό (AArch32 EL0)· χρησιμοποιείται μετάφραση QEMU.</string>
     <string name="m_terminal">Τερματικό</string>
     <string name="vmos_add_title">Προσθήκη εικονικού μηχανήματος</string>
     <string name="vmos_tab_roms">Εγκατεστημένα ROM</string>
     <string name="vmos_preset_title">Προεπιλογή απόδοσης</string>
-    <string name="vmos_preset_perf">Απόδοση</string>
     <string name="vmos_preset_balanced">Ισορροπημένο</string>
     <string name="vmos_preset_lite">Ελαφρύ / λίγη RAM</string>
     <string name="lib_title">Βιβλιοθήκη firmware</string>
@@ -490,7 +486,7 @@
     <string name="reset_running">Τερματίστε πρώτα το σύστημα που εκτελείται.</string>
     <string name="vs_nav_compact">Συμπαγής γραμμή</string>
     <string name="vs_nav_compact_sub">Μικρότερα κουμπιά, περισσότερος χώρος για την οθόνη.</string>
-    <string name="nav_dpad">Τράκμπολ</string>
+    <string name="nav_dpad">Ιχνόσφαιρα</string>
     <string name="m_reset_menu_pos">Επαναφορά κουμπιού μενού</string>
     <string name="as_led">Φωτεινή ένδειξη ειδοποιήσεων</string>
     <string name="as_led_sub">Εμφάνιση του LED του τηλεφώνου επισκέπτη πάνω από την οθόνη</string>
@@ -563,7 +559,7 @@
     <string name="vs_soc">Chip (SoC) που δηλώνεται στον guest</string>
     <string name="vs_soc_sub">Γράφεται στο /proc/cpuinfo και στο /sys/devices/soc0, καθώς και στις ιδιότητες ro.board.platform (όλες οι εκδόσεις Android) και ro.soc.model / ro.soc.manufacturer (Android 12+). Ο αριθμός πυρήνων και οι συχνότητες CPU το ακολουθούν. Ισχύει μετά από πλήρη επανεκκίνηση της εικονικής μηχανής.</string>
     <string name="vs_soc_default">Προεπιλογή (%1$s)</string>
-    <string name="vs_soc_host">Αυτή η συσκευή (αυτό το τηλέφωνο)</string>
+    <string name="vs_soc_host">Προεπιλογή</string>
     <string name="vs_soc_custom">Προσαρμοσμένο</string>
     <string name="vs_soc_preset">Έτοιμο σύνολο</string>
     <string name="vs_soc_preset_title">Επιλέξτε chip</string>
@@ -587,4 +583,538 @@
     <string name="vs_gl_trace_sub">Κρατά στη μνήμη τις τελευταίες 16.000 κλήσεις της γέφυρας GPU με το σφάλμα GL και την κατάσταση κάθε σχεδίασης και τις προσθέτει στην εξαγωγή αρχείων καταγραφής ως gl-trace.txt. Επιβραδύνει ελαφρώς τη σχεδίαση, οπότε συνήθως αφήστε το ανενεργό. Ανοίξτε την οθόνη που σχεδιάζεται λάθος και μετά εξαγάγετε τα αρχεία καταγραφής. Ισχύει στην επόμενη εκκίνηση.</string>
     <string name="vs_folder_share">Κοινή χρήση φακέλου</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">Πρόσθετες ιδιότητες εκκίνησης</string>
+    <string name="vs_boot_props_sub">Ένα key=value ανά γραμμή, περνά στο σύστημα κατά την εκκίνηση όπως κάνει ο bootloader του τηλεφώνου (το MIUI επιλέγει από αυτά όνομα, περιοχή, ταπετσαρίες και προεγκατεστημένες εφαρμογές). Αντιγράψτε τα από το πραγματικό τηλέφωνο με getprop, π.χ. ro.boot.hwc, ro.boot.hwversion και ro.boot.product.hardware.sku. Εφαρμόζεται στην επόμενη εκκίνηση.</string>
+    <string name="vs_wifi_network_n">Δίκτυο %1$d</string>
+    <string name="vs_wifi_extra_dup">Αυτό το όνομα χρησιμοποιείται ήδη από άλλο δίκτυο</string>
+    <string name="vs_wifi_extra_remove">Αφαίρεση</string>
+    <string name="vs_wifi_count">Αριθμός δικτύων</string>
+    <string name="vs_wifi_count_sub">+ προσθέτει δίκτυο στο τέλος, − αφαιρεί το τελευταίο</string>
+    <string name="vs_wifi_security">Ασφάλεια</string>
+    <string name="vs_wifi_sec_none">Κανένα (ανοιχτό)</string>
+    <string name="vs_wifi_secure_sub">8–63 χαρακτήρες</string>
+    <string name="vs_wifi_password_need">Χρησιμοποιήστε 8–63 χαρακτήρες</string>
+    <string name="vs_wifi_auto">Αυτόματη σύνδεση</string>
+    <string name="vs_wifi_auto_sub">Συνδέεται με το πρώτο δίκτυο κατά την εκκίνηση. Ανενεργό: η VM ξεκινά χωρίς Wi-Fi (χωρίς internet) μέχρι να συνδεθείτε σε κάποιο από τις δικές της ρυθμίσεις. Οι αλλαγές στα δίκτυα ισχύουν όσο η VM τρέχει.</string>
+    <string name="vs_wifi_speed">Όριο ταχύτητας</string>
+    <string name="vs_wifi_speed_hint">π.χ. 50</string>
+    <string name="vs_wifi_speed_none">Χωρίς όριο</string>
+    <string name="vs_wifi_speed_set">Ταχύτητα σύνδεσης %1$s</string>
+    <string name="vs_wifi_speed_error">Πληκτρολογήστε αριθμό (έως 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">Είναι ενημέρωση A/B (payload.bin). Για να ξαναχτιστεί η παλιά εικόνα %1$s, η εφαρμογή χρειάζεται το πλήρες firmware από το οποίο εισήχθη αυτό το VM (το OTA zip ή payload.bin του). Διαβάζεται μόνο και απαιτεί ελεύθερο χώρο κατά την ενημέρωση.</string>
+    <string name="vs_ota_pick_base">Επιλογή βασικού firmware…</string>
+    <string name="vs_ota_base_chosen">Επιλέχθηκε βασικό firmware (πατήστε για αλλαγή)</string>
+    <string name="vs_wifi_band">Ζώνη συχνοτήτων</string>
+    <string name="vs_wifi_standard">Πρότυπο Wi-Fi</string>
+    <string name="ota_auto_title">Ενημέρωση συστήματος</string>
+    <string name="ota_auto_preparing">Έλεγχος του πακέτου ενημέρωσης…</string>
+    <string name="ota_auto_working">Εγκατάσταση της ενημέρωσης… %1$s</string>
+    <string name="ota_auto_failed_title">Δεν ήταν δυνατή η εγκατάσταση της ενημέρωσης</string>
+    <string name="ota_auto_failed">%1$s\n\nΤο σύστημα έμεινε όπως ήταν.</string>
+    <string name="ota_auto_boot">Εκκίνηση συστήματος</string>
+    <string name="ota_auto_recovery">Άνοιγμα recovery</string>
+    <string name="th_brand_other">Άλλες μάρκες</string>
+    <string name="sk_dpi">Πυκνότητα (dpi)</string>
+    <string name="sk_dpi_sub">Κενό = αυτόματο: το πραγματικό τηλέφωνο από το οποίο πήρε το όνομα το skin, αλλιώς εκτίμηση από το μέγεθος.</string>
+    <string name="sk_dpi_auto">Κενό = αυτόματο (%1$d dpi για αυτό το μέγεθος).</string>
+    <string name="sk_cutout">Αποκοπή κάμερας</string>
+    <string name="sk_cutout_none">Κανένα</string>
+    <string name="sk_cutout_notch">Εγκοπή (iPhone X)</string>
+    <string name="sk_cutout_punch_center">Οπή στο κέντρο (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">Οπή αριστερά (Galaxy S10)</string>
+    <string name="sk_cutout_drop">Σταγονοειδής εγκοπή</string>
+    <string name="sk_overlay_pick">Εικόνα επικάλυψης…</string>
+    <string name="sk_overlay_remove">Αφαίρεση επικάλυψης</string>
+    <string name="sk_overlay_note">Ένα PNG με διαφανείς περιοχές, τεντωμένο πάνω από την οθόνη του συστήματος αυτού του skin και σχεδιασμένο μετά την αποκοπή. Μόνο σχέδιο: το σύστημα βλέπει ακόμη όλη την οθόνη.</string>
+    <string name="nav_dock">Αγκύρωση της αιωρούμενης γραμμής κουμπιών</string>
+    <string name="vs_sec_emulation">Εξομοίωση</string>
+    <string name="vs_sec_memory">Μνήμη</string>
+    <string name="vs_sec_os_behavior">Συμπεριφορά λειτουργικού</string>
+    <string name="vs_sec_hardware">Υλικό</string>
+    <string name="vs_sec_os_image">Εικόνα λειτουργικού</string>
+    <string name="vs_sec_input">Είσοδος</string>
+    <string name="vs_sec_debug">Αποσφαλμάτωση</string>
+    <string name="vs_vpn">Εφαρμογές VPN</string>
+    <string name="vs_vpn_sub">Επιτρέπει σε εφαρμογή VPN μέσα στο σύστημα να φτιάξει το τούνελ της. Όσο το τούνελ είναι ενεργό, TCP, UDP και DNS (IPv4 και IPv6) περνούν από αυτό. Ανενεργό όσο είναι ενεργός ο HTTP debugger. Ισχύει στην επόμενη πλήρη εκκίνηση.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">Αυτόματα</string>
+
+    <string name="setting_btn_export">Εξαγωγή…</string>
+
+    <string name="setting_btn_import">Εισαγωγή…</string>
+
+    <string name="setting_btn_browse">Περιήγηση…</string>
+
+    <string name="setting_btn_reset">Επαναφορά…</string>
+
+    <string name="vm_export_sub">Αποθηκεύστε αυτό το VM ως αρχείο ‎.aessvm‎ που μπορείτε να κρατήσετε αντίγραφο ή να μεταφέρετε σε άλλη συσκευή. Εσείς επιλέγετε αν θα περιληφθούν το σύστημα, οι ρυθμίσεις του VM και τα δεδομένα χρήστη.</string>
+
+    <string name="vm_import_settings_sub">Φορτώστε τις ρυθμίσεις του VM από αρχείο ‎.aessvm‎ σε αυτό το VM. Το firmware και τα δεδομένα αυτού του VM δεν αλλάζουν.</string>
+
+    <string name="vmf_browse_sub">Περιηγηθείτε στα αρχεία αυτού του VM. Αντιγράψτε τα στη συσκευή σας, προσθέστε αρχεία από αυτήν και δημιουργήστε, μετονομάστε ή διαγράψτε αρχεία και φακέλους.</string>
+
+    <string name="vm_reset_sub">Διαγράφει οριστικά τις εφαρμογές του guest, τους λογαριασμούς, τις ρυθμίσεις και τα εσωτερικά δεδομένα (‎/data‎ και ‎/cache‎). Το firmware, οι ρυθμίσεις του VM και ο κοινόχρηστος φάκελος κάρτας SD διατηρούνται. Κλείστε πρώτα το VM.</string>
+
+    <string name="vmf_import_host">Εισαγωγή αρχείων από τη συσκευή</string>
+
+    <string name="vmf_importing">Εισαγωγή αρχείων…</string>
+
+    <string name="vmf_import_destination">Τα αρχεία αντιγράφονται στο VM στο ‎/data/local/tmp‎. Σταματήστε πρώτα όλα τα VM που εκτελούνται.</string>
+
+    <string name="vmf_import_done">Εισήχθησαν %1$d αρχεία.</string>
+
+    <string name="vs_skin">Θέμα οθόνης</string>
+
+    <string name="vs_skin_default">Προεπιλεγμένο θέμα: %1$s</string>
+
+    <string name="vs_skin_size">Προεπιλεγμένη οθόνη guest: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">Ανάλυση θέματος (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">Ανάλυση θέματος (το θέμα δεν ορίζει καμία)</string>
+
+    <string name="th_vm_title">Θέμα για αυτό το VM</string>
+
+    <string name="th_vm_sub">Επιλέξτε θέμα συσκευής μόνο για αυτό το VM ή κρατήστε το προεπιλεγμένο. Το θέμα ορίζει την οθόνη του guest στην ανάλυση του τηλεφώνου ή tablet που δείχνει.</string>
+
+    <string name="th_vm_default">Προεπιλεγμένο θέμα</string>
+
+    <string name="th_vm_default_sub">Τώρα: %1$s (επιλέχθηκε στις ρυθμίσεις της εφαρμογής)</string>
+
+    <string name="th_default_hint">Αυτό είναι το προεπιλεγμένο θέμα κάθε VM· ένα VM μπορεί να φορά το δικό του θέμα στις ρυθμίσεις του. Κάθε θέμα αναφέρει το μέγεθος οθόνης guest της πραγματικής συσκευής που δείχνει.</string>
+
+    <string name="vi_mouse">Ποντίκι</string>
+
+    <string name="vi_mouse_sub">Ένα εξομοιωμένο touchpad αντικαθιστά την οθόνη αφής: η οθόνη γίνεται επιφάνεια ποντικιού. Ισχύει στην επόμενη πλήρη εκκίνηση.</string>
+
+    <string name="vi_keyboard_sub">Ένα εξομοιωμένο πληκτρολόγιο υλικού και ένα κουμπί πληκτρολογίου (ή τα πλήκτρα που σχεδιάζει ένα θέμα). Η αφή και το ποντίκι μένουν όπως είναι. Ισχύει στην επόμενη πλήρη εκκίνηση.</string>
+
+    <string name="sk_key_mode">Εναλλαγή λειτουργίας οθόνης</string>
+
+    <string name="sk_key_mode_short">Λειτουργία</string>
+
+    <string name="sk_key_spen">Διακόπτης S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">Πλαϊνό κουμπί S-Pen</string>
+
+    <string name="sk_key_spen_button_short">Πλήκτρο πένας</string>
+
+    <string name="sk_keys_keyboard">Πλήκτρα πληκτρολογίου</string>
+
+    <string name="sk_keys_keypad">Πλήκτρα αριθμητικού πληκτρολογίου</string>
+
+    <string name="sk_keys_gamepad">Πλήκτρα gamepad (Xperia Play)</string>
+
+    <string name="sk_keys_back">Πίσω</string>
+
+    <string name="sk_mode_n">Λειτουργία %1$d</string>
+
+    <string name="sk_mode_add">Προσθήκη δεύτερης λειτουργίας οθόνης</string>
+
+    <string name="sk_mode_remove">Αφαίρεση δεύτερης λειτουργίας οθόνης</string>
+
+    <string name="sk_pad_sub">Επιλέξτε ένα πλήκτρο και σύρετε το κίτρινο πλαίσιο πάνω του στην εικόνα. Λειτουργεί όσο αυτή η μέθοδος εισόδου είναι ενεργή στις ρυθμίσεις της μηχανής· το πλωτό παράθυρό της δεν ανοίγει.</string>
+
+    <string name="sk_help">Βοήθεια</string>
+
+    <string name="sk_help_next">Επόμενο</string>
+
+    <string name="sk_help_done">Τέλος</string>
+
+    <string name="sk_help_skip">Παράλειψη</string>
+
+    <string name="sk_help_page">%1$d από %2$d</string>
+
+    <string name="sk_help_1_t">1. Προσθέστε τη φωτογραφία του τηλεφώνου</string>
+
+    <string name="sk_help_2_t">2. Προσαρμόστε την οθόνη</string>
+
+    <string name="sk_help_3_t">3. Ανάλυση και πυκνότητα</string>
+
+    <string name="sk_help_4_t">4. Πλήκτρα στην εικόνα</string>
+
+    <string name="sk_help_5_t">5. LED, εγκοπή και στυλ</string>
+
+    <string name="sk_help_6_t">6. Δεύτερη λειτουργία οθόνης (προαιρετικό)</string>
+
+    <string name="sk_help_1">Πατήστε «Προσθήκη νέου PNG» (κάτω δεξιά) και επιλέξτε φωτογραφία τηλεφώνου. Ένα PNG με διαφανή οθόνη λειτουργεί καλύτερα. Η εφαρμογή προσπαθεί να βρει μόνη της την οθόνη.</string>
+
+    <string name="sk_help_2">Η μπλε περιοχή είναι όπου εμφανίζεται η οθόνη του guest. Σύρετέ την για μετακίνηση, σύρετε μια λευκή κουκκίδα γωνίας για αλλαγή μεγέθους. Το «Εύρεση οθόνης αυτόματα» στο μενού ⋮ δοκιμάζει ξανά.</string>
+
+    <string name="sk_help_3">Πατήστε «Επιλογή ανάλυσης» (κάτω αριστερά) και ορίστε μέγεθος οθόνης και dpi που είχε το τηλέφωνο στην εικόνα. Η μπλε περιοχή κρατά αυτό το σχήμα κατά την αλλαγή μεγέθους. Αφήστε το dpi κενό για αυτόματη τιμή.</string>
+
+    <string name="fb_title_save">Αποθήκευση σε φάκελο</string>
+
+    <string name="fb_file_name">Όνομα αρχείου</string>
+
+    <string name="fb_replace_title">Αντικατάσταση αρχείου;</string>
+
+    <string name="fb_replace_text">Το %1$s υπάρχει ήδη σε αυτόν τον φάκελο. Αντικατάσταση;</string>
+
+    <string name="fb_replace">Αντικατάσταση</string>
+
+    <string name="fb_not_writable">Δεν είναι δυνατή η εγγραφή σε αυτόν τον φάκελο. Επιλέξτε άλλον.</string>
+
+    <string name="fb_search_truncated">Εμφανίζονται τα πρώτα %1$d αποτελέσματα. Πληκτρολογήστε περισσότερα από το όνομα για να περιορίσετε την αναζήτηση.</string>
+
+    <string name="m_install_app">Εγκατάσταση εφαρμογής από το τηλέφωνο…</string>
+
+    <string name="m_install_app_sub">Αντιγράψτε το APK μιας εφαρμογής που είναι ήδη εγκατεστημένη σε αυτό το τηλέφωνο στο σύστημα και εγκαταστήστε την.</string>
+
+    <string name="m_install_app_title">Επιλέξτε μια εφαρμογή από αυτό το τηλέφωνο</string>
+
+    <string name="m_install_app_search">Αναζήτηση εφαρμογών</string>
+
+    <string name="m_install_app_empty">Δεν βρέθηκαν εφαρμογές</string>
+
+    <string name="m_install_app_done">Το %1$s εγκαταστάθηκε</string>
+
+    <string name="m_install_app_start">Εγκατάσταση του %1$s…</string>
+
+    <string name="m_install_app_no_apk">Δεν είναι δυνατή η ανάγνωση του APK αυτής της εφαρμογής</string>
+
+    <string name="m_install_obb">Αντιγραφή δεδομένων παιχνιδιού…</string>
+
+    <string name="m_install_bundle_empty">Δεν βρέθηκε APK για εγκατάσταση σε αυτό το αρχείο</string>
+
+    <string name="m_install_bundle_needs_api21">Αυτό το αρχείο χωρίζεται σε πολλά APK και απαιτεί Android 5.0 ή νεότερο</string>
+
+    <string name="m_install_abi_hint">Οι native βιβλιοθήκες της εφαρμογής (%1$s) δεν ταιριάζουν με αυτό το σύστημα, οπότε μπορεί να μην τρέξει.</string>
+
+    <string name="catalog_search">Αναζήτηση ROM</string>
+
+    <string name="catalog_search_hint">Όνομα, έκδοση, συγγραφέας, περιγραφή</string>
+
+    <string name="catalog_search_close">Κλείσιμο αναζήτησης</string>
+
+    <string name="catalog_search_clear">Εκκαθάριση αναζήτησης</string>
+
+    <string name="catalog_search_empty">Κανένα ROM δεν ταιριάζει με την αναζήτηση.</string>
+
+    <string name="vmf_add_from_device">Προσθήκη αρχείου από τη συσκευή</string>
+
+    <string name="vmf_replace_from_device">Αντικατάσταση από τη συσκευή</string>
+
+    <string name="vmf_replace_confirm_title">Αντικατάσταση αρχείου;</string>
+
+    <string name="vmf_replace_confirm">Αντικατάσταση του «%1$s» στο VM με «%2$s» από τη συσκευή; Το παλιό περιεχόμενο χάνεται.</string>
+
+    <string name="vmf_result_added">Προστέθηκαν: %1$d. Ένα κατειλημμένο όνομα πήρε αριθμό.</string>
+
+    <string name="vmf_result_replaced">Αντικαταστάθηκε το «%1$s».</string>
+
+    <string name="vmf_working_add">Προσθήκη…</string>
+
+    <string name="vmf_working_replace">Αντικατάσταση…</string>
+
+    <string name="sk_help_6">Το «Προσθήκη δεύτερης λειτουργίας οθόνης» στο μενού ⋮ δίνει στο θέμα άλλη εμφάνιση, π.χ. βγαλμένο πληκτρολόγιο ή ανοιχτή αναδιπλούμενη συσκευή. Εναλλάξτε Λειτουργία 1 και Λειτουργία 2 με τα chips για να επεξεργαστείτε καθεμία και προσθέστε σε καθεμία ένα πλήκτρο «Εναλλαγή λειτουργίας οθόνης» ώστε το VM να μπορεί να τις αλλάζει. Πατήστε Αποθήκευση όταν τελειώσετε. Αυτή η βοήθεια είναι πάντα πίσω από το ? στην κορυφή.</string>
+
+    <string name="vmf_replace_not_file">Μόνο ένα κανονικό αρχείο μπορεί να αντικατασταθεί.</string>
+
+    <string name="vi_xperia_play_sub">Καταχωρεί τον διακόπτη ολισθητή του Xperia Play στον guest και προσθέτει κουμπί στη γραμμή πλοήγησης που βγάζει και μπάζει το αριθμητικό πληκτρολόγιο. Όσο είναι έξω, ένα πλωτό gamepad στέλνει τα πλήκτρα του στον guest και το firmware βλέπει τον ολισθητή ανοιχτό (το κλείδωμα παρακάμπτεται). Τα αναλογικά touchpads δεν εξομοιώνονται. Μόνο για R800· απαιτεί πλήρη επανεκκίνηση του VM.</string>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d αποτέλεσμα</item>
+        <item quantity="other">%d αποτελέσματα</item>
+    </plurals>
+
+    <string name="sk_help_4">Από το μενού ⋮ επιλέξτε «Προσθήκη πλήκτρου υλικού»: Back, Home, πληκτρολόγιο, αριθμητικό πληκτρολόγιο, gamepad ή διακόπτη S-Pen. Κάτω από την οθόνη εμφανίζεται κίτρινο πλαίσιο: σύρετέ το πάνω στο κουμπί της εικόνας και αλλάξτε μέγεθος. Το άγγιγμα αυτού του σημείου στο VM πατάει το πλήκτρο και το πλωτό παράθυρό του δεν εμφανίζεται. Πατήστε ένα πλαίσιο για επιλογή, μετά «Αφαίρεση επιλεγμένου πλήκτρου».</string>
+
+    <string name="sk_help_5">Σύρετε την κόκκινη κουκκίδα LED εκεί όπου είναι το φως ειδοποιήσεων του τηλεφώνου. Το εικονίδιο ρυθμιστικών (κάτω δεξιά) ανοίγει χρώματα, γωνίες οθόνης, την εγκοπή κάμερας και εικόνα επικάλυψης.</string>
+
+    <string name="vi_xperia_play">Ολισθητής και gamepad του Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">Βγάλτε το gamepad του Xperia Play</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">Renderer Vulkan</string>
+    <string name="vs_vulkan_sub">Δίνει στους 64-bit επισκέπτες Android 7.0+ ένα πρόγραμμα οδήγησης Vulkan 1.0 που τρέχει στη GPU του τηλεφώνου. Πειραματικό. Ισχύει στην επόμενη εκκίνηση.</string>
+    <string name="vs_wifi_emulated_ssid_sub">Έως 32 μονάδες UTF-16 ή 96 byte UTF-8 για ορισμένα ονόματα Unicode</string>
+    <string name="m_sms_sender_hint">Εισαγάγετε έναν αριθμό τηλεφώνου ή όνομα αποστολέα. Ονόματα πέρα από τα όρια του μόντεμ πηγαίνουν απευθείας στα εισερχόμενα του επισκέπτη.</string>
+    <string name="m_sms_inbox_saved">Το SMS προστέθηκε στα εισερχόμενα του επισκέπτη</string>
+    <string name="vs_sd">Κάρτα SD</string>
+    <string name="vs_sd_off">Ανενεργή (μόνο κοινόχρηστος φάκελος)</string>
+    <string name="vs_sd_dir">Φάκελος κεντρικού υπολογιστή</string>
+    <string name="vs_sd_img">Εικόνα δίσκου (.img)</string>
+    <string name="vs_sd_sub">Μια κάρτα μνήμης με το μέγεθος που επιλέγετε, που βασίζεται σε έναν φάκελο του τηλεφώνου (προεπιλογή AEmuPlus-SD στον χώρο αποθήκευσης του τηλεφώνου). Ο ελεύθερος χώρος δεν είναι ποτέ μεγαλύτερος από όσον έχει πραγματικά το τηλέφωνο και το χρησιμοποιημένο = μέγεθος − ελεύθερο: με το τηλέφωνο γεμάτο 254 από 256 GB, μια κάρτα 16 GB εμφανίζει 14 από 16 GB σε χρήση. Ισχύει μετά από πλήρη επανεκκίνηση του VM.</string>
+    <string name="vs_sd_dir_label">Φάκελος στο τηλέφωνο</string>
+    <string name="vs_sd_size">Μέγεθος κάρτας</string>
+    <string name="vs_sd_custom">Προσαρμογή</string>
+    <string name="vs_sd_custom_hint">Προσαρμοσμένο μέγεθος (GB)</string>
+    <string name="vs_sd_brand">Μάρκα κάρτας</string>
+    <string name="vs_sd_brand_sub">Ο κατασκευαστής που δηλώνει η κάρτα (αναγνωριστικό κατασκευαστή, αναγνωριστικό OEM και όνομα προϊόντος στο /sys).</string>
+    <string name="vs_sd_kind">Τύπος κάρτας</string>
+    <string name="vs_sd_kind_auto">Ανάλογα με το μέγεθος</string>
+    <string name="vs_sd_kind_sub">SD, SDHC ή SDXC. Ανάλογα με το μέγεθος: SD έως 2 GB, SDHC έως 32 GB, SDXC πάνω από αυτό.</string>
+    <string name="vs_camera_custom">Προσαρμοσμένες προδιαγραφές κάμερας</string>
+    <string name="vs_camera_custom_sub">Ανενεργό: περνά ό,τι προσφέρουν οι κάμερες του τηλεφώνου. Ενεργό: ορίστε κάθε κάμερα παρακάτω. Μια τιμή κάτω από του τηλεφώνου δηλώνεται και δίνει λιγότερα· μια τιμή πάνω από αυτήν δηλώνεται όπως ορίστηκε και δίνει το μέγιστο που μπορεί το τηλέφωνο. Κενό = η δική του τιμή του τηλεφώνου.</string>
+    <string name="vs_camera_none">Δεν βρέθηκε κάμερα κεντρικού υπολογιστή (ή δεν έχει δοθεί ακόμη άδεια κάμερας)</string>
+    <string name="vs_camera_rear">Πίσω</string>
+    <string name="vs_camera_front">Μπροστινή</string>
+    <string name="vs_camera_summary">Φωτογραφίες έως %1$s MP (%2$s), προεπισκόπηση %3$s, βίντεο %4$s, %5$d fps, ζουμ έως %6$.1f×</string>
+    <string name="vs_camera_photo">Μέγεθος φωτογραφίας (έως)</string>
+    <string name="vs_camera_preview">Μέγεθος προεπισκόπησης</string>
+    <string name="vs_camera_video">Μέγεθος βίντεο</string>
+    <string name="vs_camera_fps">Ρυθμός καρέ (έως)</string>
+    <string name="vs_camera_zoom">Ζουμ (έως)</string>
+    <string name="vs_camera_host_auto">Κεντρικός υπολογιστής (αυτόματα)</string>
+    <string name="vs_camera_same_preview">Όπως η προεπισκόπηση</string>
+    <string name="vs_camera_host_value">Κεντρικός υπολογιστής: %1$s</string>
+    <string name="vs_camera_modules">Μονάδες κάμερας</string>
+    <string name="vs_camera_lens">Κάμερα %1$d · %2$s (φακός κεντρικού υπολογιστή %3$s)</string>
+    <string name="vs_camera_gives">(το τηλέφωνο δίνει %1$s)</string>
+    <string name="vs_camera_custom_value">Προσαρμογή</string>
+    <string name="vs_camera_host_details">Κάμερα του τηλεφώνου</string>
+    <string name="vs_camera_d_res">Ανάλυση %1$s MP · μέγ. ανάλυση %2$s MP</string>
+    <string name="vs_camera_d_aperture">Διάφραγμα f/%1$s</string>
+    <string name="vs_camera_d_focal">Εστιακή απόσταση %1$s mm (ισοδύναμο 35 mm: %2$s mm)</string>
+    <string name="vs_camera_d_sensor">Αισθητήρας %1$s × %2$s mm, διαγώνιος %3$s mm, pixel ~%4$s µm</string>
+    <string name="vs_camera_d_view">Γωνία θέασης %1$s° (διαγώνια), %2$s° (οριζόντια) · συντελεστής περικοπής %3$s×</string>
+    <string name="vs_camera_d_focus">Λειτουργίες εστίασης: %1$s</string>
+    <string name="vs_camera_d_zoom">Ζουμ έως %1$s×</string>
+    <string name="vs_camera_d_iso">ISO %1$d–%2$d</string>
+    <string name="vs_camera_d_misc">Φίλτρο χρώματος %1$s · προσανατολισμός %2$d° · φλας %3$s</string>
+    <string name="vs_camera_d_video">Βίντεο έως %1$s</string>
+    <string name="vs_camera_d_level">Επίπεδο Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">Περνούν στον επισκέπτη: %1$s</string>
+    <string name="vs_camera_d_formats_host">Μόνο στο τηλέφωνο (δεν περνούν ακόμη): %1$s</string>
+    <string name="vs_camera_yes">ναι</string>
+    <string name="vs_camera_no">όχι</string>
+    <string name="vs_camera_aperture">Διάφραγμα (αριθμός f)</string>
+    <string name="vs_camera_focal">Εστιακή απόσταση (mm)</string>
+    <string name="vs_camera_sensor_w">Πλάτος αισθητήρα (mm)</string>
+    <string name="vs_camera_iso_min">ISO, χαμηλότερο</string>
+    <string name="vs_camera_iso_max">ISO, υψηλότερο</string>
+    <string name="vs_camera_cfa">Φίλτρο χρώματος</string>
+    <string name="vs_camera_orientation">Προσανατολισμός αισθητήρα</string>
+    <string name="vs_camera_flash">Φλας</string>
+    <string name="vs_camera_level">Δηλωμένο επίπεδο υλικού Camera2</string>
+    <string name="vs_camera_level_auto">Ό,τι υποστηρίζει αυτή η κάμερα (περιορισμένο)</string>
+    <string name="vs_camera_focus_modes">Λειτουργίες εστίασης</string>
+    <string name="vs_fingerprint">Αισθητήρας δακτυλικού αποτυπώματος</string>
+    <string name="vs_fingerprint_sub">Εξομοιώνει έναν αισθητήρα δακτυλικού αποτυπώματος στον επισκέπτη για εφαρμογές BiometricPrompt και FingerprintManager.</string>
+    <string name="m_fingerprint">Αισθητήρας δακτυλικού αποτυπώματος</string>
+    <string name="m_fingerprint_hint">Προσομοιώστε το άγγιγμα του αισθητήρα δακτυλικού αποτυπώματος για βιομετρικό έλεγχο ταυτότητας σε εφαρμογές του επισκέπτη.</string>
+    <string name="m_fingerprint_id">Αναγνωριστικό δαχτύλου</string>
+    <string name="m_fingerprint_match">Άγγιγμα (αντιστοίχιση)</string>
+    <string name="m_fingerprint_reject">Άγγιγμα (απόρριψη)</string>
+    <string name="m_fingerprint_enroll">Εγγραφή δαχτύλου</string>
+    <string name="m_fingerprint_remove">Εκκαθάριση δακτυλικών αποτυπωμάτων</string>
+    <string name="m_fingerprint_match_sent">Στάλθηκε άγγιγμα αντιστοίχισης για το δάχτυλο %1$d</string>
+    <string name="m_fingerprint_reject_sent">Στάλθηκε συμβάν μη αναγνωρισμένου αγγίγματος</string>
+    <string name="m_fingerprint_enrolled">Έγινε εγγραφή του δαχτύλου %1$d</string>
+    <string name="m_fingerprint_removed">Εκκαθαρίστηκε το δάχτυλο %1$d</string>
+    <string name="vs_scale_1x">Κλιμάκωση pixel 1×</string>
+    <string name="vs_scale_1x_sub">Εμφανίζει το VM στο διαμορφωμένο μέγεθος pixel (φυσικά pixel 1:1) χωρίς τέντωμα, συρρικνώνοντας μόνο αν το παράθυρο είναι μικρότερο. Αγνοείται όσο είναι ενεργό ένα skin συσκευής.</string>
+    <string name="m_fold_screen">Δίπλωση οθόνης</string>
+    <string name="m_fold_title">Στάση πτυσσόμενης οθόνης</string>
+    <string name="m_fold_unfolded">Ανοιχτή (επίπεδη)</string>
+    <string name="m_fold_half">Μισάνοιχτη (Flex)</string>
+    <string name="m_fold_closed">Διπλωμένη (κλειστή)</string>
+    <string name="m_fold_simulated">Στάση πτυσσόμενης οθόνης: %1$s</string>
+    <string name="sk_hide_led">Απόκρυψη LED</string>
+    <string name="sk_show_led">Εμφάνιση LED</string>
+    <string name="vs_sec_all">Όλα</string>
+    <string name="vs_expand">Ανάπτυξη μενού</string>
+    <string name="vs_contract">Σύμπτυξη μενού</string>
+    <string name="vs_resize">Σύρετε για αλλαγή μεγέθους παραθύρου</string>
+    <string name="vs_columns">Στήλες</string>
+    <string name="vs_col_auto">Αυτόματα</string>
+    <string name="vs_col_n">%1$d στήλ.</string>
+    <string name="m_gps">Διαχειριστής GPS</string>
+    <string name="vs_gps">Εξομοιωμένο GPS</string>
+    <string name="vs_gps_sub">Δίνει στον επισκέπτη δέκτη GPS και προσθέτει έναν διαχειριστή GPS στο μενού ⋮: πληκτρολογήστε συντεταγμένες, διαλέξτε ένα σημείο σε χάρτη ή αφήστε τη θέση να κινείται όσο εκτελείται το VM. Οι εφαρμογές παίρνουν πραγματικό στίγμα GPS με δορυφόρους και NMEA, όχι ψεύτικη τοποθεσία. Αν αναφέρουν ότι δεν υπάρχει GPS, ενεργοποιήστε την Τοποθεσία στον επισκέπτη. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">Ο δέκτης GPS του επισκέπτη συνδέθηκε.</string>
+    <string name="gps_guest_waiting">Αναμονή για τον δέκτη GPS του επισκέπτη (συνδέεται μόλις εκκινήσει ο επισκέπτης).</string>
+    <string name="gps_now">Ο επισκέπτης βρίσκεται στο %1$s</string>
+    <string name="gps_lat">Γεωγραφικό πλάτος</string>
+    <string name="gps_lon">Γεωγραφικό μήκος</string>
+    <string name="gps_alt">Υψόμετρο (m)</string>
+    <string name="gps_acc">Ακρίβεια (m)</string>
+    <string name="gps_apply">Ορισμός θέσης</string>
+    <string name="gps_map">Επιλογή στον χάρτη</string>
+    <string name="gps_paste">Επικόλληση</string>
+    <string name="gps_paste_bad">Το πρόχειρο δεν περιέχει συντεταγμένες. Χρησιμοποιήστε «πλάτος, μήκος», μοίρες-λεπτά-δευτερόλεπτα ή σύνδεσμο χάρτη.</string>
+    <string name="gps_places">Τοποθεσίες</string>
+    <string name="gps_signal">Σήμα GPS</string>
+    <string name="gps_signal_sub">Ανενεργό: ο επισκέπτης δεν παίρνει στίγμα, όπως σε τούνελ ή υπόγειο.</string>
+    <string name="gps_move">Κίνηση</string>
+    <string name="gps_heading">Κατεύθυνση (°, 0 = βορράς)</string>
+    <string name="gps_start">Έναρξη</string>
+    <string name="gps_stop">Διακοπή</string>
+    <string name="gps_moving">Κινείται: κατεύθυνση %1$d°, %2$s km/h</string>
+    <string name="gps_pace_walk">Περπάτημα</string>
+    <string name="gps_pace_run">Τρέξιμο</string>
+    <string name="gps_pace_bike">Ποδήλατο</string>
+    <string name="gps_pace_city">Πόλη</string>
+    <string name="gps_pace_highway">Αυτοκινητόδρομος</string>
+    <string name="gps_pace_train">Τρένο</string>
+    <string name="gps_err_range">Το γεωγραφικό πλάτος πρέπει να είναι −90…90, το μήκος −180…180, η ακρίβεια 0…5000 m και το υψόμετρο αριθμός ή κενό.</string>
+    <string name="gps_err_heading">Η κατεύθυνση είναι αριθμός από 0 έως 360.</string>
+    <string name="gps_log">Δραστηριότητα</string>
+    <string name="gps_log_empty">Τίποτα ακόμη.</string>
+    <string name="gps_copy">Αντιγραφή</string>
+    <string name="gps_clear">Εκκαθάριση</string>
+    <string name="gps_log_typed">η θέση πληκτρολογήθηκε</string>
+    <string name="gps_log_map">επιλέχθηκε στον χάρτη</string>
+    <string name="gps_map_title">Επιλογή τοποθεσίας</string>
+    <string name="gps_map_hint">Πατήστε στον χάρτη για να ρίξετε μια καρφίτσα. Μπλε: το σημείο όπου βρίσκεται ο επισκέπτης.</string>
+    <string name="gps_map_picked">Καρφίτσα στο %1$s</string>
+    <string name="gps_map_use">Χρήση αυτής της τοποθεσίας</string>
+    <string name="gps_map_online">Οδικός χάρτης</string>
+    <string name="gps_map_attr_online">© Συνεισφέροντες του OpenStreetMap. Τα πλακίδια αποθηκεύονται προσωρινά στο τηλέφωνο· τα περιγράμματα λειτουργούν χωρίς σύνδεση.</string>
+    <string name="gps_map_attr_offline">Περιγράμματα εκτός σύνδεσης: Natural Earth (δημόσιο κτήμα). Ενεργοποιήστε τον οδικό χάρτη για λεπτομέρειες.</string>
+    <string name="m_nfc">Διαχειριστής NFC</string>
+    <string name="vs_nfc">Εξομοιωμένο NFC</string>
+    <string name="vs_nfc_sub">Δίνει στον επισκέπτη προσαρμογέα NFC και προσθέτει έναν διαχειριστή NFC στο μενού ⋮: τροφοδοτήστε τον με εικονικές ετικέτες ή με τον δικό του αναγνώστη του τηλεφώνου. Android 4.4–13. Εφαρμόζεται στην επόμενη πλήρη εκκίνηση.</string>
+    <string name="nfc_mode_emulated">Εξομοιωμένο</string>
+    <string name="nfc_mode_host">NFC τηλεφώνου</string>
+    <string name="nfc_mode_emulated_hint">Συνθέστε μια εικονική ετικέτα, φέρτε την μπροστά στον επισκέπτη και δείτε τι κάνει ο επισκέπτης με αυτήν.</string>
+    <string name="nfc_mode_host_hint">Φέρτε μια πραγματική ετικέτα στο πίσω μέρος του τηλεφώνου· ο επισκέπτης διαβάζει, γράφει και επικοινωνεί με αυτήν την ετικέτα.</string>
+    <string name="nfc_guest_linked">Η υπηρεσία NFC του επισκέπτη συνδέθηκε.</string>
+    <string name="nfc_guest_waiting">Αναμονή για την υπηρεσία NFC του επισκέπτη (ξεκινά μαζί με το σύστημα).</string>
+    <string name="nfc_guest_adapter">NFC ενεργό στον επισκέπτη</string>
+    <string name="nfc_host_none">Αυτό το τηλέφωνο δεν έχει αναγνώστη NFC.</string>
+    <string name="nfc_host_off">Το NFC είναι απενεργοποιημένο στο τηλέφωνο.</string>
+    <string name="nfc_host_on">Το NFC του τηλεφώνου είναι ενεργό: οι ετικέτες διαβάζονται όσο είναι ανοιχτό αυτό το παράθυρο.</string>
+    <string name="nfc_open_settings">Άνοιγμα ρυθμίσεων NFC</string>
+    <string name="nfc_allow_writes">Να επιτρέπεται στον επισκέπτη να γράφει στις ετικέτες του τηλεφώνου</string>
+    <string name="nfc_allow_writes_sub">Απενεργοποιημένο από προεπιλογή: μια εφαρμογή του επισκέπτη θα μπορούσε να αντικαταστήσει μια πραγματική κάρτα. Η μετατροπή μιας ετικέτας σε μόνο για ανάγνωση δεν επιτρέπεται ποτέ.</string>
+    <string name="nfc_tag_type">Ετικέτα</string>
+    <string name="nfc_kind_ntag">NTAG215 (Τύπου 2)</string>
+    <string name="nfc_kind_type4">Τύπου 4</string>
+    <string name="nfc_kind_isodep">Κάρτα ISO-DEP</string>
+    <string name="nfc_kind_blank">Κενή</string>
+    <string name="nfc_c_text">Κείμενο</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">Τύπος MIME</string>
+    <string name="nfc_c_payload">Ωφέλιμο φορτίο</string>
+    <string name="nfc_c_hex">Ακατέργαστο NDEF (hex)</string>
+    <string name="nfc_aar">Εγγραφή εφαρμογής Android (πακέτο)</string>
+    <string name="nfc_aar_hint">Προαιρετικό: το Android ανοίγει αυτήν την εφαρμογή όταν διαβάζεται η ετικέτα</string>
+    <string name="nfc_script">Σενάριο APDU</string>
+    <string name="nfc_script_hint">πρόθεμα εντολής = απάντηση, hex, ένα ανά γραμμή· το * απαντά σε όλα τα υπόλοιπα</string>
+    <string name="nfc_uid">UID (hex)</string>
+    <string name="nfc_uid_hint">Αφήστε κενό για τυχαίο</string>
+    <string name="nfc_err_hex">Το hex δεν είναι έγκυρο μήνυμα NDEF.</string>
+    <string name="nfc_err_uid">Το UID πρέπει να είναι %1$d byte σε hex.</string>
+    <string name="nfc_tap">Πάτημα</string>
+    <string name="nfc_hold">Κράτημα</string>
+    <string name="nfc_remove">Αφαίρεση ετικέτας</string>
+    <string name="nfc_beam_out">Beam: ζητήστε από τον επισκέπτη να στείλει</string>
+    <string name="nfc_beam_in">Beam: αποστολή στον επισκέπτη</string>
+    <string name="nfc_in_range">Εντός εμβέλειας: %1$s, UID %2$s</string>
+    <string name="nfc_log">Δραστηριότητα</string>
+    <string name="nfc_log_empty">Τίποτα ακόμη. Η έξοδος του επισκέπτη (τι γράφει, στέλνει ή ρωτά την ετικέτα) εμφανίζεται εδώ.</string>
+    <string name="nfc_copy">Αντιγραφή</string>
+    <string name="nfc_clear">Εκκαθάριση</string>
+    <string name="submit_ip_locked_text">Αυτός ο ιστότοπος κλειδώνει τις λήψεις του σε μία διεύθυνση IP. Ο σύνδεσμος μπορεί να λειτουργεί για εσάς, αλλά κανείς άλλος δεν μπορεί να κατεβάσει το αρχείο, οπότε δεν μπορούμε να επεξεργαστούμε την υποβολή.\n\nΑνεβάστε τη ROM κάπου με δημόσιο άμεσο σύνδεσμο. Προτείνουμε το archive.org.</string>
+    <string name="submit_ip_locked_title">Αυτός ο σύνδεσμος δεν μπορεί να χρησιμοποιηθεί</string>
+    <string name="vi_gamepad">Χειριστήριο</string>
+    <string name="vi_gamepad_left_stick">Αριστερός μοχλός</string>
+    <string name="vi_gamepad_right_stick">Δεξιός μοχλός</string>
+    <string name="vi_gamepad_sub">Καταχωρεί στον επισκέπτη ένα εξωτερικό χειριστήριο παιχνιδιών (AEmulator Gamepad), σαν να ήταν συνδεδεμένο στο τηλέφωνο, και προσθέτει στη γραμμή πλοήγησης ένα κουμπί που ανοίγει αιωρούμενο χειριστήριο: σταυρό κατεύθυνσης, A, B, X, Y, L1, R1, αναλογικές σκανδάλες L2 και R2, L3, R3, Select, Mode, Start και δύο αναλογικούς μοχλούς. Το οδηγεί επίσης ένα φυσικό χειριστήριο συνδεδεμένο σε αυτό το τηλέφωνο. Είναι ξεχωριστή συσκευή, οπότε η αφή και τα πλήκτρα συνεχίζουν να λειτουργούν και μπορεί να συνδυαστεί με τις άλλες μεθόδους εισόδου. Απαιτεί Android 3.1 ή νεότερο και πλήρη επανεκκίνηση της VM.</string>
+    <string name="vi_gamepad_title">Χειριστήριο</string>
+    <string name="vi_gamepad_toggle">Χειριστήριο</string>
+    <string name="vkd_automatic">Επαναφορά σε αυτόματο</string>
+    <string name="vkd_cancel">Ακύρωση</string>
+    <string name="vkd_extensions">Επεκτάσεις</string>
+    <string name="vkd_extensions_hint">Μια επέκταση που δεν υποστηρίζει η GPU του τηλεφώνου παραλείπεται ακόμη κι αν είναι επιλεγμένη.</string>
+    <string name="vkd_hwui_gl">⚠ Με αυτές τις ρυθμίσεις το HWUI θα εκτελείται μέσω GL.</string>
+    <string name="vkd_instance">Επέκταση instance</string>
+    <string name="vkd_required">Απαιτείται από το hwui σε Vulkan</string>
+    <string name="vkd_save">Αποθήκευση</string>
+    <string name="vkd_save_failed">Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων του προγράμματος οδήγησης.</string>
+    <string name="vkd_sub">Έκδοση και επεκτάσεις που βλέπει ο επισκέπτης. Αποθηκεύονται για αυτό το σύστημα και ισχύουν από την επόμενη εκκίνηση.</string>
+    <string name="vkd_title">Επεξεργαστής προγράμματος οδήγησης Vulkan</string>
+    <string name="vkd_version">Αναφερόμενη έκδοση: %1$s</string>
+    <string name="vkd_version_hint">Οι γκρίζες εκδόσεις δεν είναι διαθέσιμες για αυτή την έκδοση Android (η 1.4 δεν υλοποιείται από τη γέφυρα). Σε τηλέφωνο χωρίς πρόγραμμα οδήγησης Vulkan 1.3, οι 1.2 και 1.3 εμφανίζονται ως 1.1. Η μετακίνηση του ρυθμιστικού επαναφέρει την παρακάτω λίστα.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">Απενεργοποιημένο</string>
+    <string name="vs_selinux_disabled_sub">Ο πυρήνας του επισκέπτη δεν έχει καθόλου SELinux: ούτε πολιτική ούτε ετικέτες. Για υλικολογισμικό που εκκινεί καλύτερα χωρίς αυτό. Ισχύει μετά από πλήρη επανεκκίνηση της VM.</string>
+    <string name="vs_selinux_enforcing">Επιβολής</string>
+    <string name="vs_selinux_enforcing_sub">Η πολιτική επιβάλλεται πραγματικά, όπως σε τηλέφωνο του εμπορίου. Είναι αυστηρότερο από τις συνθήκες στις οποίες δοκιμάστηκε η εξομοίωση, οπότε ορισμένες εφαρμογές ή υπηρεσίες μπορεί να απορριφθούν. Ισχύει μετά από πλήρη επανεκκίνηση της VM.</string>
+    <string name="vs_selinux_permissive">Ανεκτικό</string>
+    <string name="vs_selinux_permissive_sub">Η πολιτική SELinux του ίδιου του υλικολογισμικού φορτώνεται και ελέγχεται, αλλά τίποτα δεν απορρίπτεται ποτέ· οι παραβιάσεις μόνο καταγράφονται. Ισχύει μετά από πλήρη επανεκκίνηση της VM.</string>
+    <string name="storage_ignore_title">Θέλετε σίγουρα να γίνει παράβλεψη;</string>
+    <string name="storage_ignore_text">Αυτό μπορεί να προκαλέσει απρόσμενα προβλήματα</string>
+    <string name="import_retry">Επανάληψη</string>
+    <string name="import_retry_missing">Δεν είναι δυνατή η επανάληψη: το %1$s δεν υπάρχει πια. Ξεκινήστε ξανά την εισαγωγή από το αρχείο ή τον κατάλογο.</string>
+    <string name="vs_socks">Διακομιστής μεσολάβησης</string>
+    <string name="vs_socks_sub">Στέλνει τις συνδέσεις TCP του επισκέπτη μέσω διακομιστή μεσολάβησης: SOCKS5, HTTP (CONNECT) ή HTTPS (CONNECT μέσω TLS· το πιστοποιητικό του διακομιστή ελέγχεται). Τα ονόματα τα επιλύει ο διακομιστής, όχι αυτό το τηλέφωνο. Τα UDP, ICMP και IPv6 δεν περνούν από αυτόν (τα UDP και IPv6 βγαίνουν απευθείας). Οι διακομιστές HTTP και HTTPS χρησιμοποιούν σύνδεση Basic. Λειτουργεί μαζί με τον αποσφαλματωτή HTTP και εφαρμογές VPN: όσο υπάρχει ενεργή σήραγγα VPN, η κίνηση του επισκέπτη πηγαίνει στη σήραγγα. Ισχύει από την επόμενη πλήρη εκκίνηση.</string>
+    <string name="vs_socks_host">Διεύθυνση διακομιστή μεσολάβησης</string>
+    <string name="vs_socks_need_host">Εισαγάγετε το όνομα κεντρικού υπολογιστή ή τη διεύθυνση IP του διακομιστή.</string>
+    <string name="vs_socks_port">Θύρα διακομιστή μεσολάβησης</string>
+    <string name="vs_socks_need_port">Εισαγάγετε θύρα από 1 έως 65535.</string>
+    <string name="vs_socks_user">Όνομα χρήστη (προαιρετικό)</string>
+    <string name="vs_socks_pass">Κωδικός πρόσβασης</string>
+    <string name="vs_a32jit">A32 JIT για προγράμματα 32 bit (πειραματικό)</string>
+    <string name="vs_a32jit_sub">Εκτελεί κώδικα ARM 32 bit με νέο JIT αντί για τον μεταφραστή του QEMU. Απενεργοποιήστε το αν οι εφαρμογές καταρρέουν ή συμπεριφέρονται λανθασμένα. Ισχύει από την επόμενη εκκίνηση.</string>
+    <string name="vs_vr_headset">Κάσκα VR</string>
+    <string name="vs_vr_headset_sub">Προσομοιώνει κάσκα VR συνδεδεμένη στην εικονική μηχανή. Ρυθμίζει την κατάσταση διακοπτών sysfs για τη βάση VR και την κάσκα και τις ιδιότητες συστήματος.</string>
+    <string name="m_vr_headset">Διαχείριση κάσκας VR</string>
+    <string name="vr_connected">Η κάσκα VR συνδέθηκε</string>
+    <string name="vr_connected_sub">Σύνδεση ή αποσύνδεση της προσομοιωμένης κάσκας VR</string>
+    <string name="vr_type_title">Μοντέλο κάσκας VR</string>
+    <string name="vr_status_connected">Συνδεδεμένη ως %1$s</string>
+    <string name="vr_status_disconnected">Η κάσκα VR αποσυνδέθηκε</string>
+    <string name="vs_samsung_dex">Προσομοίωση Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">Προσθέτει στο μενού ⋮ της VM μια επιλογή Samsung DeX για ενεργοποίηση και απενεργοποίηση της σύνδεσης DeX και επιλογή μεταξύ DeX Station, DeX Pad, ασύρματου DeX ή σύνδεσης με οθόνη.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">Το DeX συνδέθηκε</string>
+    <string name="dex_connected_sub">Σύνδεση ή αποσύνδεση του προσομοιωμένου Samsung DeX</string>
+    <string name="dex_type_title">Τύπος σύνδεσης</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">Ασύρματο DeX</string>
+    <string name="dex_type_monitor">Σύνδεση με οθόνη</string>
+    <string name="dex_status_connected">Συνδεδεμένο μέσω %1$s</string>
+    <string name="dex_status_disconnected">Το DeX αποσυνδέθηκε</string>
+    <string name="vs_desktop_mode">Προσομοίωση λειτουργίας υπολογιστή Android</string>
+    <string name="vs_desktop_mode_sub">Προσθέτει στο μενού ⋮ της VM διακόπτη για τη λειτουργία υπολογιστή του Android. Διαθέσιμο σε Android 16 QPR3 (SDK 36.1) ή νεότερο.</string>
+    <string name="m_desktop_mode_on">Ενεργοποίηση λειτουργίας υπολογιστή</string>
+    <string name="m_desktop_mode_off">Απενεργοποίηση λειτουργίας υπολογιστή</string>
+    <string name="m_desktop_mode_enabled_toast">Η λειτουργία υπολογιστή Android ενεργοποιήθηκε</string>
+    <string name="m_desktop_mode_disabled_toast">Η λειτουργία υπολογιστή Android απενεργοποιήθηκε</string>
+    <string name="nfc_send_to_vm">Αποστολή σε VM που εκτελείται</string>
+    <string name="target_vm">VM προορισμού</string>
+    <string name="this_vm_current">Αυτή η VM (τρέχουσα)</string>
+    <string name="vm_slot_target_label">Υποδοχή %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">Το SMS στάλθηκε στη VM προορισμού</string>
+    <string name="m_call_sent_to_vm">Η κλήση στάλθηκε στη VM προορισμού</string>
+    <string name="vs_sim_autoroute_intervm">Αυτόματη δρομολόγηση κλήσεων και SMS μεταξύ VM</string>
+    <string name="vs_sim_autoroute_intervm_sub">Όταν καλείτε ή στέλνετε SMS σε αριθμό τηλεφώνου που έχει οριστεί σε άλλη VM που εκτελείται, η ενέργεια δρομολογείται αυτόματα σε αυτήν</string>
+    <string name="import_view_log">Προβολή αρχείου καταγραφής</string>
+    <string name="import_log_title">Αρχείο καταγραφής εισαγωγής</string>
+    <string name="import_log_copy">Αντιγραφή</string>
+    <string name="import_log_share">Κοινοποίηση</string>
+    <string name="import_log_close">Κλείσιμο</string>
+    <string name="import_log_copied">Το αρχείο καταγραφής αντιγράφηκε</string>
+    <string name="cap_section">Στιγμιότυπα και εγγραφές οθόνης</string>
+    <string name="cap_section_sub">Πού αποθηκεύονται τα αρχεία από την οθόνη μιας μηχανής. Επιλέγεται χωριστά για στιγμιότυπα και εγγραφές.</string>
+    <string name="cap_screenshots_title">Φάκελος στιγμιοτύπων οθόνης</string>
+    <string name="cap_videos_title">Φάκελος εγγραφών οθόνης</string>
+    <string name="cap_machine">μηχανή</string>
+    <string name="cap_mode_phone">Τηλέφωνο (προεπιλογή)</string>
+    <string name="cap_mode_guest">Φάκελος της ίδιας της μηχανής</string>
+    <string name="cap_mode_custom">Προσαρμοσμένος φάκελος</string>
+    <string name="cap_custom_label">Διαδρομή φακέλου</string>
+    <string name="cap_custom_empty">Προσαρμοσμένος φάκελος (δεν έχει οριστεί)</string>
+    <string name="cap_custom_hint">Μια διαδρομή στον χώρο αποθήκευσης του τηλεφώνου, π.χ. /sdcard/DCIM/Emulator. Ή πατήστε Αναζήτηση και κρατήστε πατημένο έναν φάκελο για να τον επιλέξετε.</string>
+    <string name="cap_browse">Αναζήτηση…</string>
+    <string name="cap_fallback_note">Αν δεν είναι δυνατή η εγγραφή στον επιλεγμένο φάκελο, χρησιμοποιείται ο προεπιλεγμένος φάκελος του τηλεφώνου.</string>
 </resources>

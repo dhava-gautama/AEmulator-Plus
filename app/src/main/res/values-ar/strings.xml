@@ -326,7 +326,7 @@
     <string name="vs_strace">تتبّع استدعاءات النظام للخدمات</string>
     <string name="vs_strace_sub">أسماء الخدمات مفصولة بفواصل، مثل mediaserver,zygote. يُبطئ هذه الخدمات ويكتب التتبّع في سجلاتها. يُطبَّق عند الإقلاع التالي.</string>
     <string name="vs_wifi">شبكة Wi-Fi</string>
-    <string name="vs_wifi_sub">يعرض إنترنت المضيف للجهاز الافتراضي كشبكة Wi-Fi متصلة بدلًا من Ethernet. Android 2.3, 4.0–17 (8–17: تجريبي). يُطبَّق عند الإقلاع التالي.</string>
+    <string name="vs_wifi_sub">يعرض إنترنت المضيف للجهاز الافتراضي كشبكة Wi-Fi متصلة بدلًا من Ethernet. Android 1.0–17 (8–17: تجريبي). يُطبَّق عند الإقلاع التالي.</string>
     <string name="vs_wifi_ssid">اسم الشبكة (SSID)</string>
     <string name="vs_wifi_ssid_sub">حتى 32 بايت</string>
     <string name="vs_wifi_ssid_error">لا يمكن أن يكون اسم الشبكة فارغًا</string>
@@ -450,14 +450,10 @@
     <string name="m_record_stop">إيقاف التسجيل</string>
     <string name="as_led">ضوء الإشعارات</string>
     <string name="as_led_sub">إظهار مؤشر LED للهاتف الضيف فوق الشاشة</string>
-    <string name="vs_native32">تنفيذ 32 بت عتادي</string>
-    <string name="vs_native32_sub">تنفيذ مباشر على المعالج (AArch32 EL0) دون مترجم؛ أسرع بكثير.</string>
-    <string name="vs_native32_unsupported">معالج الجهاز لا يدعم AArch32 EL0؛ تُستخدم ترجمة QEMU.</string>
     <string name="m_terminal">الطرفية</string>
     <string name="vmos_add_title">إضافة جهاز افتراضي</string>
     <string name="vmos_tab_roms">الرومات المثبتة</string>
     <string name="vmos_preset_title">ملف الأداء</string>
-    <string name="vmos_preset_perf">الأداء</string>
     <string name="vmos_preset_balanced">متوازن</string>
     <string name="vmos_preset_lite">خفيف / ذاكرة قليلة</string>
     <string name="lib_title">مكتبة البرامج الثابتة</string>
@@ -554,7 +550,7 @@
     <string name="vs_soc">الشريحة (SoC) المُعلنة للضيف</string>
     <string name="vs_soc_sub">تُكتب في /proc/cpuinfo و/sys/devices/soc0، وفي الخصائص ro.board.platform (كل إصدارات أندرويد) وro.soc.model / ro.soc.manufacturer (أندرويد 12+). يتبعها عدد الأنوية وترددات المعالج. يسري بعد إعادة تشغيل كاملة للجهاز الافتراضي.</string>
     <string name="vs_soc_default">افتراضي (%1$s)</string>
-    <string name="vs_soc_host">هذا الجهاز (هذا الهاتف)</string>
+    <string name="vs_soc_host">افتراضي</string>
     <string name="vs_soc_custom">مخصص</string>
     <string name="vs_soc_preset">مجموعة جاهزة</string>
     <string name="vs_soc_preset_title">اختر شريحة</string>
@@ -578,4 +574,548 @@
     <string name="vs_gl_trace_sub">يحتفظ في الذاكرة بآخر 16,000 نداء لجسر GPU مع خطأ GL وحالة كل رسم، ويضيفها إلى تصدير السجلات باسم gl-trace.txt. يبطئ الرسم قليلاً، لذا اتركه مغلقاً عادة. افتح الشاشة التي تُرسم بشكل خاطئ ثم صدّر السجلات. يسري عند التشغيل التالي.</string>
     <string name="vs_folder_share">مشاركة المجلد</string>
     <string name="vs_folder_share_sub">/sdcard/AEmulatorPlus &lt;-&gt; /sdcard/AEmulatorPlus</string>
+    <string name="vs_boot_props">خصائص إقلاع إضافية</string>
+    <string name="vs_boot_props_sub">سطر واحد لكل key=value، يُمرَّر إلى النظام عند الإقلاع كما يفعل محمّل إقلاع الهاتف (تعتمد عليه MIUI في الاسم والمنطقة والخلفيات والتطبيقات المثبّتة مسبقًا). انسخها من الهاتف الحقيقي بـ getprop، مثل ro.boot.hwc و ro.boot.hwversion و ro.boot.product.hardware.sku. تُطبَّق عند الإقلاع التالي.</string>
+    <string name="vs_wifi_network_n">الشبكة %1$d</string>
+    <string name="vs_wifi_extra_dup">هذا الاسم مستخدم بالفعل في شبكة أخرى</string>
+    <string name="vs_wifi_extra_remove">إزالة</string>
+    <string name="vs_wifi_count">عدد الشبكات</string>
+    <string name="vs_wifi_count_sub">+ يضيف شبكة في النهاية، − يحذف الأخيرة</string>
+    <string name="vs_wifi_security">الأمان</string>
+    <string name="vs_wifi_sec_none">بدون (مفتوحة)</string>
+    <string name="vs_wifi_secure_sub">8–63 حرفًا</string>
+    <string name="vs_wifi_password_need">استخدم 8–63 حرفًا</string>
+    <string name="vs_wifi_auto">الاتصال تلقائيًا</string>
+    <string name="vs_wifi_auto_sub">ينضم إلى الشبكة الأولى عند الإقلاع. عند الإيقاف: تبدأ الآلة الافتراضية بلا Wi-Fi (بلا إنترنت) حتى تنضم إلى شبكة من إعداداتها. تُطبَّق تغييرات الشبكات أثناء تشغيل الآلة.</string>
+    <string name="vs_wifi_speed">حد السرعة</string>
+    <string name="vs_wifi_speed_hint">مثل 50</string>
+    <string name="vs_wifi_speed_none">بلا حد</string>
+    <string name="vs_wifi_speed_set">سرعة الارتباط %1$s</string>
+    <string name="vs_wifi_speed_error">أدخل رقمًا (حتى 2000 Gbps)</string>
+    <string name="vs_ota_needs_base">هذا تحديث A/B (payload.bin). لإعادة بناء صورة %1$s القديمة يحتاج التطبيق إلى البرنامج الثابت الكامل الذي استُوردت منه هذه الآلة (ملف OTA أو payload.bin). يُقرأ فقط، ويحتاج مساحة خالية أثناء التحديث.</string>
+    <string name="vs_ota_pick_base">اختيار البرنامج الثابت الأساسي…</string>
+    <string name="vs_ota_base_chosen">تم اختيار البرنامج الثابت الأساسي (اضغط للتغيير)</string>
+    <string name="vs_wifi_band">نطاق التردد</string>
+    <string name="vs_wifi_standard">معيار Wi-Fi</string>
+    <string name="ota_auto_title">تحديث النظام</string>
+    <string name="ota_auto_preparing">فحص حزمة التحديث…</string>
+    <string name="ota_auto_working">تثبيت التحديث… %1$s</string>
+    <string name="ota_auto_failed_title">تعذّر تثبيت التحديث</string>
+    <string name="ota_auto_failed">%1$s\n\nلم يتغيّر النظام.</string>
+    <string name="ota_auto_boot">تشغيل النظام</string>
+    <string name="ota_auto_recovery">فتح وضع الاسترداد</string>
+    <string name="th_brand_other">علامات تجارية أخرى</string>
+    <string name="sk_dpi">الكثافة (dpi)</string>
+    <string name="sk_dpi_sub">فارغ = تلقائي: الهاتف الحقيقي الذي يحمل هذا الاسم، وإلا تقدير من الحجم.</string>
+    <string name="sk_dpi_auto">فارغ = تلقائي (%1$d dpi لهذا الحجم).</string>
+    <string name="sk_cutout">فتحة الكاميرا</string>
+    <string name="sk_cutout_none">بدون</string>
+    <string name="sk_cutout_notch">نوتش (iPhone X)</string>
+    <string name="sk_cutout_punch_center">ثقب مركزي (Galaxy S20)</string>
+    <string name="sk_cutout_punch_left">ثقب يسار (Galaxy S10)</string>
+    <string name="sk_cutout_drop">نوتش قطري</string>
+    <string name="sk_overlay_pick">صورة تراكب…</string>
+    <string name="sk_overlay_remove">إزالة التراكب</string>
+    <string name="sk_overlay_note">صورة PNG بمناطق شفافة، تُمدَّد فوق شاشة النظام لهذا الشكل وتُرسم بعد الفتحة. مجرد رسم: النظام ما زال يرى الشاشة كاملة.</string>
+    <string name="nav_dock">تثبيت شريط الأزرار العائم</string>
+    <string name="vs_sec_emulation">المحاكاة</string>
+    <string name="vs_sec_memory">الذاكرة</string>
+    <string name="vs_sec_os_behavior">سلوك النظام</string>
+    <string name="vs_sec_hardware">العتاد</string>
+    <string name="vs_sec_os_image">صورة النظام</string>
+    <string name="vs_sec_input">الإدخال</string>
+    <string name="vs_sec_debug">التصحيح</string>
+    <string name="vs_vpn">تطبيقات VPN</string>
+    <string name="vs_vpn_sub">يسمح لتطبيق VPN داخل النظام بإنشاء نفقها. أثناء عمل النفق يمر TCP و UDP و DNS (IPv4 و IPv6) عبره. يُعطَّل أثناء تشغيل مصحح HTTP. يُطبَّق عند التشغيل الكامل التالي.</string>
+    <string name="vs_wifi_band_24">2.4 GHz</string>
+    <string name="vs_wifi_band_5">5 GHz</string>
+    <string name="vs_wifi_band_dual">2.4 + 5 GHz</string>
+    <string name="vs_wifi_band_6">6 GHz</string>
+    <string name="vs_wifi_std_n">Wi-Fi 4 (802.11n)</string>
+    <string name="vs_wifi_std_ac">Wi-Fi 5 (802.11ac)</string>
+    <string name="vs_wifi_std_ax">Wi-Fi 6 (802.11ax)</string>
+    <string name="vs_wifi_std_be">Wi-Fi 7 (802.11be)</string>
+    <string name="vs_wifi_sec_wpa">WPA/WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa2">WPA2 Personal</string>
+    <string name="vs_wifi_sec_wpa3">WPA3 Personal</string>
+    <string name="vs_wifi_std_auto">تلقائي</string>
+
+    <string name="setting_btn_export">تصدير…</string>
+
+    <string name="setting_btn_import">استيراد…</string>
+
+    <string name="setting_btn_browse">استعراض…</string>
+
+    <string name="setting_btn_reset">إعادة تعيين…</string>
+
+    <string name="vm_export_sub">احفظ هذه الآلة الافتراضية في ملف ‎.aessvm‎ يمكنك نسخه احتياطيًا أو نقله إلى جهاز آخر. أنت تختار ما إذا كنت تريد تضمين النظام وإعدادات الآلة وبيانات المستخدم.</string>
+
+    <string name="vm_import_settings_sub">حمّل إعدادات الآلة الافتراضية من ملف ‎.aessvm‎ إلى هذه الآلة. لا يتغير النظام الثابت ولا بيانات هذه الآلة.</string>
+
+    <string name="vmf_browse_sub">تصفح الملفات داخل هذه الآلة الافتراضية. انسخها إلى جهازك، وأضف ملفات منه، وأنشئ أو أعد تسمية أو احذف ملفات ومجلدات.</string>
+
+    <string name="vm_reset_sub">يحذف نهائيًا تطبيقات الضيف والحسابات والإعدادات والبيانات الداخلية (‎/data‎ و‎/cache‎). يبقى النظام الثابت وإعدادات الآلة ومجلد بطاقة SD المشترك. أوقف الآلة أولًا.</string>
+
+    <string name="vmf_import_host">استيراد ملفات من الجهاز</string>
+
+    <string name="vmf_importing">جارٍ استيراد الملفات…</string>
+
+    <string name="vmf_import_destination">تُنسخ الملفات إلى الآلة في ‎/data/local/tmp‎. أوقف كل الآلات العاملة أولًا.</string>
+
+    <string name="vmf_import_done">تم استيراد %1$d ملفًا.</string>
+
+    <string name="vs_skin">شكل الشاشة</string>
+
+    <string name="vs_skin_default">الشكل الافتراضي: %1$s</string>
+
+    <string name="vs_skin_size">شاشة الضيف الافتراضية: %1$d×%2$d</string>
+
+    <string name="vs_resolution_skin_size">دقة الشكل (%1$d×%2$d)</string>
+
+    <string name="vs_resolution_skin_none">دقة الشكل (لا يحدد هذا الشكل أي دقة)</string>
+
+    <string name="th_vm_title">شكل لهذه الآلة</string>
+
+    <string name="th_vm_sub">اختر شكل جهاز لهذه الآلة فقط، أو اترك الشكل الافتراضي. الشكل يضبط شاشة الضيف على دقة الهاتف أو الجهاز اللوحي الذي يمثله.</string>
+
+    <string name="th_vm_default">الشكل الافتراضي</string>
+
+    <string name="th_vm_default_sub">الآن: %1$s (مختار في إعدادات التطبيق)</string>
+
+    <string name="th_default_hint">هذا هو الشكل الافتراضي لكل الآلات؛ يمكن لكل آلة أن تلبس شكلها الخاص في إعداداتها. كل شكل يذكر حجم شاشة الضيف للجهاز الحقيقي الذي يمثله.</string>
+
+    <string name="vi_mouse">الفأرة</string>
+
+    <string name="vi_mouse_sub">لوحة لمس محاكاة تحل محل شاشة اللمس: تصبح الشاشة لوحة الفأرة. يسري عند الإقلاع الكامل التالي.</string>
+
+    <string name="vi_keyboard_sub">لوحة مفاتيح عتادية محاكاة وزر لوحة مفاتيح (أو المفاتيح التي يرسمها الشكل). يبقى اللمس والفأرة كما هما. يسري عند الإقلاع الكامل التالي.</string>
+
+    <string name="sk_key_mode">تبديل وضع العرض</string>
+
+    <string name="sk_key_mode_short">الوضع</string>
+
+    <string name="sk_key_spen">مفتاح S-Pen</string>
+
+    <string name="sk_key_spen_short">S-Pen</string>
+
+    <string name="sk_key_spen_button">زر S-Pen الجانبي</string>
+
+    <string name="sk_key_spen_button_short">زر القلم</string>
+
+    <string name="sk_keys_keyboard">مفاتيح لوحة المفاتيح</string>
+
+    <string name="sk_keys_keypad">مفاتيح لوحة الأرقام</string>
+
+    <string name="sk_keys_gamepad">مفاتيح ذراع التحكم (Xperia Play)</string>
+
+    <string name="sk_keys_back">رجوع</string>
+
+    <string name="sk_mode_n">الوضع %1$d</string>
+
+    <string name="sk_mode_add">إضافة وضع عرض ثانٍ</string>
+
+    <string name="sk_mode_remove">إزالة وضع العرض الثاني</string>
+
+    <string name="sk_pad_sub">اختر مفتاحًا، ثم اسحب المربع الأصفر إليه في الصورة. يعمل أثناء تشغيل طريقة الإدخال تلك في إعدادات الآلة؛ ولا تُفتح نافذته العائمة.</string>
+
+    <string name="sk_help">مساعدة</string>
+
+    <string name="sk_help_next">التالي</string>
+
+    <string name="sk_help_done">تم</string>
+
+    <string name="sk_help_skip">تخطٍّ</string>
+
+    <string name="sk_help_page">%1$d من %2$d</string>
+
+    <string name="sk_help_1_t">١. أضف صورة الهاتف</string>
+
+    <string name="sk_help_2_t">٢. اضبط الشاشة</string>
+
+    <string name="sk_help_3_t">٣. الدقة والكثافة</string>
+
+    <string name="sk_help_4_t">٤. مفاتيح على الصورة</string>
+
+    <string name="sk_help_5_t">٥. LED والقطع والنمط</string>
+
+    <string name="sk_help_6_t">٦. وضع العرض الثاني (اختياري)</string>
+
+    <string name="sk_help_1">اضغط "إضافة PNG جديد" (أسفل يمين) واختر صورة هاتف. صورة PNG بشاشة شفافة هي الأفضل. يحاول التطبيق إيجاد الشاشة بنفسه.</string>
+
+    <string name="sk_help_2">المنطقة الزرقاء هي مكان عرض شاشة الضيف. اسحبها لتحريكها، واسحب نقطة بيضاء في زاوية لتغيير حجمها. "إيجاد الشاشة تلقائيًا" في قائمة ⋮ يحاول مرة أخرى.</string>
+
+    <string name="sk_help_3">اضغط "اختيار الدقة" (أسفل يسار) لضبط حجم الشاشة وdpi التي كان عليها الهاتف في الصورة. تحتفظ المنطقة الزرقاء بهذا الشكل أثناء تغيير الحجم. اترك dpi فارغًا لقيمة تلقائية.</string>
+
+    <string name="fb_title_save">الحفظ في مجلد</string>
+
+    <string name="fb_file_name">اسم الملف</string>
+
+    <string name="fb_replace_title">استبدال الملف؟</string>
+
+    <string name="fb_replace_text">%1$s موجود بالفعل في هذا المجلد. هل تريد استبداله؟</string>
+
+    <string name="fb_replace">استبدال</string>
+
+    <string name="fb_not_writable">لا يمكن الكتابة في هذا المجلد. اختر مجلدًا آخر.</string>
+
+    <string name="fb_search_truncated">تُعرض أول %1$d نتائج. اكتب جزءًا أكبر من الاسم لتضييق البحث.</string>
+
+    <string name="m_install_app">تثبيت تطبيق من الهاتف…</string>
+
+    <string name="m_install_app_sub">انسخ APK لتطبيق مثبت بالفعل على هذا الهاتف إلى النظام وقم بتثبيته.</string>
+
+    <string name="m_install_app_title">اختر تطبيقًا من هذا الهاتف</string>
+
+    <string name="m_install_app_search">البحث في التطبيقات</string>
+
+    <string name="m_install_app_empty">لم يتم العثور على تطبيقات</string>
+
+    <string name="m_install_app_done">تم تثبيت %1$s</string>
+
+    <string name="m_install_app_start">جارٍ تثبيت %1$s…</string>
+
+    <string name="m_install_app_no_apk">لا يمكن قراءة APK هذا التطبيق</string>
+
+    <string name="m_install_obb">جارٍ نسخ بيانات اللعبة…</string>
+
+    <string name="m_install_bundle_empty">لم يتم العثور على APK قابل للتثبيت في هذا الملف</string>
+
+    <string name="m_install_bundle_needs_api21">هذا الملف مقسم إلى عدة APK، وتتطلب Android 5.0 أو أحدث</string>
+
+    <string name="m_install_abi_hint">مكتبات التطبيق الأصلية (%1$s) لا تطابق هذا النظام، لذا قد لا يعمل.</string>
+
+    <string name="catalog_search">ابحث عن ROM</string>
+
+    <string name="catalog_search_hint">الاسم، الإصدار، المؤلف، الوصف</string>
+
+    <string name="catalog_search_close">إغلاق البحث</string>
+
+    <string name="catalog_search_clear">مسح البحث</string>
+
+    <string name="catalog_search_empty">لا توجد ROM تطابق بحثك.</string>
+
+    <string name="vmf_add_from_device">إضافة ملف من الجهاز</string>
+
+    <string name="vmf_replace_from_device">استبدال من الجهاز</string>
+
+    <string name="vmf_replace_confirm_title">استبدال الملف؟</string>
+
+    <string name="vmf_replace_confirm">استبدال «%1$s» في الآلة بـ «%2$s» من الجهاز؟ سيضيع المحتوى القديم.</string>
+
+    <string name="vmf_result_added">تمت الإضافة: %1$d. الاسم المشغول أخذ رقمًا.</string>
+
+    <string name="vmf_result_replaced">تم استبدال «%1$s».</string>
+
+    <string name="vmf_working_add">جارٍ الإضافة…</string>
+
+    <string name="vmf_working_replace">جارٍ الاستبدال…</string>
+
+    <string name="sk_help_6">من قائمة ⋮ يمنح «إضافة وضع عرض ثانٍ» الشكل مظهرًا آخر، مثل لوحة مفاتيح مسحوبة أو جهاز قابل للطي مفتوح. بدّل بين الوضع 1 والوضع 2 بالشرائح لتحرير كل منهما، وأضف مفتاح «تبديل وضع العرض» لكل منهما ليتمكن الجهاز من التبديل. اضغط حفظ عند الانتهاء. هذه المساعدة دائمًا خلف ? في الأعلى.</string>
+
+    <string name="vmf_replace_not_file">يمكن استبدال ملف عادي فقط.</string>
+
+    <string name="vi_xperia_play_sub">يسجل مفتاح المنزلق في Xperia Play داخل الضيف ويضيف زرًا في شريط التنقل يخرج لوحة المفاتيح ويُدخلها. أثناء خروجها ترسل ذراع تحكم عائمة مفاتيحها إلى الضيف ويرى النظام المنزلق مفتوحًا (فيُتجاوَز قفل الشاشة). لا تُحاكى لوحات اللمس التناظرية. لآلة R800 فقط؛ تحتاج إعادة تشغيل كاملة.</string>
+
+    <plurals name="folder_roms">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_rom_count">
+        <item quantity="one">%1$d ROM</item>
+        <item quantity="other">%1$d ROM</item>
+    </plurals>
+
+    <plurals name="catalog_search_results">
+        <item quantity="one">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+
+    <string name="sk_help_4">من قائمة ⋮ اختر "إضافة مفتاح عتادي": Back أو Home أو مفتاح لوحة مفاتيح أو لوحة أرقام أو ذراع تحكم أو مفتاح S-Pen. يظهر مربع أصفر تحت الشاشة: اسحبه إلى الزر في الصورة وغيّر حجمه. لمس ذلك الموضع في الآلة يضغط المفتاح، ولا تظهر نافذته العائمة. اضغط مربعًا لتحديده، ثم "إزالة المفتاح المحدد" لحذفه.</string>
+
+    <string name="sk_help_5">اسحب نقطة LED الحمراء إلى مكان ضوء الإشعارات في الهاتف. أيقونة المنزلقات (أسفل يمين) تفتح الألوان وزوايا الشاشة وفتحة الكاميرا وصورة تراكب.</string>
+
+    <string name="vi_xperia_play">منزلق وذراع تحكم Xperia Play</string>
+
+    <string name="vi_xperia_play_toggle">اسحب ذراع تحكم Xperia Play للخارج</string>
+
+    <string name="vi_xperia_play_title">Xperia Play</string>
+    <string name="vs_vulkan">مُصيِّر Vulkan</string>
+    <string name="vs_vulkan_sub">يمنح أنظمة Android 7.0+ بنظام 64 بت (الضيف) برنامج تشغيل Vulkan 1.0 يعمل على وحدة معالجة الرسومات في الهاتف. تجريبي. يسري عند التشغيل التالي.</string>
+    <string name="vs_wifi_emulated_ssid_sub">حتى 32 وحدة UTF-16، أو 96 بايت UTF-8 لبعض أسماء Unicode</string>
+    <string name="m_sms_sender_hint">أدخل رقم هاتف أو اسم مُرسِل. الأسماء التي تتجاوز حدود المودم تذهب مباشرة إلى صندوق وارد الضيف.</string>
+    <string name="m_sms_inbox_saved">أُضيفت الرسالة النصية إلى صندوق وارد الضيف</string>
+    <string name="vs_sd">بطاقة SD</string>
+    <string name="vs_sd_off">معطّلة (المجلد المشترك فقط)</string>
+    <string name="vs_sd_dir">مجلد المضيف</string>
+    <string name="vs_sd_img">صورة قرص (.img)</string>
+    <string name="vs_sd_sub">بطاقة ذاكرة بالحجم الذي تختاره، مدعومة بمجلد في الهاتف (الافتراضي AEmuPlus-SD في ذاكرة الهاتف). لا تزيد المساحة الفارغة أبدًا عمّا يملكه الهاتف فعلًا، والمستخدم = الحجم − الفارغ: فإذا كان الهاتف ممتلئًا بمقدار 254 من 256 غيغابايت فإن بطاقة 16 غيغابايت تُظهر 14 من 16 غيغابايت مستخدمة. يسري بعد إعادة تشغيل كاملة للجهاز الافتراضي.</string>
+    <string name="vs_sd_dir_label">المجلد في الهاتف</string>
+    <string name="vs_sd_size">حجم البطاقة</string>
+    <string name="vs_sd_custom">مخصص</string>
+    <string name="vs_sd_custom_hint">حجم مخصص (غيغابايت)</string>
+    <string name="vs_sd_brand">علامة البطاقة</string>
+    <string name="vs_sd_brand_sub">الشركة المصنّعة التي تُبلغ عنها البطاقة (معرّف المصنّع ومعرّف OEM واسم المنتج في /sys).</string>
+    <string name="vs_sd_kind">نوع البطاقة</string>
+    <string name="vs_sd_kind_auto">حسب الحجم</string>
+    <string name="vs_sd_kind_sub">SD أو SDHC أو SDXC. حسب الحجم: SD حتى 2 غيغابايت، وSDHC حتى 32 غيغابايت، وSDXC فوق ذلك.</string>
+    <string name="vs_camera_custom">مواصفات كاميرا مخصصة</string>
+    <string name="vs_camera_custom_sub">معطّل: يُمرَّر كل ما تقدمه كاميرات الهاتف. مفعّل: اضبط كل كاميرا أدناه. القيمة الأقل من قيمة الهاتف يُبلَّغ عنها وتعطي أقل؛ والقيمة الأعلى منها يُبلَّغ عنها كما ضُبطت وتعطي أقصى ما يستطيعه الهاتف. فارغ = قيمة الهاتف نفسها.</string>
+    <string name="vs_camera_none">لم يُعثر على كاميرا في المضيف (أو لم يُمنح إذن الكاميرا بعد)</string>
+    <string name="vs_camera_rear">خلفية</string>
+    <string name="vs_camera_front">أمامية</string>
+    <string name="vs_camera_summary">صور حتى %1$s ميغابكسل (%2$s)، المعاينة %3$s، الفيديو %4$s، %5$d إطارًا/ث، تكبير حتى %6$.1f×</string>
+    <string name="vs_camera_photo">حجم الصورة (حتى)</string>
+    <string name="vs_camera_preview">حجم المعاينة</string>
+    <string name="vs_camera_video">حجم الفيديو</string>
+    <string name="vs_camera_fps">معدل الإطارات (حتى)</string>
+    <string name="vs_camera_zoom">التكبير (حتى)</string>
+    <string name="vs_camera_host_auto">المضيف (تلقائي)</string>
+    <string name="vs_camera_same_preview">مثل المعاينة</string>
+    <string name="vs_camera_host_value">المضيف: %1$s</string>
+    <string name="vs_camera_modules">وحدات الكاميرا</string>
+    <string name="vs_camera_lens">الكاميرا %1$d · %2$s (عدسة المضيف %3$s)</string>
+    <string name="vs_camera_gives">(يقدّم الهاتف %1$s)</string>
+    <string name="vs_camera_custom_value">مخصص</string>
+    <string name="vs_camera_host_details">كاميرا الهاتف</string>
+    <string name="vs_camera_d_res">الدقة %1$s ميغابكسل · أقصى دقة %2$s ميغابكسل</string>
+    <string name="vs_camera_d_aperture">فتحة العدسة f/%1$s</string>
+    <string name="vs_camera_d_focal">البعد البؤري %1$s مم (ما يعادل 35 مم: %2$s مم)</string>
+    <string name="vs_camera_d_sensor">المستشعر %1$s × %2$s مم، القطر %3$s مم، البكسل ~%4$s µm</string>
+    <string name="vs_camera_d_view">زاوية الرؤية %1$s° (قطرية)، %2$s° (أفقية) · معامل القص %3$s×</string>
+    <string name="vs_camera_d_focus">أوضاع التركيز: %1$s</string>
+    <string name="vs_camera_d_zoom">تكبير حتى %1$s×</string>
+    <string name="vs_camera_d_iso">ISO ‏%1$d–%2$d</string>
+    <string name="vs_camera_d_misc">مرشح الألوان %1$s · الاتجاه %2$d° · الفلاش %3$s</string>
+    <string name="vs_camera_d_video">فيديو حتى %1$s</string>
+    <string name="vs_camera_d_level">مستوى Camera2: %1$s</string>
+    <string name="vs_camera_d_formats">المُمرَّرة إلى الضيف: %1$s</string>
+    <string name="vs_camera_d_formats_host">في الهاتف فقط (لم تُمرَّر بعد): %1$s</string>
+    <string name="vs_camera_yes">نعم</string>
+    <string name="vs_camera_no">لا</string>
+    <string name="vs_camera_aperture">فتحة العدسة (رقم f)</string>
+    <string name="vs_camera_focal">البعد البؤري (مم)</string>
+    <string name="vs_camera_sensor_w">عرض المستشعر (مم)</string>
+    <string name="vs_camera_iso_min">ISO، الأدنى</string>
+    <string name="vs_camera_iso_max">ISO، الأعلى</string>
+    <string name="vs_camera_cfa">مرشح الألوان</string>
+    <string name="vs_camera_orientation">اتجاه المستشعر</string>
+    <string name="vs_camera_flash">الفلاش</string>
+    <string name="vs_camera_level">مستوى عتاد Camera2 المُبلَّغ</string>
+    <string name="vs_camera_level_auto">ما تدعمه هذه الكاميرا (محدود)</string>
+    <string name="vs_camera_focus_modes">أوضاع التركيز</string>
+    <string name="vs_fingerprint">مستشعر بصمة الإصبع</string>
+    <string name="vs_fingerprint_sub">يحاكي مستشعر بصمة إصبع في الضيف لتطبيقات BiometricPrompt وFingerprintManager.</string>
+    <string name="m_fingerprint">مستشعر بصمة الإصبع</string>
+    <string name="m_fingerprint_hint">حاكِ لمس مستشعر بصمة الإصبع للمصادقة الحيوية في تطبيقات الضيف.</string>
+    <string name="m_fingerprint_id">معرّف الإصبع</string>
+    <string name="m_fingerprint_match">لمس (مطابق)</string>
+    <string name="m_fingerprint_reject">لمس (مرفوض)</string>
+    <string name="m_fingerprint_enroll">تسجيل إصبع</string>
+    <string name="m_fingerprint_remove">مسح البصمات</string>
+    <string name="m_fingerprint_match_sent">أُرسل لمس مطابق للإصبع %1$d</string>
+    <string name="m_fingerprint_reject_sent">أُرسل حدث لمس غير معروف</string>
+    <string name="m_fingerprint_enrolled">سُجّل الإصبع %1$d</string>
+    <string name="m_fingerprint_removed">مُسح الإصبع %1$d</string>
+    <string name="vs_scale_1x">تحجيم بكسل 1×</string>
+    <string name="vs_scale_1x_sub">يعرض الجهاز الافتراضي بحجم البكسل المضبوط (بكسلات فعلية 1:1) دون تمديد، ويصغّره فقط إذا كانت النافذة أصغر. يُتجاهل أثناء تفعيل غلاف الجهاز.</string>
+    <string name="m_fold_screen">طيّ الشاشة</string>
+    <string name="m_fold_title">وضعية الشاشة القابلة للطي</string>
+    <string name="m_fold_unfolded">مفتوحة (مسطحة)</string>
+    <string name="m_fold_half">نصف مفتوحة (Flex)</string>
+    <string name="m_fold_closed">مطوية (مغلقة)</string>
+    <string name="m_fold_simulated">وضعية الشاشة القابلة للطي: %1$s</string>
+    <string name="sk_hide_led">إخفاء LED</string>
+    <string name="sk_show_led">إظهار LED</string>
+    <string name="vs_sec_all">الكل</string>
+    <string name="vs_expand">توسيع القائمة</string>
+    <string name="vs_contract">طيّ القائمة</string>
+    <string name="vs_resize">اسحب لتغيير حجم النافذة</string>
+    <string name="vs_columns">الأعمدة</string>
+    <string name="vs_col_auto">تلقائي</string>
+    <string name="vs_col_n">%1$d عمود</string>
+    <string name="m_gps">مدير GPS</string>
+    <string name="vs_gps">GPS مُحاكى</string>
+    <string name="vs_gps_sub">يمنح الضيف مستقبل GPS ويضيف مدير GPS إلى القائمة ⋮: اكتب الإحداثيات أو اختر نقطة على خريطة أو دع الموقع يتحرك أثناء تشغيل الجهاز الافتراضي. تحصل التطبيقات على تحديد موقع GPS حقيقي بأقمار صناعية وNMEA، وليس موقعًا وهميًا. إذا أبلغت أنه لا يوجد GPS، فعّل الموقع في الضيف. Android 1.0–17.</string>
+    <string name="vs_hwcodec">Host hardware codecs</string>
+    <string name="vs_hwcodec_sub">Experimental. The guest’s video decoders and encoders (H.264, H.265, VP8, VP9, MPEG-4, H.263) run on this phone’s hardware codecs instead of slow software ones. Works where the guest has an OMX codec service (Android 8–14); other guests keep software codecs. If video stops playing, turn it off. Applies at the next full boot.</string>
+    <string name="gps_guest_linked">مستقبل GPS في الضيف متصل.</string>
+    <string name="gps_guest_waiting">في انتظار مستقبل GPS في الضيف (يتصل بعد إقلاع الضيف).</string>
+    <string name="gps_now">الضيف في %1$s</string>
+    <string name="gps_lat">خط العرض</string>
+    <string name="gps_lon">خط الطول</string>
+    <string name="gps_alt">الارتفاع (م)</string>
+    <string name="gps_acc">الدقة (م)</string>
+    <string name="gps_apply">تعيين الموقع</string>
+    <string name="gps_map">اختيار على الخريطة</string>
+    <string name="gps_paste">لصق</string>
+    <string name="gps_paste_bad">لا توجد إحداثيات في الحافظة. استخدم «خط العرض، خط الطول» أو درجات-دقائق-ثوانٍ أو رابط خريطة.</string>
+    <string name="gps_places">الأماكن</string>
+    <string name="gps_signal">إشارة GPS</string>
+    <string name="gps_signal_sub">معطّلة: لا يحصل الضيف على تحديد موقع، كما في نفق أو قبو.</string>
+    <string name="gps_move">تحرّك</string>
+    <string name="gps_heading">الاتجاه (°، 0 = الشمال)</string>
+    <string name="gps_start">ابدأ</string>
+    <string name="gps_stop">أوقف</string>
+    <string name="gps_moving">متحرك: الاتجاه %1$d°، %2$s كم/س</string>
+    <string name="gps_pace_walk">مشي</string>
+    <string name="gps_pace_run">جري</string>
+    <string name="gps_pace_bike">دراجة</string>
+    <string name="gps_pace_city">مدينة</string>
+    <string name="gps_pace_highway">طريق سريع</string>
+    <string name="gps_pace_train">قطار</string>
+    <string name="gps_err_range">يجب أن يكون خط العرض بين −90 و90، وخط الطول بين −180 و180، والدقة بين 0 و5000 م، والارتفاع رقمًا أو فارغًا.</string>
+    <string name="gps_err_heading">الاتجاه رقم من 0 إلى 360.</string>
+    <string name="gps_log">النشاط</string>
+    <string name="gps_log_empty">لا شيء بعد.</string>
+    <string name="gps_copy">نسخ</string>
+    <string name="gps_clear">مسح</string>
+    <string name="gps_log_typed">أُدخل الموقع يدويًا</string>
+    <string name="gps_log_map">اختير على الخريطة</string>
+    <string name="gps_map_title">اختيار موقع</string>
+    <string name="gps_map_hint">المس الخريطة لوضع دبوس. الأزرق: موقع الضيف.</string>
+    <string name="gps_map_picked">الدبوس في %1$s</string>
+    <string name="gps_map_use">استخدام هذا الموقع</string>
+    <string name="gps_map_online">خريطة الشوارع</string>
+    <string name="gps_map_attr_online">© مساهمو OpenStreetMap. تُخزَّن البلاطات مؤقتًا في الهاتف؛ وتعمل الخطوط العامة دون اتصال.</string>
+    <string name="gps_map_attr_offline">خطوط عامة دون اتصال: Natural Earth (ملكية عامة). فعّل خريطة الشوارع لمزيد من التفاصيل.</string>
+    <string name="m_nfc">مدير NFC</string>
+    <string name="vs_nfc">NFC مُحاكى</string>
+    <string name="vs_nfc_sub">يمنح الضيف محوّل NFC ويضيف مدير NFC إلى القائمة ⋮: غذِّه بوسوم افتراضية أو بقارئ الهاتف نفسه. Android 4.4–13. يُطبَّق عند الإقلاع الكامل التالي.</string>
+    <string name="nfc_mode_emulated">مُحاكى</string>
+    <string name="nfc_mode_host">NFC الهاتف</string>
+    <string name="nfc_mode_emulated_hint">ألّف وسمًا افتراضيًا، وضعه أمام الضيف، وراقب ما يفعله الضيف به.</string>
+    <string name="nfc_mode_host_hint">قرّب وسمًا حقيقيًا من ظهر الهاتف؛ يقرأ الضيف ذلك الوسم ويكتب عليه ويتواصل معه.</string>
+    <string name="nfc_guest_linked">خدمة NFC في الضيف متصلة.</string>
+    <string name="nfc_guest_waiting">في انتظار خدمة NFC في الضيف (تبدأ مع النظام).</string>
+    <string name="nfc_guest_adapter">NFC مفعّل في الضيف</string>
+    <string name="nfc_host_none">لا يحتوي هذا الهاتف على قارئ NFC.</string>
+    <string name="nfc_host_off">NFC معطّل في الهاتف.</string>
+    <string name="nfc_host_on">NFC الهاتف مفعّل: تُقرأ الوسوم ما دامت هذه النافذة مفتوحة.</string>
+    <string name="nfc_open_settings">فتح إعدادات NFC</string>
+    <string name="nfc_allow_writes">السماح للضيف بالكتابة على وسوم الهاتف</string>
+    <string name="nfc_allow_writes_sub">معطّل افتراضيًا: قد يكتب تطبيق في الضيف فوق بطاقة حقيقية. لا يُسمح أبدًا بجعل الوسم للقراءة فقط.</string>
+    <string name="nfc_tag_type">الوسم</string>
+    <string name="nfc_kind_ntag">NTAG215 (النوع 2)</string>
+    <string name="nfc_kind_type4">النوع 4</string>
+    <string name="nfc_kind_isodep">بطاقة ISO-DEP</string>
+    <string name="nfc_kind_blank">فارغ</string>
+    <string name="nfc_c_text">نص</string>
+    <string name="nfc_c_url">URL</string>
+    <string name="nfc_c_mime">نوع MIME</string>
+    <string name="nfc_c_payload">الحمولة</string>
+    <string name="nfc_c_hex">NDEF الخام (سداسي عشري)</string>
+    <string name="nfc_aar">سجل تطبيق Android (الحزمة)</string>
+    <string name="nfc_aar_hint">اختياري: يفتح Android هذا التطبيق عند قراءة الوسم</string>
+    <string name="nfc_script">سكربت APDU</string>
+    <string name="nfc_script_hint">بادئة الأمر = الرد، سداسي عشري، سطر لكل قاعدة؛ * يجيب عن كل ما عداه</string>
+    <string name="nfc_uid">UID (سداسي عشري)</string>
+    <string name="nfc_uid_hint">اتركه فارغًا للحصول على قيمة عشوائية</string>
+    <string name="nfc_err_hex">القيمة السداسية العشرية ليست رسالة NDEF صالحة.</string>
+    <string name="nfc_err_uid">يجب أن يتكون UID من %1$d بايت سداسية عشرية.</string>
+    <string name="nfc_tap">نقر</string>
+    <string name="nfc_hold">إبقاء</string>
+    <string name="nfc_remove">إزالة الوسم</string>
+    <string name="nfc_beam_out">Beam: اطلب من الضيف الإرسال</string>
+    <string name="nfc_beam_in">Beam: إرسال إلى الضيف</string>
+    <string name="nfc_in_range">ضمن النطاق: %1$s، UID ‏%2$s</string>
+    <string name="nfc_log">النشاط</string>
+    <string name="nfc_log_empty">لا شيء بعد. يظهر هنا ما يصدر عن الضيف (ما يكتبه أو يرسله أو يسأل الوسم عنه).</string>
+    <string name="nfc_copy">نسخ</string>
+    <string name="nfc_clear">مسح</string>
+    <string name="submit_ip_locked_text">يربط هذا الموقع تنزيلاته بعنوان IP واحد. قد يعمل الرابط لديك، لكن لا يستطيع أي شخص آخر تنزيل الملف، لذا لا يمكننا معالجة الإرسال.\n\nيرجى رفع ROM إلى مكان يوفر رابطًا مباشرًا عامًا. نوصي بـ archive.org.</string>
+    <string name="submit_ip_locked_title">لا يمكن استخدام هذا الرابط</string>
+    <string name="vi_gamepad">ذراع تحكم</string>
+    <string name="vi_gamepad_left_stick">العصا اليسرى</string>
+    <string name="vi_gamepad_right_stick">العصا اليمنى</string>
+    <string name="vi_gamepad_sub">يسجّل وحدة تحكم ألعاب خارجية (AEmulator Gamepad) في النظام الضيف، كما لو كانت ذراع موصولة بالهاتف، ويضيف إلى شريط التنقل زرًا يفتح وحدة تحكم عائمة: أسهم الاتجاهات وA وB وX وY وL1 وR1 والزنادين التناظريين L2 وR2 وL3 وR3 وSelect وMode وStart وعصاتين تناظريتين. كما تتحكم بها وحدة تحكم فعلية موصولة بهذا الهاتف. إنها جهاز مستقل، لذا يستمر اللمس والمفاتيح في العمل ويمكن دمجها مع طرق الإدخال الأخرى. تتطلب Android 3.1 أو أحدث وإعادة تشغيل كاملة للجهاز الافتراضي.</string>
+    <string name="vi_gamepad_title">ذراع تحكم</string>
+    <string name="vi_gamepad_toggle">ذراع تحكم</string>
+    <string name="vkd_automatic">إعادة الضبط إلى التلقائي</string>
+    <string name="vkd_cancel">إلغاء</string>
+    <string name="vkd_extensions">الإضافات</string>
+    <string name="vkd_extensions_hint">تُستبعد الإضافة التي لا يدعمها معالج رسوميات الهاتف حتى لو كانت محددة.</string>
+    <string name="vkd_hwui_gl">⚠ مع هذه الإعدادات سيعمل HWUI عبر GL.</string>
+    <string name="vkd_instance">إضافة المثيل</string>
+    <string name="vkd_required">مطلوبة لـ hwui على Vulkan</string>
+    <string name="vkd_save">حفظ</string>
+    <string name="vkd_save_failed">تعذّر حفظ إعدادات برنامج التشغيل.</string>
+    <string name="vkd_sub">الإصدار والإضافات التي يراها الضيف. تُحفظ لهذا النظام وتُستخدم اعتبارًا من التشغيل التالي.</string>
+    <string name="vkd_title">محرر برنامج تشغيل Vulkan</string>
+    <string name="vkd_version">الإصدار المُبلَّغ: %1$s</string>
+    <string name="vkd_version_hint">الإصدارات الرمادية غير متاحة لإصدار Android هذا (الجسر لا ينفّذ 1.4). على هاتف بلا برنامج تشغيل Vulkan 1.3 يظهر 1.2 و1.3 على أنهما 1.1. يؤدي تحريك شريط التمرير إلى إعادة ضبط القائمة أدناه.</string>
+    <string name="vs_selinux">SELinux</string>
+    <string name="vs_selinux_disabled">معطَّل</string>
+    <string name="vs_selinux_disabled_sub">نواة الضيف لا تحتوي على SELinux إطلاقًا: لا سياسة ولا تسميات. للبرامج الثابتة التي تقلع بشكل أفضل بدونه. يسري بعد إعادة تشغيل كاملة للجهاز الافتراضي.</string>
+    <string name="vs_selinux_enforcing">إلزامي</string>
+    <string name="vs_selinux_enforcing_sub">تُطبَّق السياسة فعليًا كما في هاتف يُباع في المتاجر. وهذا أشد صرامة مما اختُبرت عليه المحاكاة، لذا قد تُرفض بعض التطبيقات أو الخدمات. يسري بعد إعادة تشغيل كاملة للجهاز الافتراضي.</string>
+    <string name="vs_selinux_permissive">متساهل</string>
+    <string name="vs_selinux_permissive_sub">تُحمَّل سياسة SELinux الخاصة بالبرنامج الثابت ويُرجع إليها، لكن لا يُرفض شيء أبدًا؛ تُسجَّل المخالفات فقط. يسري بعد إعادة تشغيل كاملة للجهاز الافتراضي.</string>
+    <string name="storage_ignore_title">هل أنت متأكد من أنك تريد التجاهل؟</string>
+    <string name="storage_ignore_text">قد يتسبب هذا في مشكلات غير متوقعة</string>
+    <string name="import_retry">إعادة المحاولة</string>
+    <string name="import_retry_missing">تتعذّر إعادة المحاولة: لم يعد %1$s موجودًا. ابدأ الاستيراد من جديد من الملف أو الكتالوج.</string>
+    <string name="vs_socks">الخادم الوكيل</string>
+    <string name="vs_socks_sub">يرسل اتصالات TCP للنظام الضيف عبر خادم وكيل: SOCKS5 أو HTTP (CONNECT) أو HTTPS (CONNECT عبر TLS؛ مع التحقق من شهادة الوكيل). يحلّ الوكيل الأسماء، لا هذا الهاتف. لا تمرّ عبره حزم UDP وICMP وIPv6 (تخرج UDP وIPv6 مباشرةً). تستخدم خوادم HTTP وHTTPS تسجيل دخول Basic. يعمل مع مصحّح HTTP وتطبيقات VPN: أثناء تشغيل نفق VPN تمرّ بيانات النظام الضيف في النفق. يسري عند التشغيل الكامل التالي.</string>
+    <string name="vs_socks_host">عنوان الوكيل</string>
+    <string name="vs_socks_need_host">أدخل اسم مضيف الوكيل أو عنوان IP الخاص به.</string>
+    <string name="vs_socks_port">منفذ الوكيل</string>
+    <string name="vs_socks_need_port">أدخل منفذًا من 1 إلى 65535.</string>
+    <string name="vs_socks_user">اسم المستخدم (اختياري)</string>
+    <string name="vs_socks_pass">كلمة المرور</string>
+    <string name="vs_a32jit">‏A32 JIT لبرامج 32 بت (تجريبي)</string>
+    <string name="vs_a32jit_sub">يشغّل تعليمات ARM ذات 32 بت بمترجم JIT جديد بدلًا من مترجم QEMU. أوقفه إذا تعطلت التطبيقات أو أساءت التصرف. يسري عند التشغيل التالي.</string>
+    <string name="vs_vr_headset">نظارة الواقع الافتراضي</string>
+    <string name="vs_vr_headset_sub">محاكاة نظارة واقع افتراضي متصلة بالجهاز الافتراضي. يضبط حالة مفاتيح sysfs لقاعدة النظارة والنظارة وخصائص النظام.</string>
+    <string name="m_vr_headset">مدير نظارة الواقع الافتراضي</string>
+    <string name="vr_connected">تم توصيل نظارة الواقع الافتراضي</string>
+    <string name="vr_connected_sub">توصيل نظارة الواقع الافتراضي المحاكاة أو فصلها</string>
+    <string name="vr_type_title">طراز نظارة الواقع الافتراضي</string>
+    <string name="vr_status_connected">متصلة بصفتها %1$s</string>
+    <string name="vr_status_disconnected">نظارة الواقع الافتراضي غير متصلة</string>
+    <string name="vs_samsung_dex">محاكاة Samsung DeX</string>
+    <string name="vs_samsung_dex_sub">يضيف خيار Samsung DeX إلى قائمة ⋮ للجهاز الافتراضي لتبديل اتصال DeX والاختيار بين DeX Station أو DeX Pad أو DeX اللاسلكي أو اتصال بشاشة.</string>
+    <string name="m_samsung_dex">Samsung DeX</string>
+    <string name="dex_connected">تم توصيل DeX</string>
+    <string name="dex_connected_sub">توصيل Samsung DeX المحاكى أو فصله</string>
+    <string name="dex_type_title">نوع الاتصال</string>
+    <string name="dex_type_station">DeX Station</string>
+    <string name="dex_type_pad">DeX Pad</string>
+    <string name="dex_type_wireless">‏DeX اللاسلكي</string>
+    <string name="dex_type_monitor">اتصال بشاشة</string>
+    <string name="dex_status_connected">متصل عبر %1$s</string>
+    <string name="dex_status_disconnected">‏DeX غير متصل</string>
+    <string name="vs_desktop_mode">محاكاة وضع سطح المكتب في Android</string>
+    <string name="vs_desktop_mode_sub">يضيف إلى قائمة ⋮ للجهاز الافتراضي مفتاحًا لتشغيل وضع سطح المكتب في Android أو إيقافه. متاح على Android 16 QPR3 (SDK 36.1) أو أحدث.</string>
+    <string name="m_desktop_mode_on">تفعيل وضع سطح المكتب</string>
+    <string name="m_desktop_mode_off">إيقاف وضع سطح المكتب</string>
+    <string name="m_desktop_mode_enabled_toast">تم تفعيل وضع سطح المكتب في Android</string>
+    <string name="m_desktop_mode_disabled_toast">تم إيقاف وضع سطح المكتب في Android</string>
+    <string name="nfc_send_to_vm">إرسال إلى جهاز افتراضي قيد التشغيل</string>
+    <string name="target_vm">الجهاز الافتراضي الهدف</string>
+    <string name="this_vm_current">هذا الجهاز الافتراضي (الحالي)</string>
+    <string name="vm_slot_target_label">الفتحة %1$d: %2$s</string>
+    <string name="m_sms_sent_to_vm">تم إرسال الرسالة القصيرة إلى الجهاز الهدف</string>
+    <string name="m_call_sent_to_vm">تم إرسال المكالمة إلى الجهاز الهدف</string>
+    <string name="vs_sim_autoroute_intervm">توجيه المكالمات والرسائل تلقائيًا بين الأجهزة الافتراضية</string>
+    <string name="vs_sim_autoroute_intervm_sub">عند الاتصال أو مراسلة رقم معيَّن على جهاز افتراضي آخر قيد التشغيل، يُوجَّه الإجراء تلقائيًا إليه</string>
+    <string name="import_view_log">عرض السجل</string>
+    <string name="import_log_title">سجل الاستيراد</string>
+    <string name="import_log_copy">نسخ</string>
+    <string name="import_log_share">مشاركة</string>
+    <string name="import_log_close">إغلاق</string>
+    <string name="import_log_copied">تم نسخ السجل</string>
+    <string name="cap_section">لقطات الشاشة والتسجيلات</string>
+    <string name="cap_section_sub">مكان حفظ الملفات المأخوذة من شاشة الجهاز. يُختار لكل من لقطات الشاشة والتسجيلات على حدة.</string>
+    <string name="cap_screenshots_title">مجلد لقطات الشاشة</string>
+    <string name="cap_videos_title">مجلد تسجيلات الشاشة</string>
+    <string name="cap_machine">الجهاز</string>
+    <string name="cap_mode_phone">الهاتف (افتراضي)</string>
+    <string name="cap_mode_guest">مجلد الجهاز الخاص</string>
+    <string name="cap_mode_custom">مجلد مخصص</string>
+    <string name="cap_custom_label">مسار المجلد</string>
+    <string name="cap_custom_empty">مجلد مخصص (غير معيَّن)</string>
+    <string name="cap_custom_hint">مسار في وحدة تخزين الهاتف، مثل /sdcard/DCIM/Emulator. أو انقر على «تصفّح» واضغط مطولًا على مجلد لاختياره.</string>
+    <string name="cap_browse">تصفّح…</string>
+    <string name="cap_fallback_note">إذا تعذّرت الكتابة في المجلد المختار، يُستخدم مجلد الهاتف الافتراضي.</string>
 </resources>

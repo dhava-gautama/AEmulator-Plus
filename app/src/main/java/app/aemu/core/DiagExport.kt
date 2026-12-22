@@ -28,10 +28,13 @@ object DiagExport {
     fun export(ctx: Context, vm: GuestVm): String {
         val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
         val name = "aemu-logs-${vm.img.id.take(24)}-$stamp.zip"
-        val (out, where, finish) = openDownloads(ctx, name)
-        writeZip(ctx, vm, out)
-        finish()
-        return where
+        val tmp = buildZip(ctx, vm)
+        try {
+            val (out, where, finish) = openDownloads(ctx, name)
+            deliver(tmp, out)
+            finish()
+            return where
+        } finally { tmp.delete() }
     }
 
     /** Modified for AEmulator Plus: the file name the save picker suggests */
@@ -39,12 +42,56 @@ object DiagExport {
         "aemu-logs-${vm.img.id.take(24)}-${java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())}.zip"
 
     /** Modified for AEmulator Plus: the same zip written to a stream the caller opened (the save picker's file). Closes [out]. Throws. */
-    fun exportTo(ctx: Context, vm: GuestVm, out: OutputStream) = writeZip(ctx, vm, out)
+    fun exportTo(ctx: Context, vm: GuestVm, out: OutputStream) {
+        val tmp = try { buildZip(ctx, vm) } catch (t: Throwable) { runCatching { out.close() }; throw t }
+        try { deliver(tmp, out) } finally { tmp.delete() }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-09): zips that came out cut off in the middle of an entry, with no central directory
+     * ("End-of-central-directory signature not found"). The zip used to be streamed straight into the destination (the save
+     * picker's file or MediaStore) while the logs were still being collected, and collecting takes a while: the guest thread
+     * dump alone sleeps seven seconds, the dumpsys calls wait up to 15 s each, and the destination stream sits idle with a
+     * half-written entry all that time. A stream handed out by a content provider can be closed from the other end in that
+     * time, the app can be killed under memory pressure, an exception can end the export: whatever happens, the picked file
+     * is left cut off and nothing says so. Now the zip is built in the app's cache first, where nothing can interrupt the
+     * writing, opened again to prove it is complete, and only then copied to the destination in one quick pass.
+     */
+    private fun buildZip(ctx: Context, vm: GuestVm): File {
+        ctx.cacheDir.listFiles { f -> f.name.startsWith("aemu-diag-") && f.name.endsWith(".part") }?.forEach { it.delete() }
+        val tmp = File(ctx.cacheDir, "aemu-diag-${System.nanoTime()}.part")
+        try {
+            writeZip(ctx, vm, tmp.outputStream())
+            // a zip is only worth handing out if it reads back from its central directory to the last entry
+            java.util.zip.ZipFile(tmp).use { z ->
+                var n = 0
+                val e = z.entries()
+                while (e.hasMoreElements()) { z.getInputStream(e.nextElement()).use { i -> val b = ByteArray(65536); while (i.read(b) >= 0) { } }; n++ }
+                check(n > 0) { "the log zip has no entries" }
+            }
+        } catch (t: Throwable) {
+            tmp.delete()
+            throw java.io.IOException("log zip was not completed: $t", t)
+        }
+        return tmp
+    }
+
+    /** Copies the finished zip to [out] and closes it; a copy that ends short is an error, not a quiet success. */
+    private fun deliver(tmp: File, out: OutputStream) {
+        out.use { o ->
+            val copied = tmp.inputStream().use { it.copyTo(o, 64 * 1024) }
+            o.flush()
+            check(copied == tmp.length()) { "copied $copied of ${tmp.length()} bytes" }
+        }
+    }
 
     private fun writeZip(ctx: Context, vm: GuestVm, out: OutputStream) {
         out.use { raw ->
             ZipOutputStream(raw.buffered()).use { zip ->
                 zip.setLevel(6)
+                vm.screenTiming?.invoke()?.let { timing ->
+                    entry(zip, "screen-timing.txt") { it.write(timing.toByteArray()) }
+                }
                 entry(zip, "diag.txt") { it.write(diag(ctx, vm).toByteArray()) }
                 entry(zip, "guest-data-perms.txt") { it.write(runCatching { dataPerms(vm.paths.root, vm.paths.owners) }.getOrElse { "[failed: $it]" }.toByteArray()) }
                 // Added for AEmulator Plus (2026-11-11): the whole guest tree as a recursive file list (no contents)
@@ -77,6 +124,7 @@ object DiagExport {
                         // who the input dispatcher is waiting for, and the IME's own view of the focused client
                         "guest-input-method.txt" to "dumpsys input_method",
                         "guest-sf-dump.txt" to "dumpsys SurfaceFlinger",
+                        "guest-sf-frame-timing.txt" to "dumpsys SurfaceFlinger --latency",
                         "guest-window-dump.txt" to "dumpsys window windows", "guest-activity-top.txt" to "dumpsys activity top")) {
                         entry(zip, file) { o ->
                             val (code, text) = vm.guestRunner.run(listOf("/system/bin/sh", "-c",
@@ -118,11 +166,17 @@ object DiagExport {
                     if (rlog.isFile) addFile(zip, "recovery/tmp/recovery.log", rlog)
                     entry(zip, "guest-recovery-proc.txt") { o -> o.write(recoveryProcDump(vm).toByteArray(Charsets.ISO_8859_1)) }
                 }
+                // Modified for AEmulator Plus (2026-12-14): the recovery has its own root, so the loop over paths.root below misses its
+                // crash report; Samsung's stock recovery keeps its log in /efs. Taken after a crash too, when no process is left.
+                if (vm.recoveryMode) listOf("dev/aemu_crash.log", "dev/aemu-xattr.log", "efs/recovery/tmp_recovery.log").forEach { rel ->
+                    val f = File(RecoveryImage.dir(vm.paths), rel)
+                    if (f.isFile) addFile(zip, "recovery/$rel", f)
+                }
                 entry(zip, "guest-sms-db.txt") { it.write(smsDb(ctx, vm).toByteArray()) }
                 vm.paths.bin.listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.forEach { f -> addFile(zip, "run/${f.name}", f) }
                 // fatal-signal reports of the native runner (pc, lr, fault address, registers): where a native service died;
                 // aemu-xattr.log is the runner's debug trace (failing /proc/self path calls, "proc-trace nr=N path ret=-errno")
-                listOf("dev/aemu_crash.log", "dev/.aemu_crash.log", "dev/.aemu-trace.log", "dev/aemu-xattr.log", "dev/aemu-enobufs.log").forEach { rel ->
+                listOf("dev/aemu_crash.log", "dev/.aemu_crash.log", "dev/.aemu-trace.log", "dev/aemu-xattr.log", "dev/aemu-enobufs.log", "dev/aemu-isa.log", "dev/aemu-exit.log", "dev/aemu_zn_fd.log").forEach { rel ->
                     val f = File(vm.paths.root, rel)
                     // Modified for AEmulator Plus (2026-11-11): the syscall trace goes in whole up to 50 MiB (addFile would cut out
                     // the middle, which is where hyos_spawner's lines are); bigger than that it is cut like any big file
@@ -215,7 +269,7 @@ object DiagExport {
             // secondary zygote only and a system_server hung in StartFontManagerService left no stack at all. Match it by name.
             val systemServer = cmd.substringBefore('\u0000') == "system_server"
             if (!systemServer && (!(cmd.contains(marker) || native) || !cmd.contains("/system/bin/app_process") || cmd.contains("aemu-stubs.jar") ||
-                cmd.contains("aemu-bt.jar") || cmd.contains(WifiEmu.JAR_NAME) || cmd.contains("aemu-sensorhub.jar"))) return@forEach
+                cmd.contains("aemu-bt.jar") || cmd.contains(WifiEmu.JAR_NAME) || cmd.contains(NfcEmu.JAR_NAME) || cmd.contains("aemu-sensorhub.jar"))) return@forEach
             val comm = runCatching { File(d, "comm").readText().trim() }.getOrDefault("?")
             val threads = runCatching {
                 File(d, "task").listFiles()?.sortedBy { it.name.toIntOrNull() ?: 0 }?.joinToString(" ") { t ->
@@ -382,8 +436,16 @@ object DiagExport {
         appendLine("app: " + runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).let { "${it.versionName} (code ${it.longVersionCode}), updated ${java.util.Date(it.lastUpdateTime)}" } }.getOrDefault("unknown"))
         appendLine("time: ${java.util.Date()}")
         appendLine("device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), abi ${Build.SUPPORTED_ABIS.joinToString()}")
+        appendLine("host kernel: ${HostKernel.version() ?: "unknown"}")
+        // Added for AEmulator Plus (2026-12-07): what the runner found out by trying (native/guest64/kfeat.h); 1 = the kernel does it itself
+        appendLine("host kernel capabilities: " + (runCatching { File(p.root, "dev/.aemu-kfeat").readLines().drop(2).filter { it.isNotBlank() }.joinToString(", ") { it.replace(' ', '=') } }
+            .getOrNull()?.ifEmpty { null } ?: "not probed (Android 11 or older engine, or not started yet)"))
+        appendLine("host CPU: ${CpuInfo.isaSummary() ?: "features unknown"}, features line: ${CpuInfo.hostFeatures?.joinToString(" ") ?: "unreadable"}")   // 2026-12-04: ARMv8.2-built guests need lse + lrcpc (else the runner emulates them)
         appendLine("image: ${vm.img.name} (id ${vm.img.id}), api ${vm.img.api}")
         appendLine("state: ${vm.state}, nativeBoot=${vm.nativeBoot}, nativeUi=${vm.nativeUi}, recovery=${vm.recoveryMode}")
+        // Added for AEmulator Plus (2026-12-12): what the Vulkan bridge's host side saw from the guest (log 111025: hwui got no physical device and nothing said why)
+        appendLine("vulkan host: " + runCatching { VkHost.probe() }.getOrDefault("?"))
+        for (l in runCatching { VkHost.stats().lines() }.getOrDefault(emptyList())) if (l.isNotBlank()) appendLine("  vulkan host: $l")
         val s = vm.settings
         appendLine("settings: mtMode=${s.mtMode}, touchHz=${s.touchHz}, refreshHz=${s.fbHz}, navButtons=${s.navButtons}")
         appendLine("radio: enabled=${s.radio}, cdma=${s.cdma ?: "auto"}, networkType=${NetworkType.label(s.networkType)}")
@@ -457,6 +519,60 @@ object DiagExport {
                 }
             }
         }.onFailure { appendLine("[identity files read failed: $it]") }
+        appendLine()
+        appendLine("-- Huawei property chain (local.prop files; live values; the setup packages' records in packages.xml) --")
+        runCatching {
+            if (!HuaweiProps.isEmui(p.root)) appendLine("not an EMUI tree")
+            else {
+                val tree = LinkedHashMap<String, String>()
+                for (rel in listOf("system/build.prop", "vendor/build.prop", "system/vendor/build.prop", "odm/build.prop"))
+                    runCatching { java.io.File(p.root, rel).takeIf { it.isFile }?.let { f -> PropArea.parseProps(f.readText()).forEach { (k, v) -> tree.putIfAbsent(k, v) } } }
+                // the model the VM really ran with (the diag has no import names to pick one from)
+                val ranOem = runCatching { PropArea.open(p.props)?.use { it.get("ro.hw.oemName") } }.getOrNull()
+                val hw = HuaweiProps.resolve(p.root, ranOem?.let { mapOf("ro.hw.oemName" to it) } ?: emptyMap(), tree, emptyList())
+                hw.notes.forEach { appendLine("  $it") }
+                appendLine("  resolved ${hw.props.size} properties")
+                var liveOem: String? = null
+                val a = PropArea.open(p.props)
+                if (a != null) {
+                    for (k in listOf("ro.build.version.emui", "ro.build.hw_emui_api_level", "ro.product.model", "ro.product.manufacturer", "ro.config.marketing_name",
+                        "ro.hw.oemName", "ro.hw.country", "ro.product.locale.region", "ro.setupwizard.mode",
+                        "ro.build.display.id", "ro.build.version.incremental", "ro.confg.hw_systemversion", "ro.build.version.release",
+                        "ro.build.hw_emui_api_level", "sys.boot_completed", "dev.bootcomplete"))
+                        appendLine("$k=${a.get(k) ?: "<unset>"}")
+                    appendLine("property area: ${a.count} entries, ${a.room()} free, file ${p.props.length()} bytes")
+                    liveOem = a.get("ro.hw.oemName")
+                    a.close()
+                }
+                // Added 2026-12-19: what the lookups of the Huawei config files (boot animation, default theme / wallpaper / icons) need
+                appendLine("-- Huawei config files (where libcfgfilepolicy and the theme manager look) --")
+                val oem = java.io.File(p.root, "product/hw_oem").listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }
+                for (d in oem) for (n in listOf("emui_cfg_policy.txt", "parent_cust.cfg")) {
+                    val f = java.io.File(d, n)
+                    if (f.isFile && (d.name == liveOem || oem.size == 1))
+                        appendLine("  product/hw_oem/${d.name}/$n: " + runCatching { f.readText().take(300).replace('\n', '|') }.getOrDefault("[unreadable]"))
+                }
+                for (rel in listOf("system/themes/Default(magazine).hwt", "product/etc/media/bootanimation.zip", "product/etc/media/vbootanim.conf",
+                    "product/etc/media/bootanim.mp4", "system/media/bootanimation.zip", "product/media/bootanimation.zip",
+                    "hw_product/etc/media/bootanimation.zip", "hw_product/etc/media/vbootanim.conf", "hw_product/etc/prop/local.prop", "system/product/media/bootanimation.zip"))
+                    appendLine("  $rel: " + java.io.File(p.root, rel).let { if (it.isFile) "${it.length()} bytes" else "missing" })
+                for (rel in listOf("version", "preload", "preavs", "patch_hw", "hw_product"))
+                    appendLine("  /$rel: " + (java.io.File(p.root, rel).list()?.size?.let { "$it entries" } ?: "missing"))
+                appendLine("  *.hwt in the tree: " + (runCatching {
+                    java.io.File(p.root, "product").walkTopDown().maxDepth(4).filter { it.isFile && it.name.endsWith(".hwt") }.count() +
+                        java.io.File(p.root, "system/emui").walkTopDown().maxDepth(4).filter { it.isFile && it.name.endsWith(".hwt") }.count()
+                }.getOrDefault(-1)))
+                val px = java.io.File(p.root, "data/system/packages.xml")
+                if (px.isFile) {
+                    val xml = px.readText()
+                    for (pkg in listOf("com.google.android.setupwizard", "com.huawei.hwstartupguide")) {
+                        val tags = Regex("<(updated-package|package) [^>]*name=\"" + Regex.escape(pkg) + "\"[^>]*>").findAll(xml).map { it.value.take(400) }.toList()
+                        appendLine("packages.xml $pkg: " + if (tags.isEmpty()) "no record" else "")
+                        tags.forEach { appendLine("  $it") }
+                    }
+                } else appendLine("data/system/packages.xml: missing")
+            }
+        }.onFailure { appendLine("[huawei chain read failed: $it]") }
         appendLine()
         appendLine("-- hwui renderer properties (the guest's live property area) --")
         runCatching {
@@ -581,6 +697,9 @@ object DiagExport {
                 ?.let { jars -> appendLine("system/framework jars (${jars.size}): " + jars.joinToString { it.name }) }
         }.onFailure { appendLine("boot class path: ${it.message}") }
         appendLine()
+        appendLine("-- boot animation (what BootAnimation reads: /oem, /product, /system media; and where the firmware keeps its own) --")
+        runCatching { BootAnimationSource.report(p.root).forEach { appendLine(it) } }.onFailure { appendLine("boot animation: ${it.message}") }
+        appendLine()
         appendLine("-- GL drivers (where SwiftShader and the bridge are in the guest tree) --")
         for (d in listOf("vendor/lib64/egl", "system/lib64/egl", "system/vendor/lib64/egl", "vendor/lib/egl", "system/lib/egl")) {
             val dir = File(p.root, d)
@@ -601,10 +720,19 @@ object DiagExport {
             }
         }
         runCatching { HwcAbi.standInFits(p.root) }.getOrNull()?.let { appendLine("stand-in composer ABI check: ${if (it.fits) "fits" else "DOES NOT FIT"} - ${it.why}") }
+        appendLine("surfaceflinger build: ${if (HwcFallback.firmwareSfMarker(p.root).isFile) "the firmware's own (the engine's crashed on an earlier start)" else "the engine's / default"}; 64-bit composer module in the tree: ${HwcFallback.hasComposer64(p.root)}")
         if (HwcFallback.disabled(p)) appendLine("stand-in composer: OFF for this image (surfaceflinger crashed with it; delete \"hwc-standin-off\" in the image directory to try it again)")
         appendLine()
         appendLine("-- HALs: what the manifest promises vs what the tree can start --")
         runCatching { append(halReport(p.root)) }.onFailure { appendLine("[failed: $it]") }
+        appendLine()
+        appendLine("-- Samsung /preload links (stock apps that /system/app only links to) --")
+        runCatching { PreloadLinks.scan(p.root) }
+            .onSuccess { r -> appendLine("links into /preload: ${r.total}, dangling: ${r.dangling}" + (if (r.sample.isEmpty()) "" else " (e.g. ${r.sample.joinToString()})")); PreloadLinks.describe(r)?.let { appendLine("PROBLEM: $it") } }
+            .onFailure { appendLine("[failed: $it]") }
+        appendLine()
+        appendLine("-- privapp allowlists: which packages each file covers --")
+        runCatching { append(PrivappCoverage.report(p.root)) }.onFailure { appendLine("[failed: $it]") }
         appendLine()
         appendLine("-- run dir --")
         p.bin.listFiles()?.sortedBy { it.name }?.forEach { appendLine("${it.name}: ${kind(it)} ${it.length()} bytes, ${java.util.Date(it.lastModified())}") }

@@ -212,7 +212,7 @@
     <string name="as_original_row">Oryginał: %1$s</string>
     <string name="sms_default_body">Cześć od AEmulator Plus</string>
     <string name="theme_original">Oryginalny</string>
-    <string name="theme_sunset">Sunset</string>
+    <string name="theme_sunset">Zachód słońca</string>
     <string name="sim_country_emulator">Emulator</string>
     <string name="catalog_err_invalid_url">Nieprawidłowy adres URL katalogu</string>
     <string name="catalog_err_too_many_redirects">Zbyt wiele przekierowań</string>
@@ -237,4 +237,6 @@
     <string name="imp_no_system_partition_in_mbr">%1$s: brak partycji systemowej w MBR</string>
     <string name="warn_arm64">Firmware 64-bit: obsługiwany jest tylko 32-bitowy ARM.</string>
     <string name="warn_no_healthd">Brak healthd w planie rozruchu (brak /sbin/healthd; pominięto ramdisk przy imporcie?): system_server zawiesi się w BatteryService.</string>
+    <string name="imp_castos_missing_library">CastOS: brakuje %1$s. Ramdisk w boot.img musi zawierać glibc i libc++: użyj boot.img należącego do tego systemu.</string>
+    <string name="vmfail_castos_program_exited">Animacja rozruchu CastOS nie powiodła się (kod %1$s). Zobacz dziennik boot_animation w folderze dzienników VM.</string>
 </resources>

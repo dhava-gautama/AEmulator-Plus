@@ -12,6 +12,21 @@ class WifiEmuTest {
         assertEquals(8, WifiEmu.cleanSsid("😀".repeat(10)).codePointCount(0, WifiEmu.cleanSsid("😀".repeat(10)).length))
         assertEquals("Café", WifiEmu.cleanSsid("Café\u0000\n"))
     }
+
+    @Test fun longVirtualSsidsFitTheModernWifiSsidTextDecoder() {
+        val primary = "網".repeat(32)
+        val other = "絡".repeat(32)
+        val settings = VmSettings(wifiSsid = primary, wifiExtra = listOf(WifiNetworkDef(ssid = other, security = WifiSecurity.NONE)))
+        val legacy = WifiEmu.properties(settings, 33)
+        val modern = WifiEmu.properties(settings, 34)
+
+        assertEquals("網".repeat(10), legacy.getProperty("ssid"))
+        assertEquals(primary, modern.getProperty("ssid"))
+        assertEquals(192, modern.getProperty("extras").substringBefore('|').length)
+        assertEquals("a".repeat(32), WifiEmu.cleanSsid("a".repeat(40), 34))
+        assertEquals("😀".repeat(16), WifiEmu.cleanSsid("😀".repeat(17), 34))
+    }
+
     @Test fun passwordRules() {
         assertEquals("pssword1", WifiEmu.cleanPassword("pässword1"))
         assertEquals(63, WifiEmu.cleanPassword("a".repeat(80)).length)
@@ -33,8 +48,9 @@ class WifiEmuTest {
         assertTrue(WifiEmu.supported(Engine.KK, 25, false, false))
         assertTrue(WifiEmu.supported(Engine.KK, 9, false, false))   // Gingerbread 2.3
         assertTrue(WifiEmu.supported(Engine.KK, 10, false, false))  // Gingerbread 2.3.3-2.3.7
-        assertFalse(WifiEmu.supported(Engine.KK, 8, false, false))  // Froyo
-        for (api in 11..13) assertFalse(WifiEmu.supported(Engine.KK, api, false, false)) // Honeycomb: not looked at
+        for (api in 1..8) assertTrue(WifiEmu.supported(Engine.KK, api, false, false))   // Android 1.0 - 2.2
+        assertFalse(WifiEmu.supported(Engine.KK, 0, false, false))
+        for (api in 11..13) assertTrue(WifiEmu.supported(Engine.KK, api, false, false)) // Honeycomb
         assertFalse(WifiEmu.supported(Engine.GB, 10, false, false))
         assertFalse(WifiEmu.supported(Engine.KK, 10, true, false))
         assertFalse(WifiEmu.supported(Engine.KK, 26, false, false))

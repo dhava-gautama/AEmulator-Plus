@@ -18,11 +18,19 @@ internal object PartitionNames {
     private val SYSTEM = Regex("(?i)system(\\.ext4)?\\.img(\\.ext4)?|system\\.ext[234]|system_image\\.img|system\\.raw\\.img|system\\.rfs|factoryfs(\\.img|\\.rfs)?|system_signed(\\.img)?|system_a\\.(img|bin)")
     private val BOOT = Regex("(?i)boot(\\.img|_signed(\\.img)?)|boot_a\\.(img|bin)")
     private val OEM = Regex("(?i)oem(\\.ext4)?\\.img(\\.ext4)?|oem\\.ext[234]|oem_signed(\\.img)?|oem\\.rfs|oem_a\\.(img|bin)")
-    private val VENDOR = Regex("(?i)vendor(\\.ext4)?\\.img|vendor\\.ext[234]|vendor_a\\.(img|bin)")
-    /** More partitions that keep their name as the mount point (carrier / region packs, GKI module partitions). The guest asks for them by that very path. */
-    private const val EXTRA_NAMES = "cust|preload|carrier|hw_product|hw_odm|hw_country|special_preload|system_dlkm|vendor_dlkm|odm_dlkm"
+    private val VENDOR = Regex("(?i)vendor(\\.ext4)?\\.img(\\.ext4)?|vendor\\.ext[234]|vendor_a\\.(img|bin)")
+    /** More partitions that keep their name as the mount point (carrier / region packs, GKI module partitions, Transsion tr_* / tranfs). The guest asks for them by that very path. */
+    private const val EXTRA_NAMES = "cust|preload|carrier|hw_product|hw_odm|hw_country|special_preload|system_dlkm|vendor_dlkm|odm_dlkm|tr_carrier|tr_company|tr_mi|tr_preload|tr_region|tr_theme|tranfs"
+    /**
+     * Samsung's Odin packages call the /preload partition "hidden.img" (Galaxy S II GT-I9100 and its relatives: the partition table
+     * says HIDDEN, the fstab mounts it on /preload). Stock /system/app on those phones holds links such as
+     * SecSettingsProvider.apk -> ../../preload/symlink/system/app/SecSettingsProvider.apk, so without this partition the
+     * links dangle, PackageManager never scans those apps and system_server dies on "Failed to find provider info for settings".
+     * Kept out of [EXTRA_NAMES] on purpose: only an image name with an extension counts, never a bare "hidden" folder.
+     */
+    private const val SAMSUNG_HIDDEN = "hidden"
     /** Partitions besides system / vendor / oem: Treble and dynamic-partition ones, and the skins' own (Xiaomi mi_ext, OPPO my_*, vivo vgc, Samsung prism / optics, Alcatel/TCL custpack: system/build.prop is a symlink into it). */
-    private val EXTRA = Regex("(?i)(product|system_ext|odm|custpack|mi_ext|vgc|prism|optics|my_[a-z0-9]+|$EXTRA_NAMES)(_[ab])?((\\.ext4|\\.erofs|\\.f2fs)?\\.img(\\.ext4)?|\\.ext[234])(\\.lz4)?")
+    private val EXTRA = Regex("(?i)(product|system_ext|odm|custpack|mi_ext|vgc|prism|optics|$SAMSUNG_HIDDEN|my_[a-z0-9]+|$EXTRA_NAMES)(_[ab])?((\\.ext4|\\.erofs|\\.f2fs)?\\.img(\\.ext4)?|\\.ext[234])(\\.lz4)?")
     private val RECOVERY = Regex("(?i)recovery(\\.img|_signed(\\.img)?)(\\.lz4)?|recovery\\.(emmc|mmc)\\.win")
 
     /** The same partitions under their bare names (no extension at all); slot "_a" only, as above. */
@@ -85,7 +93,11 @@ internal object PartitionNames {
         val m = EXTRA.matchEntire(name) ?: (if (bareOk) EXTRA_BARE.matchEntire(name) else null) ?: return null
         if (m.groupValues[2].equals("_b", true)) return null
         val p = m.groupValues[1].lowercase()
-        return if (p == "product" || p == "system_ext") "system/$p" else p
+        return when (p) {
+            "product", "system_ext" -> "system/$p"
+            SAMSUNG_HIDDEN -> "preload" // Samsung's name for the partition the guest mounts on /preload
+            else -> p
+        }
     }
     private val LOGICAL = Regex("[a-z][a-z0-9_]{0,47}")
     /** Names that are no partition of the guest's root: kernel / runtime directories, the boot-side partitions, the ones read elsewhere. */

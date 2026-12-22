@@ -93,6 +93,7 @@ extern int *__errno(void);
 static int fail(long r) { *__errno() = (int)-r; return -1; }
 
 #include "uevent.h"
+#include "btsock.h"
 #include "netmgr.h"
 
 static long raw_execve(const char *path, char *const argv[], char *const envp[]) {
@@ -401,8 +402,25 @@ EXPORT int close(int fd) {
     long r = sys3(SYS_close, fd, 0, 0);
     if (r >= 0) bcmgpu_closed(fd);
     if (r >= 0) adss_closed(fd);
+    if (r >= 0) adss_gl_closed(fd);
     if (r >= 0 && fd >= 0 && fd < 3) sys3(SYS_open, (long)"/dev/null", 2 /* O_RDWR */, 0);
     return r >= 0 ? (int)r : (int)fail(r);
+}
+
+/* Added for AEmulator Plus (2026-11-29): AdssOglClient waits for the graphics host with epoll_ctl(EPOLLPRI) / epoll_wait on its
+ * channel descriptor; a socket never raises EPOLLPRI, so adss_gl.h redirects that one registration to a private pipe and turns
+ * the pipe's EPOLLIN back into EPOLLPRI. Everything else goes straight to the kernel. */
+EXPORT int epoll_ctl(int epfd, int op, int fd, void *ev) {
+    long g = adss_gl_epoll_ctl(epfd, op, fd, ev);
+    if (g != -4096) return g < 0 ? (int)fail(g) : (int)g;
+    long r = sys4(251 /* epoll_ctl */, epfd, op, fd, (long)ev);
+    return r < 0 ? (int)fail(r) : (int)r;
+}
+EXPORT int epoll_wait(int epfd, void *evs, int max, int timeout) {
+    long g = adss_gl_epoll_wait(epfd, evs, max, timeout);
+    if (g != -4096) return g < 0 ? (int)fail(g) : (int)g;
+    long r = sys4(252 /* epoll_wait */, epfd, (long)evs, max, timeout);
+    return r < 0 ? (int)fail(r) : (int)r;
 }
 
 /* Added for AEmulator Plus (2026-11-15): the ADSS driver's "read 4 bytes, EOVERFLOW + size" probe (see adss.h). Everything but that
@@ -650,6 +668,7 @@ static unsigned long long env_u64(const char *key) {
     return 0;
 }
 static int storage_starts(const char *s, const char *p) { while (*p) if (*s++ != *p++) return 0; return 1; }
+static int storage_starts_n(const char *s, const char *p, int n) { while (n-- > 0) if (*s++ != *p++) return 0; return 1; }
 static int storage_path_ok(const char *s) {
     return s && (storage_starts(s, "/data") || storage_starts(s, "/storage") || storage_starts(s, "/sdcard") || storage_starts(s, "/mnt/"));
 }
@@ -660,14 +679,15 @@ static void *storage_real(const char *name) {
     if (!libc) libc = dlopen("libc.so", 2 /* RTLD_NOW */);
     return libc ? dlsym(libc, name) : 0;
 }
-static void storage_patch(unsigned *w) {
-    unsigned long long want = g_storage_bytes;
+/* free_override: bytes free to report instead of the host's own number (the SD card image's free space); ~0 = use the host's */
+static void storage_patch(unsigned *w, unsigned long long want, unsigned long long free_override) {
     unsigned unit = w[1];
     if (!want || !unit || !w[2]) return;
     int wide = w[3] == 0 && w[5] == 0 && w[7] == 0 && w[6] <= w[4] && w[4] <= w[2];
     int narrow = !wide && w[4] <= w[3] && w[3] <= w[2];
     if (!wide && !narrow) return;
     unsigned long long avail = (unsigned long long)(wide ? w[6] : w[4]) * unit;
+    if (free_override != ~0ULL && free_override < avail) avail = free_override;   /* never more than the phone really has */
     if (avail > want) avail = want;
     unsigned long long blocks = udiv64(want, unit), fb = udiv64(avail, unit);
     if (narrow) {
@@ -679,13 +699,64 @@ static void storage_patch(unsigned *w) {
         w[6] = (unsigned)fb;     w[7] = (unsigned)(fb >> 32);
     }
 }
+/*
+ * Added for AEmulator Plus (2026-12-07): the SD card has a size of its own (AEMU_SD_BYTES), apart from the data disk's.
+ * AEMU_SD_PATHS lists the guest paths that are the card (':' separated). A statfs under one of them reports the card's
+ * size; the free space is the phone's own free space of the card's folder (never more than the card), or, when
+ * AEMU_SD_FREE names a file, the number in that file (the free space inside a card image) capped the same way.
+ */
+static const char *env_str(const char *key) {
+    for (char **e = environ; e && *e; e++) {
+        const char *v = *e;
+        int i = 0;
+        while (key[i] && v[i] == key[i]) i++;
+        if (key[i] || v[i] != '=') continue;
+        return v + i + 1;
+    }
+    return 0;
+}
+static unsigned long long g_sd_bytes;
+static const char *g_sd_paths, *g_sd_free;
+static int g_sd_init;
+static int sd_path(const char *s) {
+    const char *p = g_sd_paths;
+    if (!s || !p) return 0;
+    while (*p) {
+        const char *q = p;
+        int n = 0;
+        while (q[n] && q[n] != ':') n++;
+        if (n > 1 && storage_starts_n(s, q, n) && (s[n] == 0 || s[n] == '/')) return 1;
+        p = q + n;
+        if (*p == ':') p++;
+    }
+    return 0;
+}
+static unsigned long long sd_free_file(void) {
+    char d[24];
+    if (!g_sd_free) return ~0ULL;
+    long fd = sys3(SYS_open, (long)g_sd_free, 0400000, 0);
+    if (fd < 0) return ~0ULL;
+    long n = sys3(SYS_read, fd, (long)d, (long)sizeof d - 1);
+    sys3(SYS_close, fd, 0, 0);
+    if (n <= 0) return ~0ULL;
+    unsigned long long x = 0;
+    for (long i = 0; i < n && d[i] >= '0' && d[i] <= '9'; i++) x = x * 10 + (unsigned long long)(d[i] - '0');
+    return x;
+}
 static int storage_hook(const char *name, const char *path, void *buf) {
     int (*real)(const char *, void *) = (int (*)(const char *, void *))storage_real(name);
     if (!real) return fail(-38 /* ENOSYS */);
     int r = real(path, buf);
     if (r == 0 && buf) {
         if (!g_storage_init) { g_storage_bytes = env_u64("AEMU_STORAGE_BYTES"); g_storage_init = 1; }
-        if (g_storage_bytes && storage_path_ok(path)) storage_patch((unsigned *)buf);
+        if (!g_sd_init) {
+            g_sd_bytes = env_u64("AEMU_SD_BYTES");
+            g_sd_paths = env_str("AEMU_SD_PATHS");
+            g_sd_free = env_str("AEMU_SD_FREE");
+            g_sd_init = 1;
+        }
+        if (g_sd_bytes && sd_path(path)) storage_patch((unsigned *)buf, g_sd_bytes, sd_free_file());
+        else if (g_storage_bytes && storage_path_ok(path)) storage_patch((unsigned *)buf, g_storage_bytes, ~0ULL);
     }
     return r;
 }
@@ -772,7 +843,9 @@ EXPORT int open(const char *path, int flags, ...) {
     if (flags & 0100 /* O_CREAT */) {
         __builtin_va_list ap; __builtin_va_start(ap, flags); mode = __builtin_va_arg(ap, int); __builtin_va_end(ap);
     }
-    long tb = trackball_open(path, flags);
+    long tb = bt_open(path, flags);
+    if (tb != -4096) return tb < 0 ? fail(tb) : (int)tb;
+    tb = trackball_open(path, flags);
     if (tb != -4096) return tb < 0 ? fail(tb) : (int)tb;
     tb = vinput_open(path, flags);
     if (tb != -4096) return tb < 0 ? fail(tb) : (int)tb;
@@ -839,7 +912,8 @@ EXPORT int openat(int dirfd, const char *path, int flags, ...) {
         __builtin_va_list ap; __builtin_va_start(ap, flags); mode = __builtin_va_arg(ap, int); __builtin_va_end(ap);
     }
     if (!(flags & 3)) path = cpuinfo_alias(path);   /* (absolute path: dirfd does not matter) */
-    long r = trackball_open(path, flags);
+    long r = bt_open(path, flags);
+    if (r == -4096) r = trackball_open(path, flags);
     if (r == -4096) r = vinput_open(path, flags);
     if (r == -4096) r = bcmgpu_open(path, flags);
     if (r == -4096) r = adss_open(path, flags);
@@ -1249,6 +1323,8 @@ static long bwr_ordered(int fd, struct bwr *b, int tid) {
 }
 
 EXPORT int ioctl(int fd, int req, void *arg) {
+    { long bt = bt_ioctl(fd, (unsigned)req, arg); if (bt != -4096) return bt < 0 ? (int)fail(bt) : (int)bt; }
+    { long bt = bt_tty_ioctl(fd, (unsigned)req, arg); if (bt != -4096) return bt < 0 ? (int)fail(bt) : (int)bt; }
     { long bg = bcmgpu_ioctl(fd, (unsigned)req, arg); if (bg != -4096) return bg < 0 ? (int)fail(bg) : (int)bg; }
     { long ad = adss_ioctl(fd, (unsigned)req, arg); if (ad != -4096) return ad < 0 ? (int)fail(ad) : (int)ad; }
     if (((unsigned)req >> 8 & 255) == 'E' && trackball_fd(fd)) return trackball_ioctl((unsigned)req, arg);
@@ -1443,6 +1519,7 @@ EXPORT long readlinkat(int dirfd, const char *path, char *buf, unsigned long siz
 }
 struct sockaddr_un_ { unsigned short family; char path[108]; };
 EXPORT int getsockname(int fd, void *addr, unsigned *len) {
+    { long bt = bt_name(fd, 0, addr, len); if (bt != -4096) return bt < 0 ? (int)fail(bt) : 0; }
     int offline = nm_getsockname(fd, addr, len);
     if (offline != -4096) return offline;
     long r = sys3(SYS_getsockname, fd, (long)addr, (long)len);
@@ -1508,7 +1585,46 @@ EXPORT int lsetxattr(const char *p, const char *n, const void *v, unsigned long 
  * is accepted and dropped. */
 EXPORT int setsockopt(int fd, int level, int name, const void *val, unsigned int len) {
     if (level == 1 /* SOL_SOCKET */ && name == 36 /* SO_MARK */) return 0;
+    { long bt = bt_setsockopt(fd, level, name, val, len); if (bt != -4096) return bt < 0 ? fail(bt) : 0; }
     long r = sys5(294 /* setsockopt */, fd, level, name, (long)val, len);
+    return r >= 0 ? (int)r : fail(r);
+}
+/* Added for AEmulator Plus (2026-12-09): the rest of the calls a BlueZ 4 guest makes on its Bluetooth sockets (btsock.h).
+ * Anything that is not one of them goes straight to the kernel. */
+EXPORT int getsockopt(int fd, int level, int name, void *val, unsigned *len) {
+    { long bt = bt_getsockopt(fd, level, name, val, len); if (bt != -4096) return bt < 0 ? fail(bt) : 0; }
+    long r = sys5(295 /* getsockopt */, fd, level, name, (long)val, (long)len);
+    return r >= 0 ? (int)r : fail(r);
+}
+EXPORT int connect(int fd, const void *address, unsigned size) {
+    if (address && size >= 2 && *(const unsigned short *)address == BT_AF) {
+        long bt = bt_addr_op(fd, BT_OP_CONNECT, address, size);
+        if (bt != -4096) return bt < 0 ? fail(bt) : 0;
+    }
+    long r = sys3(283, fd, (long)address, size);
+    return r >= 0 ? (int)r : fail(r);
+}
+EXPORT int listen(int fd, int backlog) {
+    long bt = bt_addr_op(fd, BT_OP_LISTEN, 0, 0);
+    if (bt != -4096) return bt < 0 ? fail(bt) : 0;
+    long r = sys3(284, fd, backlog, 0);
+    return r >= 0 ? (int)r : fail(r);
+}
+EXPORT int accept(int fd, void *addr, unsigned *alen) {
+    long bt = bt_accept(fd, addr, alen, 0);
+    if (bt != -4096) return bt < 0 ? fail(bt) : (int)bt;
+    long r = sys3(285, fd, (long)addr, (long)alen);
+    return r >= 0 ? (int)r : fail(r);
+}
+EXPORT int accept4(int fd, void *addr, unsigned *alen, int flags) {
+    long bt = bt_accept(fd, addr, alen, flags);
+    if (bt != -4096) return bt < 0 ? fail(bt) : (int)bt;
+    long r = sys4(366, fd, (long)addr, (long)alen, flags);
+    return r >= 0 ? (int)r : fail(r);
+}
+EXPORT int getpeername(int fd, void *addr, unsigned *alen) {
+    { long bt = bt_name(fd, 1, addr, alen); if (bt != -4096) return bt < 0 ? fail(bt) : 0; }
+    long r = sys3(287, fd, (long)addr, (long)alen);
     return r >= 0 ? (int)r : fail(r);
 }
 /* 7.0+ media services (mediacodec, mediaextractor) put themselves under a seccomp filter through minijail and abort

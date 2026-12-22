@@ -1,6 +1,8 @@
 /* Modified for AEmulator Super Plus, 2026-10-23: CDMA radio technologies. GPL-3.0; see LICENSE and NOTICE.md. */
 package app.aemu.core
 
+import android.telephony.TelephonyManager
+
 /**
  * Radio technology the fake modem reports to the guest: the values of ServiceState.RIL_RADIO_TECHNOLOGY_*, which is
  * what the status bar and TelephonyManager.getNetworkType() are derived from.
@@ -23,16 +25,36 @@ object NetworkType {
     const val EHRPD = 13
     const val LTE = 14
     const val HSPAP = 15
+    const val GSM = 16
+    const val TD_SCDMA = 17
+    const val LTE_CA = 19
+    const val NR_NSA = 20
+    /** Synthetic setting IDs above RIL_RADIO_TECHNOLOGY_NR (20): all map to RAT 20 on the wire (see [radioTech], [isNrSa], [isMmWave]). */
+    const val NR_SA = 21
+    const val NR_NSA_MMWAVE = 22
+    const val NR_SA_MMWAVE = 23
+    internal const val MODERN_HAL_ASSET = "engines/radio-hal/vendor#bin#hw#android.hardware.radio@1.4-service.aemu"
+    internal const val AIDL_HAL_ASSET = "engines/radio-hal/vendor#bin#hw#android.hardware.radio-service.aemu"
+    internal const val AIDL_HAL_MIN_API = 34
     const val DEFAULT = EDGE
     const val DEFAULT_CDMA = ONE_X_RTT
 
     /**
      * [minApi]: HSPA+, eHRPD and LTE exist in the framework since 4.0; 2.3 throws on those values.
      * [gsm] / [cdma]: the families that offer it (LTE is in both, but a CDMA modem reports it only on an LTE-on-CDMA device).
+     * [requiresModernHal]: requires the HIDL 1.4 (API 29-33) or AIDL V5 (API 34+) radio HAL.
      */
-    data class Entry(val tech: Int, val label: String, val minApi: Int, val gsm: Boolean = true, val cdma: Boolean = false)
+    data class Entry(
+        val tech: Int,
+        val label: String,
+        val minApi: Int,
+        val gsm: Boolean = true,
+        val cdma: Boolean = false,
+        val requiresModernHal: Boolean = false,
+    )
 
     val ALL = listOf(
+        Entry(GSM, "2G · GSM", 35, requiresModernHal = true),
         Entry(GPRS, "2G · GPRS", 9),
         Entry(EDGE, "2G · EDGE", 9),
         Entry(UMTS, "3G · UMTS", 9),
@@ -40,17 +62,72 @@ object NetworkType {
         Entry(HSUPA, "3G · HSUPA", 9),
         Entry(HSPA, "3G · HSPA", 9),
         Entry(HSPAP, "3.5G · HSPA+", 14),
+        Entry(TD_SCDMA, "3G · TD-SCDMA", 35, requiresModernHal = true),
         Entry(ONE_X_RTT, "2G · 1xRTT", 9, gsm = false, cdma = true),
         Entry(EVDO_0, "3G · EV-DO rev. 0", 9, gsm = false, cdma = true),
         Entry(EVDO_A, "3G · EV-DO rev. A", 9, gsm = false, cdma = true),
         Entry(EVDO_B, "3G · EV-DO rev. B", 9, gsm = false, cdma = true),
         Entry(EHRPD, "3.5G · eHRPD", 14, gsm = false, cdma = true),
         Entry(LTE, "4G · LTE", 14, gsm = true, cdma = true),
+        Entry(LTE_CA, "4G+ · LTE Advanced", 35, requiresModernHal = true),
+        Entry(NR_NSA, "5G · NR (NSA)", 29, requiresModernHal = true),
+        Entry(NR_SA, "5G · NR (SA)", 29, requiresModernHal = true),
+        Entry(NR_NSA_MMWAVE, "5G · mmWave (NSA)", 29, requiresModernHal = true),
+        Entry(NR_SA_MMWAVE, "5G · mmWave (SA)", 29, requiresModernHal = true),
     )
 
+    fun isNr(tech: Int): Boolean =
+        tech == NR_NSA || tech == NR_SA || tech == NR_NSA_MMWAVE || tech == NR_SA_MMWAVE
+
+    fun isNrSa(tech: Int): Boolean = tech == NR_SA || tech == NR_SA_MMWAVE
+
+    fun isMmWave(tech: Int): Boolean = tech == NR_NSA_MMWAVE || tech == NR_SA_MMWAVE
+
+    /** The RIL_RADIO_TECHNOLOGY_* integer reported to the guest framework and radio HAL. */
+    fun radioTech(tech: Int): Int = if (isNr(tech)) NR_NSA else tech
+
+    /** Control-socket command understood by both the HIDL 1.4 and AIDL V5 radio HAL services. */
+    fun halRatCommand(tech: Int): String =
+        "rat ${radioTech(tech)} ${if (isNrSa(tech)) 1 else 0} ${if (isMmWave(tech)) 1 else 0}"
+
+    /** True when the image can use the modern radio HAL (HIDL 1.4 on API 29-33, AIDL V5 on API 34+). */
+    internal fun modernHalAvailable(ctx: android.content.Context, img: GuestImage): Boolean {
+        if (img.arch.foreign) return false
+        val asset = if (img.api >= AIDL_HAL_MIN_API) AIDL_HAL_ASSET else MODERN_HAL_ASSET
+        return img.api >= 29 && EngineAssets.exists(ctx, asset)
+    }
+
     /** What the picker offers: the GSM list, or with [cdma] the CDMA one (LTE only when [lteOnCdma]). */
-    fun available(api: Int, cdma: Boolean = false, lteOnCdma: Boolean = false): List<Entry> =
-        ALL.filter { api >= it.minApi && if (cdma) it.cdma && (it.tech != LTE || lteOnCdma) else it.gsm }
+    fun available(api: Int, cdma: Boolean = false, lteOnCdma: Boolean = false, modernHal: Boolean = false): List<Entry> =
+        ALL.filter {
+            api >= it.minApi && (!it.requiresModernHal || modernHal) &&
+                (if (cdma) it.cdma && (it.tech != LTE || lteOnCdma) else it.gsm)
+        }
+
+    fun preferredMode(tech: Int): Int = when (tech) {
+        GSM, GPRS, EDGE -> 1
+        LTE, LTE_CA -> 9
+        TD_SCDMA -> 18
+        NR_NSA, NR_SA, NR_NSA_MMWAVE, NR_SA_MMWAVE -> 26
+        else -> 0
+    }
+
+    fun preferredNetworkMask(tech: Int): Long {
+        val gsm = TelephonyManager.NETWORK_TYPE_BITMASK_GSM or TelephonyManager.NETWORK_TYPE_BITMASK_GPRS or
+            TelephonyManager.NETWORK_TYPE_BITMASK_EDGE
+        val umts = gsm or TelephonyManager.NETWORK_TYPE_BITMASK_UMTS or TelephonyManager.NETWORK_TYPE_BITMASK_HSDPA or
+            TelephonyManager.NETWORK_TYPE_BITMASK_HSUPA or TelephonyManager.NETWORK_TYPE_BITMASK_HSPA or
+            TelephonyManager.NETWORK_TYPE_BITMASK_HSPAP
+        val lte = umts or TelephonyManager.NETWORK_TYPE_BITMASK_LTE
+
+        return when (tech) {
+            GSM, GPRS, EDGE -> gsm
+            TD_SCDMA -> umts or TelephonyManager.NETWORK_TYPE_BITMASK_TD_SCDMA
+            LTE, LTE_CA -> lte
+            NR_NSA, NR_SA, NR_NSA_MMWAVE, NR_SA_MMWAVE -> lte or TelephonyManager.NETWORK_TYPE_BITMASK_NR
+            else -> umts
+        }
+    }
 
     /** For persisted settings: a known value stays whatever the family, an unknown one → default. */
     fun normalize(tech: Int): Int = if (ALL.any { it.tech == tech }) tech else DEFAULT
@@ -60,11 +137,13 @@ object NetworkType {
      * GSM: unknown or CDMA-only → default; a GSM value the firmware's API level cannot represent → HSPA.
      * CDMA: unknown or GSM-only → 1xRTT; one the API level or the device cannot represent → EV-DO rev. A (eHRPD when LTE is not there).
      */
-    fun sanitize(tech: Int, api: Int = Int.MAX_VALUE, cdma: Boolean = false, lteOnCdma: Boolean = false): Int {
+    fun sanitize(tech: Int, api: Int = Int.MAX_VALUE, cdma: Boolean = false, lteOnCdma: Boolean = false, modernHal: Boolean = false): Int {
         val e = ALL.firstOrNull { it.tech == tech }
         if (!cdma) return when {
             e == null || !e.gsm -> DEFAULT
-            available(api).any { it.tech == tech } -> tech
+            available(api, modernHal = modernHal).any { it.tech == tech } -> tech
+            tech == GSM -> GPRS
+            (tech == LTE_CA || isNr(tech)) && api >= 14 -> LTE
             else -> HSPA
         }
         return when {

@@ -117,6 +117,11 @@ internal fun HoloNavButton(button: NavButton, label: String, onClick: () -> Unit
             NavButton.LEFT -> Icons.Rounded.KeyboardArrowLeft
             NavButton.RIGHT -> Icons.Rounded.KeyboardArrowRight
             NavButton.CENTER -> Icons.Rounded.RadioButtonChecked
+            NavButton.CALL -> Icons.Rounded.Call
+            NavButton.END_CALL -> Icons.Rounded.CallEnd
+            NavButton.SOFT_LEFT -> Icons.Rounded.KeyboardDoubleArrowLeft
+            NavButton.SOFT_RIGHT -> Icons.Rounded.KeyboardDoubleArrowRight
+            NavButton.LOCK -> Icons.Rounded.Lock
         }, null, Modifier.size(24.dp * theme.iconScale * compact).graphicsLayer { rotationZ = iconRotation },
             tint = theme.iconColor?.let { Color(it) } ?: androidx.compose.material3.LocalContentColor.current)
         else Canvas(Modifier.size(30.dp * theme.iconScale * compact).graphicsLayer { rotationZ = iconRotation }) {
@@ -215,6 +220,20 @@ internal object NavGlyphs {
             NavButton.LEFT -> lines(21f to 8f, 12f to 16f, 21f to 24f)
             NavButton.RIGHT -> lines(11f to 8f, 20f to 16f, 11f to 24f)
             NavButton.CENTER -> ring(16f, 16f, 7f)
+            NavButton.SOFT_LEFT -> lines(5f to 12f, 5f to 22f, 20f to 22f)
+            NavButton.SOFT_RIGHT -> lines(27f to 12f, 27f to 22f, 12f to 22f)
+            NavButton.LOCK -> {
+                lines(8f to 15f, 24f to 15f, 24f to 26f, 8f to 26f, close = true)
+                lines(11.5f to 15f, 11.5f to 9f, 14f to 6f, 18f to 6f, 20.5f to 9f, 20.5f to 15f)
+            }
+            NavButton.CALL, NavButton.END_CALL -> {
+                // a handset: Call stands upright, End call lies flat with the pads turned down
+                if (button == NavButton.END_CALL) {
+                    lines(4f to 19f, 9f to 14f, 23f to 14f, 28f to 19f, 24f to 22f, 20f to 19f, 20f to 17f, 12f to 17f, 12f to 19f, 8f to 22f, close = true)
+                } else {
+                    lines(7f to 5f, 12f to 5f, 14f to 11f, 11f to 13f, 13f to 19f, 19f to 21f, 21f to 18f, 27f to 20f, 27f to 25f, 22f to 27f, 12f to 24f, 6f to 14f, close = true)
+                }
+            }
         }
     }
 }

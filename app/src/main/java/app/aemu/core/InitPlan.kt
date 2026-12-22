@@ -128,11 +128,25 @@ object InitPlan {
         val services = LinkedHashMap(rc.services)
         for ((name, earlier) in rc.shadowed) {
             val last = services[name] ?: continue
+            // Added for AEmulator Plus (2026-12-13): a board's power HAL that took the name of the engine's power service over (MediaTek
+            // Android 13: vendor.mediatek.hardware.mtkpower@1.0-service.rc and android.hardware.power@1.0-service.rc both define
+            // "power-hal-1-0", the board's sorts last). Its program is in the tree, so the rule below would keep it, but it cannot
+            // register here (AIDL IPower / IMtkPower are not in the VINTF manifest) and nothing then serves the HIDL IPower 1.0 the
+            // engine declares: system_server waits in PowerManagerService.nativeInit until the watchdog kills it, zygote exits.
+            // The engine's own definition, still in the tree, takes the name back. (GuestVm skips a board's power HAL under any
+            // other name by the same pattern.)
+            if (TreeFixer.BOARD_POWER_SERVICE.matches(last.argv.first().substringAfterLast('/'))) {
+                val engines = earlier.lastOrNull { e -> inTree(e) && e.argv.first().substringAfterLast('/') in ENGINE_POWER_PROGRAMS }
+                if (engines != null) { services[name] = engines; continue }
+            }
             if (inTree(last)) continue
             earlier.lastOrNull { inTree(it) }?.let { services[name] = it }
         }
         return rc.copy(services = services)
     }
+
+    /** the engine's own power HAL programs (n64 layers): HIDL power@1.0 for Android 8 - 14, AIDL for 15+ */
+    private val ENGINE_POWER_PROGRAMS = setOf("android.hardware.power@1.0-service", "android.hardware.power-service.aemu")
 
     private val AID = mapOf(
         "root" to 0, "system" to 1000, "radio" to 1001, "bluetooth" to 1002, "graphics" to 1003,
@@ -166,7 +180,7 @@ object InitPlan {
     )
 
     /** Строит план загрузки из разобранных rc-файлов; для отсутствующих служб берёт умолчания. */
-    fun plan(parsed: Rc, api: Int, root: File): List<GuestService> {
+    fun plan(parsed: Rc, api: Int, root: File, bluez: Boolean = false, btld: Boolean = false): List<GuestService> {
         val rc = withProgramsInTree(parsed, root)
         val out = ArrayList<GuestService>()
         for (r in ORDER) {
@@ -196,7 +210,7 @@ object InitPlan {
             val bin = sv.argv.first()
             val base = bin.substringAfterLast('/')
             // (a HAL marked oneshot is one its client restarts: the audio service)
-            (!sv.disabled || isStartedDisabledHal(sv)) && (!sv.oneshot || bin.substringBeforeLast('/').endsWith("/bin/hw") || isOplusMmList(bin) || isAconfigd(sv)) && sv.cls != "charger" && !isLpm(sv.name, base, sv.cls) &&
+            (!sv.disabled || isStartedDisabledHal(sv)) && (!sv.oneshot || bin.substringBeforeLast('/').endsWith("/bin/hw") || isOplusMmList(bin) || isUnisocUmmd(bin) || isAconfigd(sv)) && sv.cls != "charger" && !isLpm(sv.name, base, sv.cls) &&
                 sv.name !in known && sv.name !in SKIP && base !in SKIP_BIN &&
                 // префиксом совпадают только явные «xxx_» и длинные имена: иначе «sh» отсекал бы shelld (MIUI) и т.п.
                 // Samsung's sensorhubservice is a binder service system_server waits for without a timeout (S4/S5 TouchWiz), not a sensor daemon
@@ -207,7 +221,7 @@ object InitPlan {
                 // second" lines), audioserver never answered, system_server's main thread hung in AudioSystem.setMasterBalance and
                 // the watchdog killed it after 65 s; zygote leaves with its system_server (exit 137).
                 (bin.startsWith("/system/bin/") || bin.startsWith("/system/xbin/") || bin.startsWith("/vendor/bin/") || bin.startsWith("/apex/") ||
-                    isHidlAllocator(bin) || isOplusMmList(bin)) &&
+                    isHidlAllocator(bin) || isOplusMmList(bin) || isUnisocUmmd(bin)) &&
                 File(root, bin.removePrefix("/")).isFile
         }.map { sv -> GuestService(sv.name, sv.argv, sv.sockets.toMap(), delayMs = 200, optional = true,
             // the camera service connects to itself (the API 1 parameters of each camera) and trusts that call only
@@ -217,16 +231,41 @@ object InitPlan {
             // 8.0+: a service without a class is in none of the classes init starts (the WebView zygotes, which
             // system_server starts itself for the ABI of the WebView package)
             onDemand = api >= 26 && sv.cls == "default") }
+        // Added for AEmulator Plus (2026-12-04): see healthHalFallback
+        val extrasWithHealthOnly = healthHalFallback(extras + out, root, api)?.let { extras + it } ?: extras
+        // Added for AEmulator Plus (2026-12-20): see displayEngineFallback
+        val extrasWithHealth = displayEngineFallback(extrasWithHealthOnly + out, root, api)?.let { extrasWithHealthOnly + it } ?: extrasWithHealthOnly
         // Treble (8.0+): the HALs are programs of their own (/vendor/bin/hw), and surfaceflinger, keystore and
         // system_server wait for the ones the vendor manifest lists: they go up right after the service managers
         // (Added 2026-11-18: Oplus's MMListService goes up with the HALs: audioserver asks for it for every playback thread)
-        val (mmList, extras2) = extras.partition { isOplusMmList(it.argv.first()) }
-        val (hals, rest) = extras2.partition { it.argv.first().substringBeforeLast('/').endsWith("/bin/hw") }
+        // (Added 2026-12-19: Unisoc's ummd goes up the same way: system_server connects to its socket during boot, see isUnisocUmmd)
+        val (mmList, extras2) = extrasWithHealth.partition { isOplusMmList(it.argv.first()) || isUnisocUmmd(it.argv.first()) }
+        val (halsRaw, rest) = extras2.partition { it.argv.first().substringBeforeLast('/').endsWith("/bin/hw") }
+        val hals = deduplicateHalServices(halsRaw)
         val sf = out.indexOfFirst { it.name == "surfaceflinger" }.let { if (it < 0) out.size else it }
         out.addAll(sf, hals.map { it.copy(delayMs = 100, optional = false) })
-        out.addAll(sf + hals.size, mmList.map { it.copy(delayMs = 100) })
+        out.addAll(sf + hals.size, mmList.map { if (isUnisocUmmd(it.argv.first())) it.copy(delayMs = 100, onDemand = false) else it.copy(delayMs = 100) })
         val z = out.indexOfFirst { it.name == "zygote" }.let { if (it < 0) out.size else it }
         out.addAll(z, rest)
+        // Added for AEmulator Plus (2026-12-09): firmware with the BlueZ 4 stack (see BlueZStack). The framework's BluetoothService reaches
+        // bluetoothd over the system D-Bus, so the bus is up before zygote; bluetoothd itself is what libbluedroid's bt_enable starts
+        // ("ctl.start bluetoothd") once the adapter is powered. The kernel under both is BlueZKernel.
+        if (bluez) {
+            val at = out.indexOfFirst { it.name == "zygote" }.let { if (it < 0) out.size else it }
+            val dbus = rc.services["dbus"]?.let { GuestService("dbus", it.argv, it.sockets.toMap(), uid = 0, delayMs = 300, waitSocket = "dbus", optional = true) }
+                ?: GuestService("dbus", listOf("/system/bin/dbus-daemon", "--system", "--nofork"), mapOf("dbus" to "0660"), uid = 0, delayMs = 300, waitSocket = "dbus", optional = true)
+            val bluetoothd = rc.services["bluetoothd"]?.let { GuestService("bluetoothd", it.argv, it.sockets.toMap(), uid = 0, delayMs = 100, optional = true, onDemand = true) }
+                ?: GuestService("bluetoothd", listOf("/system/bin/bluetoothd", "-n"), mapOf("bluetooth" to "0660", "dbus_bluetooth" to "0660"), uid = 0, delayMs = 100, optional = true, onDemand = true)
+            out.removeAll { it.name == "dbus" || it.name == "bluetoothd" || it.name == "btld" }
+            if (btld) {
+                // Broadcom's stack: btld is started by libbluedroid (ctl.start btld) and brings up the DTUN interface that bluetoothd talks to
+                val b = rc.services["btld"]?.let { GuestService("btld", it.argv, it.sockets.toMap(), uid = 0, delayMs = 100, optional = true, onDemand = true) }
+                    ?: GuestService("btld", listOf("/system/bin/logwrapper", "/system/bin/btld", "-lpm", "1", "-hb", "3000000"), emptyMap(), uid = 0, delayMs = 100, optional = true, onDemand = true)
+                out.add(out.size, b)
+            }
+            out.add(at.coerceAtMost(out.size), dbus)
+            out.add(out.size.coerceAtMost(at + 1), bluetoothd)
+        }
         // Added for AEmulator Plus (2026-11-24): Marvell PXA Samsung firmware (GT-I8250, 2.3.6). Its mediaserver's audio calibration
         // thread asks the service manager for com.marvell.FileMonitorService once a second, for ever ("Waiting for service
         // com.marvell.FileMonitorService..." 90+ times in a minute, "Reload audio calibration file failed!"). The daemon that
@@ -243,6 +282,104 @@ object InitPlan {
         }
         // Samsung 2.x boot logo + sound (playlogos1 is a oneshot, so the filter above never picks it up)
         return BootMediaServices.withLegacyLogo(out, root, api)
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-04). Android 17's BatteryService.onStart asks for the health HAL the vendor manifest declares
+     * (android.hardware.health.IHealth/default, AIDL) with waitForDeclaredService, which has no timeout, on system_server's main
+     * thread: "Waited one second for android.hardware.health.IHealth/default" for ever, the watchdog kills system_server after about
+     * a minute and zygote leaves with it (exit 137, OnePlus PLR110 / HyperOS 4.0, "WATCHDOG" stack: HealthServiceWrapperAidl.<init>
+     * from BatteryService.onStart). The firmware ships the program (android.hardware.health-service.example) and declares it, but
+     * nothing here ever started it: its init entry is not one of the services this plan picks up. Same cure as the thermal, vibrator
+     * and Wi-Fi HALs above: start the program when the tree has one and no health service is planned. It reads
+     * /sys/class/power_supply, which the engine keeps current (the host battery). Not a charger-mode or recovery variant.
+     */
+    internal fun healthHalFallback(planned: List<GuestService>, root: File, api: Int): GuestService? {
+        if (api < 29) return null
+        fun isHealth(base: String) = base.startsWith("android.hardware.health") || base.startsWith("vendor.lineage.health")
+        if (planned.any { isHealth(it.argv.firstOrNull()?.substringAfterLast('/').orEmpty()) }) return null
+        for (d in listOf("vendor/bin/hw", "system/vendor/bin/hw", "odm/bin/hw")) {
+            val f = File(root, d).listFiles()?.filter {
+                it.isFile && it.name.startsWith("android.hardware.health") && "charger" !in it.name && "recovery" !in it.name
+            }?.minWithOrNull(compareBy<File>({ !it.name.startsWith("android.hardware.health-service") }, { it.name })) ?: continue
+            return GuestService("vendor.health-default", listOf("/$d/${f.name}"), delayMs = 200, optional = true)
+        }
+        return null
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-20). HUAWEI EMUI 9 (Honor 9, hi3660, Android 9): /system/bin/displayengineserver is the native
+     * display-engine service the framework's DisplayEngineService talks to. Its rc file is in the tree, but no service of the plan ran
+     * the program (the filter above drops oneshot / disabled non-HAL entries), so the framework logged "[effect] binder is null!",
+     * getEffect() failed for the panel name, HwEyeProtectionSplineImpl.getLcdPanelName() threw a NullPointerException, the
+     * DisplayPowerController was never built and WindowManager's first brightness call killed system_server (zygote: 137).
+     * Start the program when it is in the tree and nothing planned runs it. Not before Android 8 (no such program there).
+     */
+    internal fun displayEngineFallback(planned: List<GuestService>, root: File, api: Int): GuestService? {
+        if (api < 26) return null
+        if (planned.any { it.argv.firstOrNull()?.substringAfterLast('/') == DISPLAY_ENGINE_SERVER }) return null
+        if (!File(root, "system/bin/$DISPLAY_ENGINE_SERVER").isFile) return null
+        return GuestService(DISPLAY_ENGINE_SERVER, listOf("/system/bin/$DISPLAY_ENGINE_SERVER"), delayMs = 200, optional = true)
+    }
+
+    private const val DISPLAY_ENGINE_SERVER = "displayengineserver"
+
+    /** The software codec service: a program of the media.swcodec APEX (10+), which serves the Codec2 "software" store. */
+    internal fun isSoftwareCodecService(s: GuestService): Boolean =
+        s.name == "media.swcodec" || s.argv.firstOrNull()?.substringAfterLast('/') == "mediaswcodec"
+
+    /**
+     * Added for AEmulator Plus (2026-12-19). The order of a plan whose zygote starts early (GuestVm.zygoteEarlier): [head] up to and
+     * including netd, then [zygote], then [tail]. The software codec service stays ahead of zygote: mediaserver asks for
+     * android.hardware.media.c2@1.0::IComponentStore/software as soon as it starts, and with swcodec behind zygote (and the 45
+     * services after it) that was "Waited one second for ...IComponentStore/software" and ~3 s before the store registered.
+     * It is a single cheap service and zygote needs ~35 s before system_server anyway.
+     */
+    internal fun zygoteEarlierOrder(head: List<GuestService>, zygote: List<GuestService>, tail: List<GuestService>): List<GuestService> {
+        val codecs = tail.filter { !it.onDemand && isSoftwareCodecService(it) }
+        return head + codecs + zygote + tail.filterNot { t -> codecs.any { it === t } }
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-17). A 32-bit Android 11 firmware with its own audio service and only the 6.0 HAL
+     * (Nokia Lumia 730 image): /vendor/bin/hw/android.hardware.audio.service was in the tree and declared in its rc, but the
+     * boot never started it, and the engine's 2.0 host cannot serve it. audioserver then logged "Waited one second for
+     * android.hardware.audio@6.0::IDevicesFactory/default" for ever. When [planned] runs no audio HAL, the board's is started.
+     */
+    internal fun audioHalFallback(planned: List<GuestService>, root: File, api: Int): GuestService? {
+        if (api < 26) return null
+        val runsOne = planned.any { s ->
+            val path = s.argv.firstOrNull().orEmpty()
+            val base = path.substringAfterLast('/')
+            (base.endsWith(".hardware.audio.service") || base.startsWith("android.hardware.audio@")) &&
+                File(root, path.removePrefix("/")).isFile
+        }
+        if (runsOne) return null
+        val bin = "vendor/bin/hw/android.hardware.audio.service"
+        if (!File(root, bin).isFile) return null
+        return GuestService("vendor.audio-hal", listOf("/$bin"), delayMs = 100, optional = true)
+    }
+
+    /**
+     * Added for AEmulator Plus (2026-12-16): when two init .rc files declare different service names for the exact same
+     * `/bin/hw` binary and argument list (e.g. engine's `mediacodec` alongside Qualcomm's `vendor.media.omx`, both
+     * launching `/vendor/bin/hw/android.hardware.media.omx@1.0-service`), starting both causes a race on
+     * hwservicemanager registration. Keeps one entry per unique argv, preferring eager services over onDemand and
+     * `vendor.`-prefixed board entries over generic names.
+     */
+    internal fun deduplicateHalServices(hals: List<GuestService>): List<GuestService> {
+        val chosen = LinkedHashMap<List<String>, GuestService>()
+        for (svc in hals) {
+            val prev = chosen[svc.argv]
+            if (prev == null) {
+                chosen[svc.argv] = svc
+            } else {
+                val replace = (prev.onDemand && !svc.onDemand) ||
+                    (prev.onDemand == svc.onDemand && !prev.name.startsWith("vendor.") && svc.name.startsWith("vendor."))
+                if (replace) chosen[svc.argv] = svc
+            }
+        }
+        return chosen.values.toList()
     }
 
     /** Marvell's file monitor binder service, when the tree has the daemon and its library and nothing in [planned] runs it already */
@@ -290,19 +427,32 @@ object InitPlan {
     private fun isWifiHal(sv: RcService): Boolean {
         val bin = sv.argv.first()
         return bin.substringBeforeLast('/').endsWith("/bin/hw") &&
-            (sv.name.startsWith("vendor.wifi_hal", true) || bin.substringAfterLast('/').startsWith("android.hardware.wifi@", true))
+            (sv.name.startsWith("vendor.wifi_hal", true) || bin.substringAfterLast('/').startsWith("android.hardware.wifi@", true) ||
+                // Added for AEmulator Plus (2026-12-17). A vendor's own Wi-Fi HAL is lazy the same way: Huawei's
+                // vendor.huawei.hardware.wifi@1.3-service serves vendor.huawei.hardware.wifi@1.2::IHwWifiExt/default, which
+                // HwWifiService asks for with no end ("Waited one second for ...IHwWifiExt/default", the boot stays at "waiting for wifi").
+                VENDOR_WIFI_HAL.matches(bin.substringAfterLast('/')))
     }
 
-    private fun isStartedDisabledHal(sv: RcService) = isThermalHal(sv) || isVibratorHal(sv) || isWifiHal(sv) || isAconfigd(sv)
+    private val VENDOR_WIFI_HAL = Regex("""(?i)^vendor\.[a-z0-9_]+\.hardware\.wifi@[0-9.]+-service(\..+)?$""")
 
     /**
-     * Personal patch, 2026-11-25. Android 17's aconfigd socket services are "disabled, oneshot" and init starts them with
-     * "start system_aconfigd_socket_service" / "start mainline_aconfigd_socket_service" in late-init. This plan does not
-     * execute those actions, and the services are not HALs, so they were dropped. SettingsToPropertiesMapper then logged
-     * "failed to connect to aconfigd_system socket: No such file or directory" 1504 times and new feature flags were not
-     * staged. Start the socket services like the other disabled services init starts by name; they create
-     * /dev/socket/aconfigd_system (and the mainline one) and exit.
+     * Added for AEmulator Plus (2026-12-19). Transsion's scheduler HAL (vendor.transsion.performance.sched.aidl-service, service
+     * vendor.trans_sched_aidl) is "disabled" in its rc: the vendor init starts it from its own trigger, which this plan never runs.
+     * system_server's TranAegeanComponentImpl (ActivityManagerService.systemReady) then finds no AIDL proxy ("aegean_SchedCapAIDL: init
+     * proxy=null,IBinder=null"), falls back to the HIDL vendor.transsion.performance.sched@1.0::ITransSched, which nothing here serves, and
+     * HwBinder.getService throws an uncaught NoSuchElementException: "Failure starting system services", the system zygote dies
+     * (itel S688LN, Android 15; zygote exit 137). It is started at boot like the other HALs of /bin/hw.
      */
+    private fun isTransSchedHal(sv: RcService): Boolean {
+        val bin = sv.argv.first()
+        return bin.substringBeforeLast('/').endsWith("/bin/hw") &&
+            (sv.name == "vendor.trans_sched_aidl" || bin.substringAfterLast('/').startsWith("vendor.transsion.performance.sched"))
+    }
+
+    internal fun isStartedDisabledHal(sv: RcService) = isThermalHal(sv) || isVibratorHal(sv) || isWifiHal(sv) || isTransSchedHal(sv)
+
+    /** Personal patch: Android 17's aconfigd socket services are disabled/oneshot and are started by name in late-init. */
     private fun isAconfigd(sv: RcService): Boolean {
         val base = sv.argv.firstOrNull()?.substringAfterLast('/').orEmpty()
         return sv.name.endsWith("aconfigd_socket_service") || base == "aconfigd-system" || base == "aconfigd-mainline"
@@ -318,7 +468,16 @@ object InitPlan {
         LPM.matches(name) || LPM.matches(base) || cls.equals("lpm", true)
 
     /** Services saved in older imported images that must never run (crash on null binder client). */
-    val NEVER_START = setOf("common_time", "tf_daemon")
+    val NEVER_START = setOf("common_time", "tf_daemon", "drvbd")
+
+    /**
+     * Added for AEmulator Plus (2026-12-09). gatekeeperd runs as "system" under init, and keystore takes an auth token only from
+     * that user. Started as root its token was refused ("addAuthToken: permission denied for 0"), so LockSettingsService could not
+     * use the synthetic password key made at the first boot: KeyPermanentlyInvalidatedException, system_server died and zygote
+     * exited with 137 on every later boot (LineageOS 16 GSI).
+     */
+    fun asInitUser(s: GuestService): GuestService =
+        if (s.name == "gatekeeperd") s.copy(uid = 1000, gid = 1000) else s
 
     private val HEALTHD_MODE_FLAGS = Regex("^-[rcn]+$")
 
@@ -348,7 +507,21 @@ object InitPlan {
     fun isOplusMmList(bin: String): Boolean =
         bin == "/system_ext/bin/mmlistservice" || bin == "/system/system_ext/bin/mmlistservice"
 
+    /**
+     * Added 2026-12-19. Unisoc / Transsion (itel, Tecno, Infinix) Android 15 firmware keeps the memory-management daemon ummd
+     * (/system_ext/bin/ummd, init/ummd.rc, socket "ummd") in system_ext, a place the plan did not start programs from. Its client is
+     * system_server: UFwProcessListImpl.setOomAdj -> UmmdConnection.waitForConnection waits for the socket INSIDE
+     * ActivityManagerService's lock (UnisocActivityManagerServiceImpl + ActivityManagerProcLock), retrying every second ("Connect
+     * ummd socket failed: No such file or directory"). Every other binder thread and the main thread then queue behind that
+     * lock ("Blocked in handler on main thread for 66s"), so com.android.phone, systemui, the launcher, setup wizard, GMS and the
+     * networkstack all "failed to complete startup" and system apps never come up.
+     */
+    fun isUnisocUmmd(bin: String): Boolean =
+        bin == "/system_ext/bin/ummd" || bin == "/system/system_ext/bin/ummd"
+
     private val SKIP = setOf(
+        // drvbd: MediaTek's DRVB chip-check daemon. It can only fail here; libmtk_drvb.so is patched to answer by itself
+        "drvbd",
         // lpm: Samsung's charging screen of a phone that is off; started like a service it powers the guest off
         "lpm",
         // kpoc_charger: the same on MediaTek firmware (kernel power-off charging)
@@ -365,18 +538,18 @@ object InitPlan {
         // running thread of the whole guest (~60% of a core) and wrote ~1.8 million log lines in two minutes (a 1.3 GB
         // dev/log/main), so system_server never got to finish SurfaceFlinger's start (Android 2.3 MT6575, 2026-11-18).
         // Nothing waits for it: the callers (mediaserver, camera HAL) fall back when the driver is missing.
-        "mdpd",
+        "mdpd", "dpfd",
         // mountd (1.0-1.5): cannot mount a block device here; the host answers on its socket instead (VoldStub)
         "mountd",
         "ueventd", "vold", "rild", "ril-daemon", "adbd", "debuggerd", "debuggerd64", "console", "dbus", "bluetoothd",
         "btld", "wpa_supplicant", "p2p_supplicant", "dhcpcd", "racoon", "mtpd", "qemud", "goldfish-setup", "goldfish-logcat",
         "dumpstate", "flash_recovery", "recovery", "redbend_ua", "sreadaheadd", "lpm", "lpmkey", "playlpm", "charger", "macloader",
-        "mfgloader", "wlandutservice", "bt_dut_cmd", "bootanim", "samsungani", "playsound", "powersnd", BootMediaServices.LEGACY_LOGO, "sdcard", "fuse_sdcard0",
+        "mfgloader", "wlandutservice", "bt_dut_cmd", "bootanim", "samsungani", "playsound", "powersnd", BootMediaServices.LEGACY_LOGO, BootMediaServices.PLAYLOGO, "sdcard", "fuse_sdcard0",
         "healthd", "logd", "lmkd", "watchdogd", "ril-daemon1", "ril-daemon2", "fota", "gpsd", "sensors", "akmd",
         "rmt_storage", "qmuxd", "netmgrd", "thermald", "mpdecision", "thermal-engine", "time_daemon", "diag", "common_time", "tf_daemon",
     )
     private val SKIP_BIN = setOf(
-        "logwrapper", "aal", "mdpd", "sh", "rild", "vold", "wpa_supplicant", "dhcpcd", "bluetoothd", "hciattach", "btld", "adbd",
+        "logwrapper", "aal", "mdpd", "dpfd", "sh", "rild", "vold", "wpa_supplicant", "dhcpcd", "bluetoothd", "hciattach", "btld", "adbd",
         "sdcard", "gpsd", "gps", "akmd", "orientationd", "geomagneticd", "sensor", "charging", "playlpm", "lpm", "lpmkey", "bootanimation",
         "rmt_storage", "qmuxd", "netmgrd", "thermald", "mpdecision", "thermal-engine", "fm_", "wifi", "wifi_", "gps_", "hostapd", "mediaserver",
         "common_time", "tf_daemon", "drexe", "npsmobex", "immvibed", "cbd", "smdexe", "ddexe", "mdm_helper", "rilproxy",
@@ -439,7 +612,7 @@ object InitPlan {
 
     /** Служба, которую гость может попросить через ctl.start (например bootanim). */
     fun optional(name: String, img: GuestImage, root: File): GuestService? = when (name) {
-        "bootanim", "bootanimation", "samsungani", "playsound", "powersnd", BootMediaServices.LEGACY_LOGO -> BootMediaServices.resolve(root, name)
+        "bootanim", "bootanimation", "samsungani", "playsound", "powersnd", BootMediaServices.LEGACY_LOGO, BootMediaServices.PLAYLOGO -> BootMediaServices.resolve(root, name)
         else -> null
     }
 
@@ -472,6 +645,38 @@ object InitPlan {
         if (!exe.startsWith("app_process") && !(exe.startsWith("zygote") && inTree)) return null
         val sockets = if (sv.sockets.isEmpty() && !exe.startsWith("app_process")) mapOf(name to "0660") else sv.sockets.toMap()
         return GuestService(sv.name, sv.argv, sockets, uid = 0, gid = 0, onDemand = true)
+    }
+
+    const val LAZY_NVRAM_PREFIX = "vendor.mediatek.hardware.nvram@"
+
+    /** The disabled service whose .rc declares "interface <name> <instance>", for a HIDL "name/instance" request. */
+    fun lazyHidl(iface: String, root: File): GuestService? {
+        val name = iface.substringBefore('/')
+        val instance = iface.substringAfter('/', "")
+        val ws = Regex("\\s+")
+        for (dir in listOf("vendor/etc/init", "system/vendor/etc/init")) {
+            for (f in File(root, dir).listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".rc") }.sortedBy { it.name }) {
+                var service = ""
+                var argv = emptyList<String>()
+                var declares = false
+                var disabled = false
+                // the trailing "service" line closes the last block
+                for (raw in runCatching { f.readLines() }.getOrDefault(emptyList()) + "service") {
+                    val t = raw.trim().split(ws)
+                    if (t[0] == "service" || t[0] == "on") {
+                        if (declares && disabled && File(root, argv.first().removePrefix("/")).isFile)
+                            return GuestService(service, argv, emptyMap(), uid = 0, gid = 0, onDemand = true)
+                        declares = false; disabled = false
+                        argv = if (t[0] == "service" && t.size >= 3) t.drop(2) else emptyList()
+                        service = if (argv.isEmpty()) "" else t[1]
+                    } else if (argv.isNotEmpty()) {
+                        if (t[0] == "disabled") disabled = true
+                        if (t[0] == "interface" && t.size >= 3 && t[1] == name && t[2] == instance) declares = true
+                    }
+                }
+            }
+        }
+        return null
     }
 
     /**

@@ -11,6 +11,8 @@
  * The real system call is always tried first; the emulation only runs when the kernel answers ENOSYS.
  * No dependencies except bionic's __errno (see the DT_NEEDED libc.so).
  *
+ * Third job (Added for AEmulator Plus, 2026-12-14): tgkill(33) fails at once, see the end of this file.
+ *
  * Second job, same library (the native arm64 engine preloads only this one into a 32-bit-only firmware): socket() for
  * netlink families that qemu-arm refuses. qemu-user lets a guest open only NETLINK_ROUTE, _KOBJECT_UEVENT and _AUDIT
  * and answers every other protocol with EPROTONOSUPPORT *before* any host system call is made, so the engine's runner
@@ -306,4 +308,58 @@ EXPORT int ioctl(int fd, int req, ...)
         return (int)fail((int)-e);
     }
     return (int)fail((int)-r);
+}
+
+/* ---- libbacktrace's thread signal ----
+ * An ANR (or SIGQUIT) dump of a process makes libbacktrace unwind every thread by sending it signal 33 (THREAD_SIGNAL,
+ * __SIGRTMIN+1) and waiting on a futex for the thread's handler to hand over its ucontext. Under qemu-arm the handler
+ * never answers in time, so every thread costs a full timeout ("Timed out waiting for signal handler to get ucontext
+ * data"), a dump of system_server takes minutes and the dumps of the ANR handler and the watchdog overlap. The second
+ * request then appears to re-enter bionic's debuggerd signal handler in system_server ("attempted to use currently-in-use
+ * fallback allocator", "recursed signal handler call, exiting" in the guest log): system_server ends with exit code 1 and
+ * zygote follows with SIGKILL, the zygote "137" seen on an Android 8.1 Samsung firmware on this engine (the mechanism is
+ * read from the log, not proven). libaemushim.so has the same guard, but the native arm64 engine does not preload it into a 32-bit-only firmware (only this library), so the
+ * request fails here at once instead: the dump keeps the Java stacks and the call returns EINVAL like a thread that is gone. */
+#define NR_TGKILL 268
+#define THREAD_SIGNAL_ 33
+
+EXPORT int tgkill(int tgid, int tid, int sig)
+{
+    if (sig == THREAD_SIGNAL_) return (int)fail(EINVAL_);
+    long r = sys6(NR_TGKILL, tgid, tid, sig, 0, 0, 0);
+    return r < 0 ? (int)fail((int)-r) : 0;
+}
+
+/* ---- LD_PRELOAD is not visible to the guest (Added for AEmulator Plus, 2026-12-20) ----
+ * Huawei's TEE client libraries (libteec.so, libteec_vendor.so) look at LD_PRELOAD in their constructors and, when it is
+ * set, log "alert: so library override operation detected, this process will be terminated" and call exit(). In
+ * system_server (Android 10, Huawei k62v1_64_mex_a32) that exit() ran from libteec_huawei_init() while a std::thread
+ * was still joinable: ~thread() called std::terminate(), the process aborted (SIGABRT, Abort message "terminating") and
+ * zygote followed with SIGKILL (exit code 137). tee_auth_daemon and teecd died on the same check.
+ * The linker hands (argc, argv, envp) to every DT_INIT_ARRAY function, and a preloaded library is initialised before
+ * any library the program loads later, so the entry is taken out of the environment here, before libteec can look.
+ * Programs the guest starts afterwards get the preload from the engine as before (QEMU_SET_ENV / the runner's own
+ * environment), not from the environment of their parent. */
+extern char **environ;
+
+/* The arguments are NOT used. Only linkers of Android 8+ pass (argc, argv, envp) to DT_INIT_ARRAY functions; the Android 7 linker
+ * (and older) calls them with no arguments, so the third parameter is whatever register r2 held, which is the address of the
+ * constructor itself. Reading it as envp made every process of such a guest that had this library preloaded die at start-up
+ * with SIGSEGV, the fault address being the first four bytes of this function's own code. libc's environ is set before any
+ * library constructor runs (libc is initialised first), on every Android version. */
+__attribute__((constructor, used)) static void aemu_hide_preload(void)
+{
+    char **envp = environ;
+    if (!envp) return;
+    /* The entry is renamed IN PLACE, the array is never shifted or shortened: bionic finds the aux vector by scanning envp for
+     * its NULL terminator, so moving the terminator would hide AT_RANDOM, AT_PAGESZ ... from the program. Same length. */
+    for (char **r = envp; *r; r++) {
+        char *s = *r;
+        static const char key[] = "LD_PRELOAD=";
+        static const char alias[] = "AEMU_PRELD=";
+        int i = 0;
+        while (key[i] && s[i] == key[i]) i++;
+        if (key[i]) continue;
+        for (int k = 0; k < 11; k++) s[k] = alias[k];
+    }
 }

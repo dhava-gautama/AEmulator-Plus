@@ -89,6 +89,31 @@ static jbyteArray n_lz4_block(JNIEnv *env, jclass k, jbyteArray in, jint off, ji
     return to_java(env, out, (size_t)n);
 }
 
+/* Partial LZ4 block straight between the caller's arrays (no copies): returns the bytes written to out[outOff, outOff+outLen). */
+static jint n_lz4_block_partial(JNIEnv *env, jclass k, jbyteArray in, jint off, jint len, jbyteArray out, jint out_off, jint out_len) {
+    jbyte *ip, *op;
+    int64_t n;
+    (void)k;
+    if (off < 0 || len < 0 || out_off < 0 || out_len < 0 ||
+        (*env)->GetArrayLength(env, in) - off < len || (*env)->GetArrayLength(env, out) - out_off < out_len) {
+        throw_arc(env, ARC_E_ARG);
+        return -1;
+    }
+    ip = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, in, NULL);
+    op = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, out, NULL);
+    if (!ip || !op) {
+        if (ip) (*env)->ReleasePrimitiveArrayCritical(env, in, ip, JNI_ABORT);
+        if (op) (*env)->ReleasePrimitiveArrayCritical(env, out, op, JNI_ABORT);
+        throw_arc(env, ARC_E_MEM);
+        return -1;
+    }
+    n = arc_lz4_block_partial((const uint8_t *)ip + off, (size_t)len, (uint8_t *)op + out_off, (size_t)out_len);
+    (*env)->ReleasePrimitiveArrayCritical(env, out, op, n < 0 ? JNI_ABORT : 0);
+    (*env)->ReleasePrimitiveArrayCritical(env, in, ip, JNI_ABORT);
+    if (n < 0) { throw_arc(env, (int)n); return -1; }
+    return (jint)n;
+}
+
 /* ---- 7z ---------------------------------------------------------------------------------------------------------------- */
 
 typedef struct {
@@ -271,6 +296,53 @@ static jint n_rar_read(JNIEnv *env, jclass k, jlong hh, jbyteArray b, jint off, 
     return (jint)n;
 }
 
+/* ---- scans ------------------------------------------------------------------------------------------------------------- */
+
+static jint n_scan_first_nonzero(JNIEnv *env, jclass k, jbyteArray a, jint off, jint len) {
+    jbyte *p;
+    size_t r;
+    (void)k;
+    if (off < 0 || len < 0 || (*env)->GetArrayLength(env, a) - off < len) { throw_arc(env, ARC_E_ARG); return -1; }
+    p = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, a, NULL);
+    if (!p) { throw_arc(env, ARC_E_MEM); return -1; }
+    r = arc_first_nonzero((const uint8_t *)p + off, (size_t)len);
+    (*env)->ReleasePrimitiveArrayCritical(env, a, p, JNI_ABORT);
+    return (jint)r;
+}
+static jint n_scan_nonzero_blocks(JNIEnv *env, jclass k, jbyteArray a, jint off, jint blk, jint count, jbyteArray flags) {
+    jbyte *p, *f;
+    size_t r;
+    (void)k;
+    if (off < 0 || blk <= 0 || count < 0 || (*env)->GetArrayLength(env, flags) < count ||
+        (int64_t)(*env)->GetArrayLength(env, a) - off < (int64_t)blk * count) { throw_arc(env, ARC_E_ARG); return -1; }
+    p = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, a, NULL);
+    f = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, flags, NULL);
+    if (!p || !f) {
+        if (p) (*env)->ReleasePrimitiveArrayCritical(env, a, p, JNI_ABORT);
+        if (f) (*env)->ReleasePrimitiveArrayCritical(env, flags, f, JNI_ABORT);
+        throw_arc(env, ARC_E_MEM);
+        return -1;
+    }
+    r = arc_nonzero_blocks((const uint8_t *)p + off, (size_t)blk, (size_t)count, (uint8_t *)f);
+    (*env)->ReleasePrimitiveArrayCritical(env, flags, f, 0);
+    (*env)->ReleasePrimitiveArrayCritical(env, a, p, JNI_ABORT);
+    return (jint)r;
+}
+static jint n_scan_find_sig(JNIEnv *env, jclass k, jbyteArray a, jint from, jint to, jint mask) {
+    jbyte *p;
+    jsize len = (*env)->GetArrayLength(env, a);
+    int64_t r;
+    (void)k;
+    if (from < 0) from = 0;
+    if (to > len) to = len;
+    if (from >= to) return -1;
+    p = (jbyte *)(*env)->GetPrimitiveArrayCritical(env, a, NULL);
+    if (!p) { throw_arc(env, ARC_E_MEM); return -1; }
+    r = arc_find_sig((const uint8_t *)p, (size_t)len, (size_t)from, (size_t)to, (unsigned)mask);
+    (*env)->ReleasePrimitiveArrayCritical(env, a, p, JNI_ABORT);
+    return (jint)r;
+}
+
 JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     static const JNINativeMethod m[] = {
         { "nativeVersion", "()Ljava/lang/String;", (void *)n_version },
@@ -279,6 +351,7 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
         { "decStep", "(J[BII[BIIZ[I)V", (void *)n_dec_step },
         { "decodeAll", "(I[BIIJ)[B", (void *)n_decode_all },
         { "lz4Block", "([BIII)[B", (void *)n_lz4_block },
+        { "lz4BlockPartial", "([BII[BII)I", (void *)n_lz4_block_partial },
         { "szOpen", "(Ljava/lang/Object;JJ)J", (void *)n_sz_open },
         { "szClose", "(J)V", (void *)n_sz_close },
         { "szCount", "(J)I", (void *)n_sz_count },
@@ -293,6 +366,9 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved) {
         { "rarInfo", "(JI[J)V", (void *)n_rar_info },
         { "rarSelect", "(JI)V", (void *)n_rar_select },
         { "rarRead", "(J[BII)I", (void *)n_rar_read },
+        { "scanFirstNonZero", "([BII)I", (void *)n_scan_first_nonzero },
+        { "scanNonZeroBlocks", "([BIII[B)I", (void *)n_scan_nonzero_blocks },
+        { "scanFindSig", "([BIII)I", (void *)n_scan_find_sig },
     };
     JNIEnv *env;
     jclass c;

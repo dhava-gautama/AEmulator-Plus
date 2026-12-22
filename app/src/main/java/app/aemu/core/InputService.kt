@@ -1,8 +1,16 @@
-/* Modified for AEmulator Plus, 2026-11-25: Xperia Play input method (slider switch and gamepad keys); input writer started once. */
+/* Modified for AEmulator Plus, 2026-12-16: fingers held by the on-screen controls (virtualTouch).
+ * Modified for AEmulator Plus, 2026-11-25: Xperia Play input method (slider switch and gamepad keys); input writer started once.
+ * Modified for AEmulator Plus, 2026-12-09: generic gamepad input method (an external-controller evdev node). */
 package app.aemu.core
 
 import android.os.Process
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
+import java.io.File
+import java.io.FileDescriptor
 import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -147,7 +155,7 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     private val keyboardClients = CopyOnWriteArrayList<Client>()
     val touchpadConnected: Int get() = padClients.size
     val keyboardConnected: Int get() = keyboardClients.size
-    private val pad = TouchpadProtocol()
+    private var pad = TouchpadProtocol()
 
     private fun deviceServer(file: String, name: String, list: CopyOnWriteArrayList<Client>, onConnect: (Client) -> Unit = {}) =
         UnixServer(java.io.File(paths.root, file), name) { c ->
@@ -162,6 +170,49 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
             } finally { list.remove(me); me.close() }
         }
     private val padServer = deviceServer("dev/aemu_touchpad", "touchpad", padClients)
+
+    /**
+     * Added for AEmulator Plus, 2026-11-30. Windows 10 Mobile "Project A": the guest has no evdev touch screen. Windows sends every
+     * app's input over its "UserInput" ADSS channel as 28-byte records (seven native-endian int32: type KEY 0 / TOUCH 1 / FOCUS 2 /
+     * SCROLL 3 / HOVER 4, state, id or scancode, absX, absY, relX, relY; touch state 0 = up, 2 = down or move). The guest shim
+     * (adss.h) connects to dev/aemu_adssinput and copies the records into the UserInput channels, so touch and keys go there.
+     */
+    @Volatile var astoria = false
+    private val adssClients = CopyOnWriteArrayList<Client>()
+    private val adssServer = deviceServer("dev/aemu_adssinput", "adss input", adssClients)
+    private val adssDown = HashMap<Int, P>()
+
+    private fun adssRecord(type: Int, state: Int, id: Int, x: Int, y: Int): ByteArray =
+        ByteBuffer.allocate(28).order(ByteOrder.nativeOrder()).apply {
+            putInt(type); putInt(state); putInt(id); putInt(x); putInt(y); putInt(0); putInt(0)
+        }.array()
+
+    @Synchronized
+    private fun adssTouch(now: List<P>) {
+        val live = now.take(5)
+        val out = java.io.ByteArrayOutputStream()
+        for ((id, last) in adssDown.toList()) if (live.none { it.id == id }) { out.write(adssRecord(1, 0, id, last.x, last.y)); adssDown.remove(id) }
+        for (p in live) { out.write(adssRecord(1, 2, p.id, p.x, p.y)); adssDown[p.id] = p }
+        if (out.size() > 0) { val a = out.toByteArray(); record(a); sent++; for (c in adssClients) c.post(a) }
+    }
+
+    /** Windows virtual-key codes: the firmware's AppTemplate.kl is a VK -> Android key map (HOME is 44, BACK 166, volume 174/175). */
+    private val linuxToVk: Map<Int, Int> by lazy {
+        val m = HashMap<Int, Int>()
+        m[KEY_HOME] = 44; m[172] = 44; m[158] = 166; m[114] = 174; m[115] = 175; m[113] = 173
+        m[1] = 27; m[14] = 8; m[15] = 9; m[28] = 13; m[57] = 32; m[111] = 46
+        m[103] = 38; m[108] = 40; m[105] = 37; m[106] = 39
+        for ((i, c) in "1234567890".withIndex()) m[2 + i] = c.code
+        for ((row, start) in listOf("QWERTYUIOP" to 16, "ASDFGHJKL" to 30, "ZXCVBNM" to 44)) for ((i, c) in row.withIndex()) m[start + i] = c.code
+        m
+    }
+
+    private fun adssKey(code: Int, down: Boolean) {
+        val vk = linuxToVk[code] ?: return      // Menu, App switch and the like have no Windows key behind them
+        val a = adssRecord(0, if (down) 1 else 0, vk, 0, 0)
+        record(a); sent++
+        for (c in adssClients) c.post(a)
+    }
     private val keyboardServer = deviceServer("dev/aemu_keyboard", "keyboard", keyboardClients)
 
     /**
@@ -201,6 +252,8 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         keyboardServer.start(log)
         if (mouseEnabled) {
             pads.createNewFile()
+            // the frame writer follows what the guest's evdev answers declare (see [touchpadUsesSlots])
+            pad = TouchpadProtocol(slots = touchpadUsesSlots(api))
             // external device: the pointer stays outside the screen rotation
             writeIdc("AEmulator_Touchpad", "device.internal = 0\ntouch.deviceType = ${touchpadDeviceType(api)}\ntouch.orientationAware = 0\n")
             // the touch device is removed: nothing may find /dev/input/event0
@@ -279,6 +332,92 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         postTo(sliderClients, slider.frame(open, System.nanoTime()))
         log("input: Xperia Play slider ${if (open) "open" else "shut"} (${sliderClients.size} reader(s))")
         return true
+    }
+
+    // ---- Generic gamepad ----------------------------------------------------------------------------------------------------
+
+    /**
+     * Input method "Gamepad": an extra evdev device named AEmulator Gamepad (emulated in the guest shim / native runner like the
+     * S-Pen's digitizer; see [GamepadProtocol]), which the guest takes for an external controller. [gamepadEnabled] is the
+     * opt-in: the node exists from boot, because the guest only looks for input devices then. What drives it: the floating
+     * on-screen pad ([gamepadButton], [padAxes], [padDpad]) and a physical controller connected to the host phone (VmActivity).
+     * It never touches the touch screen or the keys.
+     */
+    @Volatile var gamepadEnabled = false
+    private val gamepadClients = CopyOnWriteArrayList<Client>()
+    val gamepadConnected: Int get() = gamepadClients.size
+    private val gamepad = GamepadProtocol()
+    private val gamepadServer = deviceServer("dev/aemu_gamepad", "gamepad", gamepadClients)
+    // the four D-pad directions held right now (up, down, left, right): the hat axes are made from them
+    private val dpadHeld = BooleanArray(4)
+
+    private fun writeKeyLayout(name: String, text: String) = runCatching {
+        java.io.File(paths.root, "system/usr/keylayout/$name.kl").apply {
+            parentFile?.mkdirs()
+            if (!exists() || readText() != text) writeText(text)
+            setReadable(true, false)
+        }
+    }.onFailure { log("input: cannot write $name.kl: ${it.message}") }
+
+    private fun serveGamepad() {
+        val node = java.io.File(paths.root, "dev/input/aemu-gamepad")
+        java.util.Arrays.fill(dpadHeld, false)
+        if (!gamepadEnabled) { node.delete(); return }   // a node left from an earlier boot would be opened with nobody serving it
+        node.parentFile?.mkdirs(); node.createNewFile()
+        // An external pad (device.internal = 0) with the layout of Android's Generic.kl for a gamepad, written under the device's
+        // own name so a firmware whose Generic.kl lacks the pad labels (3.x, 4.0) or has been edited still gets them. Axis lines
+        // are left out before Android 3.1: that layout parser rejects the whole file at the first one.
+        writeIdc(GamepadProtocol.LAYOUT_NAME, GamepadProtocol.DEVICE_CONFIG)
+        writeKeyLayout(GamepadProtocol.LAYOUT_NAME, GamepadProtocol.keyLayout(withAxes = api >= GamepadProtocol.MIN_API))
+        gamepadServer.start(log)
+        log("input: gamepad (${GamepadProtocol.NODE_NAME}) registered")
+    }
+
+    /** A pad button (a BTN_* of [GamepadProtocol.BUTTONS]) goes down or up. */
+    @Synchronized
+    fun gamepadButton(code: Int, down: Boolean) {
+        if (!gamepadEnabled) return
+        val bytes = gamepad.button(code, down, System.nanoTime())
+        if (bytes.isNotEmpty()) postTo(gamepadClients, bytes)
+    }
+
+    /** New positions of some pad axes (ABS_* of [GamepadProtocol.AXES] to a value in the axis's range); only changes are sent. */
+    @Synchronized
+    fun padAxes(values: Map<Int, Int>) {
+        if (!gamepadEnabled) return
+        val bytes = gamepad.axes(values, System.nanoTime())
+        if (bytes.isNotEmpty()) postTo(gamepadClients, bytes)
+    }
+
+    /**
+     * A D-pad direction ([dir]: 0 up, 1 down, 2 left, 3 right) goes down or up, as the hat of the pad. Opposite directions held
+     * together cancel, as on a real D-pad's hat.
+     */
+    @Synchronized
+    fun padDpad(dir: Int, down: Boolean) {
+        if (!gamepadEnabled || dir !in 0..3) return
+        dpadHeld[dir] = down
+        padAxes(mapOf(
+            GamepadProtocol.ABS_HAT0X to (if (dpadHeld[3]) 1 else 0) - (if (dpadHeld[2]) 1 else 0),
+            GamepadProtocol.ABS_HAT0Y to (if (dpadHeld[1]) 1 else 0) - (if (dpadHeld[0]) 1 else 0),
+        ))
+    }
+
+    /** An analog trigger: its axis and its button (see [GamepadProtocol]); [v] is 0..1. */
+    @Synchronized
+    fun padTrigger(left: Boolean, v: Float) {
+        if (!gamepadEnabled) return
+        padAxes(mapOf((if (left) GamepadProtocol.ABS_BRAKE else GamepadProtocol.ABS_GAS) to GamepadProtocol.trigger(v)))
+        gamepadButton(if (left) GamepadProtocol.BTN_TL2 else GamepadProtocol.BTN_TR2, v > 0.5f)
+    }
+
+    /** Let go of everything: the window closed, the app went to the background, the controller was unplugged. */
+    @Synchronized
+    fun padRelease() {
+        java.util.Arrays.fill(dpadHeld, false)
+        if (!gamepadEnabled) return
+        val bytes = gamepad.releaseAll(System.nanoTime())
+        if (bytes.isNotEmpty()) postTo(gamepadClients, bytes)
     }
 
     // ---- S-Pen hover and the pen's side button ("action button") -------------------------------------------------------
@@ -418,6 +557,9 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         serveMouseKeyboard()
         serveSpen()
         serveSlider()
+        serveGamepad()
+        astoria = HyperVGraphics.isTree(paths.root)   // every boot path calls serve(), not only the one GuestVm sets it in
+        if (astoria) adssServer.start(log)
         val ok = server.start(log)
         if (trackballEnabled) {
             // An emulator-owned node: no vendor library or original image is patched.
@@ -457,20 +599,64 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     }
 
     fun stop() {
+        recoveryTouch = null
+        sink?.let { runCatching { Os.close(it) } }
+        sink = null
         server.stop()
         trackballServer.stop()
-        padServer.stop(); keyboardServer.stop(); penServer.stop()
-        (padClients + keyboardClients + penClients).forEach { it.close() }
-        padClients.clear(); keyboardClients.clear(); penClients.clear()
+        padServer.stop(); keyboardServer.stop(); penServer.stop(); gamepadServer.stop(); adssServer.stop()
+        adssClients.forEach { it.close() }; adssClients.clear(); adssDown.clear()
+        (padClients + keyboardClients + penClients + gamepadClients).forEach { it.close() }
+        padClients.clear(); keyboardClients.clear(); penClients.clear(); gamepadClients.clear()
         trackballClients.forEach { runCatching { it.out.close() } }
         trackballClients.clear()
         clients.forEach { it.close() }
         clients.clear()
     }
 
+    /** Set for a recovery that rotates or mirrors touch itself (see [RecoveryTouch]), with the screen size it applies to. */
+    @Volatile var recoveryTouch: Triple<RecoveryTouch, Int, Int>? = null
+
+    // Fingers the on-screen controls hold on the guest screen (a button bound to "touch"): added to whatever the real fingers do,
+    // so a real touch elsewhere neither lifts them nor is lifted by them. Ids start high, far from a touch screen's own.
+    private val virtualContacts = java.util.LinkedHashMap<Int, P>()
+    private var realContacts: List<P> = emptyList()
+
+    /** A finger of the on-screen controls goes down (or moves) at the guest point ([x], [y]), or lifts ([down] false). */
     @Synchronized
-    fun touch(now: List<P>, force: Boolean = false) {
-        if (!touchEnabled) { pending = null; return }
+    fun virtualTouch(id: Int, x: Int, y: Int, down: Boolean) {
+        val changed = if (down) virtualContacts.put(id, P(id, x, y)) != P(id, x, y) else virtualContacts.remove(id) != null
+        if (changed) touch(realContacts, true)
+    }
+
+    /** Lifts every finger of the on-screen controls. */
+    @Synchronized
+    fun virtualTouchRelease() {
+        if (virtualContacts.isEmpty()) return
+        virtualContacts.clear()
+        touch(realContacts, true)
+    }
+
+    @Synchronized
+    fun touch(realContactsIn: List<P>, force: Boolean = false) {
+        realContacts = realContactsIn
+        val contacts = if (virtualContacts.isEmpty()) realContactsIn else realContactsIn + virtualContacts.values
+        if (astoria) { adssTouch(contacts); return }
+        val now = recoveryTouch?.let { (t, w, h) ->
+            contacts.map { p -> t.raw(p.x, p.y, w, h).let { (x, y) -> P(p.id, x, y) } }
+        } ?: contacts
+        val recoverySink = sink
+
+        if (!touchEnabled || (clients.isEmpty() && (recoverySink == null || !recoveryFifoHasReader(recoverySink)))) {
+            pending = null
+            lastSentPts = emptyList()
+            lastIds = emptyList()
+            wasDown = false
+            slotTrackingId.fill(-1)
+            bActive = false
+            bId = -1
+            return
+        }
         // Real touch panels report only when a finger moves. A held finger (typing on the soft keyboard) used to
         // be re-sent as identical frames; 1.5/1.6 hand every one to the IME window and wait for it to finish the
         // event, so a slow IME (AxT9) fell behind and the whole screen stopped taking input.
@@ -521,7 +707,32 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     }
 
     /** Extra consumer of the raw input_event stream (recovery mode: a FIFO the guest reads as /dev/input/event0). */
-    @Volatile var sink: java.io.OutputStream? = null
+    @Volatile private var sink: FileDescriptor? = null
+
+    fun openRecoveryFifo(file: File) {
+        val flags = OsConstants.O_NONBLOCK or OsConstants.O_CLOEXEC
+        val bootstrapReader: FileDescriptor
+
+        Os.mkfifo(file.path, "600".toInt(8))
+        bootstrapReader = Os.open(file.path, OsConstants.O_RDONLY or flags, 0)
+        try {
+            sink = Os.open(file.path, OsConstants.O_WRONLY or flags, 0)
+        } finally {
+            Os.close(bootstrapReader)
+        }
+    }
+
+    private fun recoveryFifoHasReader(fd: FileDescriptor): Boolean {
+        val status = StructPollfd()
+        val errors = OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL
+
+        status.fd = fd
+        status.events = OsConstants.POLLOUT.toShort()
+        return runCatching {
+            Os.poll(arrayOf(status), 0)
+            (status.revents.toInt() and errors) == 0
+        }.getOrDefault(false)
+    }
 
     /**
      * The recovery behind [sink] reads touch as multitouch protocol B (LG's swipe gestures): ABS_MT_SLOT, a
@@ -645,6 +856,7 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     fun typeKey(code: Int, down: Boolean) = sendKey(code, down, viaKeyboard = mouseEnabled || keyboardEnabled)
 
     private fun sendKey(code: Int, down: Boolean, viaKeyboard: Boolean) {
+        if (astoria) { adssKey(code, down); return }
         val b = ByteBuffer.allocate(2 * EV).order(ByteOrder.LITTLE_ENDIAN)
         put(b, EV_KEY, keyAlias[code] ?: code, if (down) 1 else 0)
         put(b, EV_SYN, SYN_REPORT, 0)
@@ -713,17 +925,26 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
      * Stock recoveries show "No command" (a lying Android with a red triangle) until the menu is asked for with the
      * hardware combination: hold Power, tap Volume Up, release Power. Pressed in exactly that order, with the
      * pauses a person leaves; a second call while one is running is ignored.
+     * Devices whose [binary] asks for other keys get those instead, see [RecoveryKeys].
      */
-    fun enterStockRecoveryMenu() {
+    fun enterStockRecoveryMenu(binary: java.io.File) {
         if (!comboRunning.compareAndSet(false, true)) return
         Thread({
+            val usual = RecoveryKeys.Combo(KEY_POWER, KEY_VOLUMEUP)
+            var c = usual
             try {
-                key(KEY_POWER, true); Thread.sleep(600)
-                key(KEY_VOLUMEUP, true); Thread.sleep(200)
-                key(KEY_VOLUMEUP, false); Thread.sleep(300)
-                key(KEY_POWER, false)
+                val found = runCatching { RecoveryKeys.analyse(binary.readBytes()) }.getOrDefault(emptyList())
+                // Alt combinations are the keyboard route; a device key is preferred
+                c = found.firstOrNull { it == usual } ?: found.firstOrNull { it.held != 56 && it.held != 100 }
+                    ?: found.firstOrNull() ?: usual
+                log("recovery menu: " + if (found.isEmpty()) "keys not found in the binary, sending Power + Volume Up"
+                    else "binary accepts ${found.joinToString { "${it.held ?: 0}+${it.key}" }}, sending ${c.held ?: 0}+${c.key}")
+                c.held?.let { key(it, true); Thread.sleep(600) }
+                key(c.key, true); Thread.sleep(200)
+                key(c.key, false); Thread.sleep(300)
+                c.held?.let { key(it, false) }
             } catch (_: InterruptedException) {
-                key(KEY_VOLUMEUP, false); key(KEY_POWER, false)
+                key(c.key, false); c.held?.let { key(it, false) }
             } finally { comboRunning.set(false) }
         }, "recovery-menu-combo").apply { isDaemon = true; start() }
     }
@@ -805,10 +1026,15 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
         b.flip(); b.get(a); b.clear()
         // the FIFO is non-blocking: while the recovery is not reading yet (or stalls) a full pipe drops events
         // instead of freezing the UI thread; a frame is below PIPE_BUF, so it is written whole or not at all
-        sink?.let { s ->
-            try { s.write(a); s.flush() } catch (e: java.io.IOException) {
-                val full = (e.cause as? android.system.ErrnoException)?.errno == android.system.OsConstants.EAGAIN
-                if (!full) sink = null
+        sink?.let { fd ->
+            if (!recoveryFifoHasReader(fd)) return@let
+            try {
+                Os.write(fd, a, 0, a.size)
+            } catch (e: ErrnoException) {
+                if (e.errno != OsConstants.EAGAIN && e.errno != OsConstants.EPIPE && sink === fd) {
+                    sink = null
+                    runCatching { Os.close(fd) }
+                }
             }
         }
         val w = widen(a)
@@ -833,7 +1059,7 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
     }
     @Synchronized fun recentEvents(): List<String> = recent.toList()
 
-    fun inputModeInfo(): String = "mouse=$mouseEnabled keyboardInput=$keyboardEnabled touchpad=${padClients.size} keyboard=${keyboardClients.size} spen=$spenEnabled mode=$spenMode clients=${penClients.size} xperiaPlay=$xperiaPlayEnabled slider=${if (sliderOpen) "open" else "shut"} sliderClients=${sliderClients.size}"
+    fun inputModeInfo(): String = "mouse=$mouseEnabled keyboardInput=$keyboardEnabled touchpad=${padClients.size} keyboard=${keyboardClients.size} spen=$spenEnabled mode=$spenMode clients=${penClients.size} adss=${adssClients.size} gamepad=$gamepadEnabled gamepadClients=${gamepadClients.size} xperiaPlay=$xperiaPlayEnabled slider=${if (sliderOpen) "open" else "shut"} sliderClients=${sliderClients.size}"
 
     fun clientInfo(): String = clients.joinToString { "pid ${it.pid}${if (it.dropped > 0) " (dropped ${it.dropped} frames: guest does not read this descriptor)" else ""}" }
 
@@ -850,7 +1076,15 @@ class InputService(private val paths: VmPaths, private val log: (String) -> Unit
          * "mode 2"): nothing on the screen could be clicked. "pointer" is the mouse-cursor mode (source MOUSE, arrow drawn
          * by the guest). Before 4.2 "touchPad" itself was the cursor mode and "pointer" is not a known value.
          */
-        fun touchpadDeviceType(api: Int): String = if (api >= 17) "pointer" else "touchPad"
+/**
+         * From Android 14 (API 34) the guest reads a touchpad with its gesture library, which only understands multi-touch
+         * protocol B (ABS_MT_SLOT). With protocol A the log says \"doesn't have a valid ABS_MT_SLOT axis\", the pointer never
+         * moves and no cursor is drawn although the pointer-location overlay still sees the raw contacts. Must match the
+         * evdev answers in native/guest64/34..37/run64.c.
+         */
+        fun touchpadUsesSlots(api: Int): Boolean = api >= 34
+
+                fun touchpadDeviceType(api: Int): String = if (api >= 17) "pointer" else "touchPad"
 
         /** True when the guest's struct input_event is the 24-byte 64-bit one. */
         fun wideFor(engine: Engine, pure32Tree: Boolean): Boolean = engine == Engine.N64 && !pure32Tree
